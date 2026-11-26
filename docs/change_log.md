@@ -2,6 +2,13 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.12.0] - 2026-11-26 (Update Equipment Asset Library — Open-Frame CNC, Standing Fan, Desktop Monitor & Surface Placement)
+### Added / Changed
+- **CNC Machine (`cnc`)**: Nâng cấp hình học trong `ParametricObject.tsx` thành máy phay CNC 3 trục khung hở giữ nguyên bounding box `1000 × 900 × 1800 mm` và toàn bộ vị trí/ID các instance hiện có: tủ đế kem vàng `#D4C997` 2 cánh + chân máy, khung cổng trục hở, 2 thanh trượt trụ & vít me `#BFC5C9`, trục chính & dao cắt, bàn máy rãnh chữ T `#41474D` + ê-tô kẹp phôi, động cơ bước + xích dẫn cáp + chụp bụi xếp nếp `#25292D`.
+- **Standing Fan (`fan_standing`)**: Tải từ nguồn CC0 `cdn.3dassets.dev`, chuẩn hóa `500 × 500 × 1450 mm`, loại bỏ animation, lưu tại `assets/equipment/fan_standing.glb` với lồng/thân/đế đen `#1E2226` và cánh cam `#E87924` (cho phép tùy chỉnh riêng `Blade Color` và `Body / Cage Color`).
+- **Desktop Monitor (`monitor_desktop`)**: Lưu asset GLB tối ưu tại `assets/equipment/monitor_desktop.glb` (`540 × 220 × 450 mm`), màn hình đen 16:9 trạng thái tắt, trụ đứng & đế phẳng chữ nhật.
+- **Surface Placement**: Hỗ trợ đặt và tự động bắt mặt bàn (`Snap onto Table Surface` + auto-detect khi kéo qua mặt bàn trong `Viewport3D.tsx`) cho `monitor_desktop`, giữ nguyên cao độ khi khóa trục `Y`.
+
 ## [1.11.1] - 2026-11-26 (Fix Desk Tabletop Material & Square Workbench Open Under-Frame)
 ### Fixed
 - **Parametric Office Desk (`desk_parametric`)**: Loại bỏ toàn bộ texture vân gỗ/checker khỏi mặt bàn và các tấm vách; chuyển sang vật liệu PBR màu đặc đồng nhất (`metalness: 0`, `roughness: 0.55`), màu mặt bàn mặc định `#D9B477` đồng bộ với Square Workbench, giữ nguyên tùy chỉnh màu độc lập và toàn bộ khóa kích thước/trục.

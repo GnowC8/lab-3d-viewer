@@ -98,8 +98,43 @@
         "depth": 900,
         "height": 1800
       },
-      "defaultColor": "#a6b8c5",
-      "description": "Simplified industrial CNC machine (#a6b8c5) with translucent viewing window and control panel."
+      "defaultColor": "#D4C997",
+      "description": "Open-frame 3-axis CNC milling machine (#D4C997 cabinet/gantry, #BFC5C9 linear guides/spindle, #41474D T-slot table & vise, #25292D steppers/drag chain/bellows)."
+    },
+    {
+      "templateId": "fan_standing",
+      "name": "Standing Fan",
+      "category": "equipment",
+      "geometryType": "glb_model",
+      "modelPath": "/assets/equipment/fan_standing.glb",
+      "sourceUrl": "https://3dassets.dev/assets/gym-and-fitness-studio-standing-fan-4a03c434",
+      "license": "CC0",
+      "defaultDimensionsMm": {
+        "width": 500,
+        "depth": 500,
+        "height": 1450
+      },
+      "defaultColor": "#E87924",
+      "defaultBladeColor": "#E87924",
+      "defaultBodyColor": "#1E2226",
+      "description": "Standing industrial fan (500×500×1450 mm) with black circular cage/base/motor and customizable orange blades (#E87924). CC0 asset from 3dassets.dev."
+    },
+    {
+      "templateId": "monitor_desktop",
+      "name": "Desktop Monitor",
+      "category": "equipment",
+      "geometryType": "glb_model",
+      "modelPath": "/assets/equipment/monitor_desktop.glb",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/desktop-monitor-27-inch-height-adjustable-stand-1fbbebd1",
+      "license": "CC0",
+      "supportsSurfacePlacement": true,
+      "defaultDimensionsMm": {
+        "width": 540,
+        "depth": 220,
+        "height": 450
+      },
+      "defaultColor": "#1B1F24",
+      "description": "Black 16:9 flat-screen desktop monitor (540×220×450 mm) with vertical column and flat rectangular base, powered-off black screen, supporting tabletop surface placement."
     },
     {
       "templateId": "tpl-tv-stand",

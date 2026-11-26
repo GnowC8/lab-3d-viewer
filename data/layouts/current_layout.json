@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T08:15:38.761Z",
+  "updatedAt": "2026-11-26T08:31:59.500Z",
   "zones": [],
   "objects": [
     {
@@ -133,7 +133,7 @@
       "locked": false,
       "visible": true,
       "notes": "TV 1200x800 mm (center Y=1650 mm) on movable floor stand, centered in front of WB01 (z=3050 mm), facing +X into the lab.",
-      "updatedAt": "2026-11-26T07:56:15.983Z",
+      "updatedAt": "2026-11-26T08:24:01.440Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -439,9 +439,9 @@
         "height": 750
       },
       "positionMm": {
-        "x": 4325,
+        "x": 1100,
         "y": 0,
-        "z": 4925
+        "z": 4700
       },
       "rotationDeg": {
         "x": 0,
@@ -466,7 +466,12 @@
       },
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:10:08.929Z"
+      "updatedAt": "2026-11-26T08:23:34.782Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     },
     {
       "id": "obj-2bvze337",
@@ -481,9 +486,9 @@
         "height": 900
       },
       "positionMm": {
-        "x": 2800,
+        "x": 2900,
         "y": 0,
-        "z": 2800
+        "z": 3000
       },
       "rotationDeg": {
         "x": 0,
@@ -496,7 +501,77 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:15:38.454Z",
+      "updatedAt": "2026-11-26T08:16:36.112Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-2qcauw5r",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy) (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 2900,
+        "y": 0,
+        "z": 2200
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:16:29.135Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-2vwfz1p1",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy) (Copy) (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 2900,
+        "y": 0,
+        "z": 1400
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:16:25.944Z",
       "axisLock": {
         "x": false,
         "y": true,

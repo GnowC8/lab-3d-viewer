@@ -32,11 +32,15 @@ function GlbModelBody({
   w,
   h,
   d,
+  bladeColor,
+  bodyColor,
 }: {
   modelPath: string;
   w: number;
   h: number;
   d: number;
+  bladeColor?: string;
+  bodyColor?: string;
 }) {
   const gltf = useGLTF(modelPath);
 
@@ -44,8 +48,21 @@ function GlbModelBody({
     const clone = gltf.scene.clone(true);
     clone.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
+        const mesh = child as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        if (mesh.material && (bladeColor || bodyColor)) {
+          const srcMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+          if (srcMat && (srcMat as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+            const matClone = srcMat.clone() as THREE.MeshStandardMaterial;
+            if (matClone.name === 'FanBlades' && bladeColor) {
+              matClone.color.set(bladeColor);
+            } else if (matClone.name === 'FanBody' && bodyColor) {
+              matClone.color.set(bodyColor);
+            }
+            mesh.material = matClone;
+          }
+        }
       }
     });
     const box = new THREE.Box3().setFromObject(clone);
@@ -55,7 +72,7 @@ function GlbModelBody({
     const sy = size.y > 0.001 ? h / size.y : 1;
     const sz = size.z > 0.001 ? d / size.z : 1;
     return { clonedScene: clone, scale: [sx, sy, sz] as [number, number, number] };
-  }, [gltf.scene, w, h, d]);
+  }, [gltf.scene, w, h, d, bladeColor, bodyColor]);
 
   return <primitive object={clonedScene} scale={scale} />;
 }
@@ -525,6 +542,249 @@ function ParametricDeskBody({
   );
 }
 
+function OpenFrameCncBody({
+  w,
+  h,
+  d,
+  overrideColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  overrideColor?: string;
+}) {
+  const creamMat = useMemo(
+    () => getCachedDeskMaterial(overrideColor || '#D4C997', false, 0.48, 0.25),
+    [overrideColor]
+  );
+  const silverMat = useMemo(
+    () => getCachedDeskMaterial('#BFC5C9', false, 0.28, 0.85),
+    []
+  );
+  const darkMat = useMemo(
+    () => getCachedDeskMaterial('#25292D', false, 0.62, 0.25),
+    []
+  );
+  const tableMat = useMemo(
+    () => getCachedDeskMaterial('#41474D', false, 0.44, 0.72),
+    []
+  );
+
+  // Proportions scaled cleanly within [w, h, d] = [1.0, 1.8, 0.9] m
+  const footH = Math.min(0.06, h * 0.04);
+  const cabH = h * 0.44; // ~0.79 m cabinet height
+  const cabY = footH + cabH / 2;
+  const cabTopY = footH + cabH;
+
+  const colW = Math.min(0.11, w * 0.12);
+  const colD = Math.min(0.14, d * 0.16);
+  const colH = h - cabTopY;
+  const colX = w / 2 - colW / 2 - 0.03;
+  const gantryZ = -d * 0.04;
+
+  const beamH = Math.min(0.12, h * 0.07);
+  const beamY = h - beamH * 1.45;
+  const beamW = w - colW * 0.5;
+
+  const tableW = w * 0.72;
+  const tableD = d * 0.62;
+  const tableH = 0.045;
+  const tableY = cabTopY + 0.085;
+
+  return (
+    <group>
+      {/* 4 Machine Feet / Casters resting at Y = 0 */}
+      {[
+        [-w * 0.42, footH / 2, -d * 0.4],
+        [w * 0.42, footH / 2, -d * 0.4],
+        [-w * 0.42, footH / 2, d * 0.4],
+        [w * 0.42, footH / 2, d * 0.4],
+      ].map((pos, idx) => (
+        <mesh
+          key={`foot-${idx}`}
+          material={darkMat}
+          position={pos as [number, number, number]}
+          castShadow
+          receiveShadow
+        >
+          <cylinderGeometry args={[0.035, 0.042, footH, 14]} />
+        </mesh>
+      ))}
+
+      {/* Cream-Yellow Base Cabinet (#D4C997) */}
+      <mesh material={creamMat} position={[0, cabY, 0]} castShadow receiveShadow>
+        <boxGeometry args={[w * 0.96, cabH, d * 0.94]} />
+        <Edges color="#8C835D" threshold={18} />
+      </mesh>
+
+      {/* Two Front Cabinet Doors & Handles */}
+      {[-1, 1].map((side) => (
+        <group key={`door-${side}`}>
+          <mesh
+            material={creamMat}
+            position={[side * (w * 0.22), cabY, d * 0.475]}
+            castShadow
+          >
+            <boxGeometry args={[w * 0.42, cabH * 0.84, 0.014]} />
+            <Edges color="#8C835D" threshold={18} />
+          </mesh>
+          <mesh
+            material={darkMat}
+            position={[side * (w * 0.05), cabY + cabH * 0.12, d * 0.49]}
+          >
+            <boxGeometry args={[0.016, 0.09, 0.018]} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Black Accordion Bellows Covers on Y-axis Bed */}
+      {[-tableD * 0.46, tableD * 0.46].map((bz, idx) => (
+        <mesh
+          key={`bellow-${idx}`}
+          material={darkMat}
+          position={[0, cabTopY + 0.035, bz]}
+          castShadow
+        >
+          <boxGeometry args={[tableW * 0.5, 0.06, 0.11]} />
+          <Edges color="#111315" threshold={15} />
+        </mesh>
+      ))}
+
+      {/* Dark Machining Table (#41474D) with Simplified T-Slots */}
+      <mesh material={tableMat} position={[0, tableY, 0.03]} castShadow receiveShadow>
+        <boxGeometry args={[tableW, tableH, tableD]} />
+        <Edges color="#25292D" threshold={15} />
+      </mesh>
+      {[-tableD * 0.3, -tableD * 0.1, tableD * 0.1, tableD * 0.3].map((sz, idx) => (
+        <mesh
+          key={`tslot-${idx}`}
+          material={darkMat}
+          position={[0, tableY + tableH / 2 + 0.002, 0.03 + sz]}
+        >
+          <boxGeometry args={[tableW * 0.96, 0.004, 0.012]} />
+        </mesh>
+      ))}
+
+      {/* Simplified Workpiece Vise on Machining Table */}
+      <group position={[0, tableY + tableH / 2, 0.03]}>
+        <mesh material={tableMat} position={[0, 0.025, 0]} castShadow>
+          <boxGeometry args={[0.2, 0.05, 0.14]} />
+          <Edges color="#25292D" threshold={15} />
+        </mesh>
+        <mesh material={silverMat} position={[0, 0.055, -0.035]} castShadow>
+          <boxGeometry args={[0.16, 0.03, 0.03]} />
+        </mesh>
+        <mesh material={silverMat} position={[0, 0.055, 0.035]} castShadow>
+          <boxGeometry args={[0.16, 0.03, 0.03]} />
+        </mesh>
+      </group>
+
+      {/* Open Gantry Vertical Supports (#D4C997) */}
+      {[-colX, colX].map((cx, idx) => (
+        <mesh
+          key={`col-${idx}`}
+          material={creamMat}
+          position={[cx, cabTopY + colH / 2, gantryZ]}
+          castShadow
+          receiveShadow
+        >
+          <boxGeometry args={[colW, colH, colD]} />
+          <Edges color="#8C835D" threshold={18} />
+        </mesh>
+      ))}
+
+      {/* Top Gantry Cross-Header & Lower Gantry Beam (#D4C997) */}
+      <mesh
+        material={creamMat}
+        position={[0, h - beamH * 0.45, gantryZ]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[w * 0.96, beamH * 0.9, colD * 0.95]} />
+        <Edges color="#8C835D" threshold={18} />
+      </mesh>
+      <mesh
+        material={creamMat}
+        position={[0, beamY, gantryZ]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[beamW, beamH, colD * 0.85]} />
+        <Edges color="#8C835D" threshold={18} />
+      </mesh>
+
+      {/* Two Silver Cylindrical Linear Guide Rods & Horizontal Lead Screw (#BFC5C9) */}
+      {[beamY + beamH * 0.25, beamY - beamH * 0.25].map((ry, idx) => (
+        <mesh
+          key={`rod-${idx}`}
+          material={silverMat}
+          position={[0, ry, gantryZ + colD * 0.46]}
+          rotation={[0, 0, Math.PI / 2]}
+          castShadow
+        >
+          <cylinderGeometry args={[0.014, 0.014, beamW * 0.88, 12]} />
+        </mesh>
+      ))}
+      <mesh
+        material={silverMat}
+        position={[0, beamY, gantryZ + colD * 0.47]}
+        rotation={[0, 0, Math.PI / 2]}
+      >
+        <cylinderGeometry args={[0.011, 0.011, beamW * 0.88, 12]} />
+      </mesh>
+
+      {/* Z-Axis Carriage, Vertical Spindle Motor & Cutting Tool */}
+      <group position={[0, beamY - 0.06, gantryZ + colD * 0.62]}>
+        <mesh material={creamMat} position={[0, 0.04, 0]} castShadow>
+          <boxGeometry args={[0.18, 0.34, 0.11]} />
+          <Edges color="#8C835D" threshold={15} />
+        </mesh>
+        {/* Black Z-axis Stepper Motor */}
+        <mesh material={darkMat} position={[0, 0.26, 0]} castShadow>
+          <boxGeometry args={[0.085, 0.1, 0.085]} />
+        </mesh>
+        {/* Silver Spindle Body */}
+        <mesh material={silverMat} position={[0, -0.05, 0.06]} castShadow>
+          <cylinderGeometry args={[0.044, 0.044, 0.24, 16]} />
+        </mesh>
+        {/* Collet Chuck & Cutting Tool */}
+        <mesh material={darkMat} position={[0, -0.19, 0.06]}>
+          <cylinderGeometry args={[0.024, 0.018, 0.045, 12]} />
+        </mesh>
+        <mesh material={silverMat} position={[0, -0.245, 0.06]}>
+          <cylinderGeometry args={[0.006, 0.004, 0.07, 10]} />
+        </mesh>
+      </group>
+
+      {/* Black Stepper Motors (X-axis & Y-axis) */}
+      <mesh
+        material={darkMat}
+        position={[w / 2 - 0.03, beamY, gantryZ + colD * 0.35]}
+        castShadow
+      >
+        <boxGeometry args={[0.085, 0.085, 0.085]} />
+      </mesh>
+      <mesh
+        material={darkMat}
+        position={[0, cabTopY + 0.06, d * 0.42]}
+        castShadow
+      >
+        <boxGeometry args={[0.085, 0.085, 0.095]} />
+      </mesh>
+
+      {/* Black Cable Drag Chain along X-axis Gantry */}
+      <mesh
+        material={darkMat}
+        position={[-w * 0.18, h - beamH * 0.92, gantryZ + colD * 0.4]}
+        castShadow
+      >
+        <boxGeometry args={[w * 0.44, 0.038, 0.048]} />
+        <Edges color="#111315" threshold={15} />
+      </mesh>
+    </group>
+  );
+}
+
 function ParametricGeometryBody({
   obj,
   baseColor,
@@ -546,7 +806,14 @@ function ParametricGeometryBody({
           </mesh>
         }
       >
-        <GlbModelBody modelPath={obj.modelPath} w={w} h={h} d={d} />
+        <GlbModelBody
+          modelPath={obj.modelPath}
+          w={w}
+          h={h}
+          d={d}
+          bladeColor={obj.bladeColor}
+          bodyColor={obj.bodyColor}
+        />
       </Suspense>
     );
   }
@@ -650,68 +917,13 @@ function ParametricGeometryBody({
   }
 
   if (obj.type === 'cnc') {
-    const baseH = h * 0.36;
-    const midH = h * 0.5;
-    const topH = h - baseH - midH;
-
     return (
-      <group>
-        {/* Lower heavy gray machine base */}
-        <mesh position={[0, baseH / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[w, baseH, d]} />
-          <meshStandardMaterial color="#475569" roughness={0.55} metalness={0.45} />
-          <Edges color="#334155" threshold={15} />
-        </mesh>
-        {/* Middle industrial blue enclosure */}
-        <mesh position={[0, baseH + midH / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[w * 0.98, midH, d * 0.96]} />
-          <meshStandardMaterial color={baseColor} roughness={0.42} metalness={0.35} />
-          <Edges color="#1E3A8A" threshold={15} />
-        </mesh>
-        {/* Upper gray header/crown */}
-        <mesh position={[0, baseH + midH + topH / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[w * 0.96, topH, d * 0.94]} />
-          <meshStandardMaterial color="#94A3B8" roughness={0.48} metalness={0.4} />
-          <Edges color="#475569" threshold={15} />
-        </mesh>
-        {/* Front machining chamber dark interior + light-blue translucent polycarbonate window */}
-        <mesh position={[-w * 0.08, baseH + midH * 0.5, (d * 0.96) / 2 + 0.002]}>
-          <boxGeometry args={[w * 0.56, midH * 0.72, 0.01]} />
-          <meshStandardMaterial color="#1E293B" roughness={0.7} />
-        </mesh>
-        <mesh position={[-w * 0.08, baseH + midH * 0.5, (d * 0.96) / 2 + 0.012]}>
-          <boxGeometry args={[w * 0.54, midH * 0.68, 0.01]} />
-          <meshStandardMaterial
-            color="#93C5FD"
-            transparent
-            opacity={0.48}
-            roughness={0.12}
-            metalness={0.1}
-          />
-          <Edges color="#3B82F6" threshold={15} />
-        </mesh>
-        {/* Right-side CNC Control Panel */}
-        <mesh position={[w * 0.34, baseH + midH * 0.56, (d * 0.96) / 2 + 0.025]} castShadow>
-          <boxGeometry args={[w * 0.22, midH * 0.56, 0.04]} />
-          <meshStandardMaterial color="#CBD5E1" roughness={0.45} metalness={0.3} />
-          <Edges color="#475569" threshold={15} />
-        </mesh>
-        {/* Control Screen */}
-        <mesh position={[w * 0.34, baseH + midH * 0.68, (d * 0.96) / 2 + 0.048]}>
-          <boxGeometry args={[w * 0.16, midH * 0.22, 0.008]} />
-          <meshStandardMaterial color="#0F172A" roughness={0.2} />
-        </mesh>
-        {/* Red E-Stop Button */}
-        <mesh position={[w * 0.34, baseH + midH * 0.38, (d * 0.96) / 2 + 0.05]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.02, 0.02, 0.02, 12]} />
-          <meshStandardMaterial color="#DC2626" roughness={0.3} />
-        </mesh>
-        {/* Top Status Beacon */}
-        <mesh position={[w * 0.36, h + 0.045, -d * 0.3]}>
-          <cylinderGeometry args={[0.024, 0.024, 0.09, 12]} />
-          <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={0.35} />
-        </mesh>
-      </group>
+      <OpenFrameCncBody
+        w={w}
+        h={h}
+        d={d}
+        overrideColor={baseColor !== obj.color ? baseColor : undefined}
+      />
     );
   }
 

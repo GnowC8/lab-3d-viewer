@@ -544,6 +544,38 @@ export function PropertiesPanel() {
               </div>
             )}
 
+            {selectedObject.templateId === 'fan_standing' && (
+              <div className="prop-group">
+                <div className="prop-group-title">Fan Materials</div>
+                <div className="prop-grid-2">
+                  <div>
+                    <label className="prop-label">Blade Color</label>
+                    <input
+                      type="color"
+                      className="prop-input"
+                      style={{ height: 28, padding: 2 }}
+                      value={selectedObject.bladeColor || '#E87924'}
+                      onChange={(e) =>
+                        updateObject(selectedObject.id, { bladeColor: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="prop-label">Body / Cage Color</label>
+                    <input
+                      type="color"
+                      className="prop-input"
+                      style={{ height: 28, padding: 2 }}
+                      value={selectedObject.bodyColor || '#1E2226'}
+                      onChange={(e) =>
+                        updateObject(selectedObject.id, { bodyColor: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="prop-group">
               <div className="prop-group-title">Position (mm) & Rotation (deg)</div>
               {(() => {
@@ -674,6 +706,51 @@ export function PropertiesPanel() {
                           Unlock All
                         </button>
                       </div>
+
+                      {selectedObject.supportsSurfacePlacement && (
+                        <button
+                          type="button"
+                          className="axis-quick-btn"
+                          style={{ width: '100%', marginTop: 6 }}
+                          disabled={selectedObject.locked || lock.y}
+                          title="Detect table underneath (X, Z) and snap monitor base onto tabletop"
+                          onClick={() => {
+                            const hosts = (layout?.objects || []).filter(
+                              (h) =>
+                                h.id !== selectedObject.id &&
+                                h.visible &&
+                                (['workbench', 'steel_workbench', 'table', 'table_wooden_large', 'desk_parametric'].includes(
+                                  h.type
+                                ) ||
+                                  Boolean(h.mountingSurface))
+                            );
+                            let matchedY = 0;
+                            let matchedId: string | null = null;
+                            for (const h of hosts) {
+                              const halfW = h.dimensionsMm.width / 2;
+                              const halfD = h.dimensionsMm.depth / 2;
+                              if (
+                                Math.abs(selectedObject.positionMm.x - h.positionMm.x) <= halfW &&
+                                Math.abs(selectedObject.positionMm.z - h.positionMm.z) <= halfD
+                              ) {
+                                const elev =
+                                  h.positionMm.y +
+                                  (h.mountingSurface?.elevationMm ?? h.dimensionsMm.height);
+                                if (elev > matchedY) {
+                                  matchedY = elev;
+                                  matchedId = h.id;
+                                }
+                              }
+                            }
+                            updateObject(selectedObject.id, {
+                              positionMm: { ...selectedObject.positionMm, y: matchedY },
+                              parentObjectId: matchedId,
+                            });
+                          }}
+                        >
+                          Snap onto Table Surface
+                        </button>
+                      )}
                     </div>
                   </>
                 );

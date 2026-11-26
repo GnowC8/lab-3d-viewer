@@ -186,10 +186,15 @@ export interface ObjectTemplate {
   category: ObjectCategory;
   geometryType: GeometryType;
   modelPath?: string;
+  sourceUrl?: string;
+  license?: string;
+  supportsSurfacePlacement?: boolean;
   defaultDimensionsMm: Dimensions3DMm;
   defaultColor: string;
   defaultDimensionLock?: DimensionLockState;
   defaultMaterials?: DeskMaterialConfig;
+  defaultBladeColor?: string;
+  defaultBodyColor?: string;
   mountingSurface?: MountingSurface;
   description: string;
 }
@@ -237,6 +242,9 @@ export interface LabObject {
   axisLock?: AxisLockState;
   dimensionLock?: DimensionLockState;
   materials?: DeskMaterialConfig;
+  bladeColor?: string;
+  bodyColor?: string;
+  supportsSurfacePlacement?: boolean;
   visible: boolean;
   notes: string;
   updatedAt: string;
