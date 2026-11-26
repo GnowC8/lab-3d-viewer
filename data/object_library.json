@@ -1,7 +1,46 @@
 {
-  "version": "1.0.0",
-  "updatedAt": "2026-11-26T06:20:00.000Z",
+  "version": "1.1.0",
+  "updatedAt": "2026-11-26T07:00:00.000Z",
   "templates": [
+    {
+      "templateId": "tpl-square-workbench",
+      "name": "Square Workbench (1200×1200)",
+      "category": "workstation",
+      "geometryType": "workbench",
+      "defaultDimensionsMm": {
+        "width": 1200,
+        "depth": 1200,
+        "height": 750
+      },
+      "defaultColor": "#D9B477",
+      "description": "Square lab workbench with wooden tabletop (#D9B477) and metal frame. Supports future upper guard frame."
+    },
+    {
+      "templateId": "tpl-drawer-cabinet",
+      "name": "Beige Metal Storage Cabinet",
+      "category": "storage",
+      "geometryType": "drawer_cabinet",
+      "defaultDimensionsMm": {
+        "width": 800,
+        "depth": 600,
+        "height": 1400
+      },
+      "defaultColor": "#BCBFB0",
+      "description": "Beige metal storage cabinet (#BCBFB0) with simplified multi-drawer front."
+    },
+    {
+      "templateId": "tpl-cnc-machine",
+      "name": "Industrial CNC Machine",
+      "category": "equipment",
+      "geometryType": "cnc",
+      "defaultDimensionsMm": {
+        "width": 900,
+        "depth": 1000,
+        "height": 1800
+      },
+      "defaultColor": "#2563EB",
+      "description": "Simplified industrial CNC machine with blue/gray frame, translucent viewport window, and side control panel."
+    },
     {
       "templateId": "tpl-workbench-std",
       "name": "Engineering Workbench",
@@ -12,8 +51,8 @@
         "depth": 800,
         "height": 850
       },
-      "defaultColor": "#475569",
-      "description": "Steel-frame workbench with tabletop and lower utility shelf."
+      "defaultColor": "#D9B477",
+      "description": "Steel-frame workbench with wooden tabletop and lower utility shelf."
     },
     {
       "templateId": "tpl-lab-table",
@@ -25,8 +64,8 @@
         "depth": 700,
         "height": 750
       },
-      "defaultColor": "#64748b",
-      "description": "Standard four-legged desk or assembly table."
+      "defaultColor": "#D9B477",
+      "description": "Standard four-legged wooden desk or assembly table."
     },
     {
       "templateId": "tpl-tool-cabinet",
@@ -38,7 +77,7 @@
         "depth": 500,
         "height": 1800
       },
-      "defaultColor": "#334155",
+      "defaultColor": "#BCBFB0",
       "description": "Vertical double-door storage cabinet for tools and instruments."
     },
     {
@@ -51,12 +90,12 @@
         "depth": 450,
         "height": 1900
       },
-      "defaultColor": "#52525b",
+      "defaultColor": "#94A3B8",
       "description": "Open multi-tier industrial shelving rack."
     },
     {
       "templateId": "tpl-mechatronics-station",
-      "name": "Mechatronics / CNC Equipment",
+      "name": "Mechatronics Equipment",
       "category": "equipment",
       "geometryType": "equipment",
       "defaultDimensionsMm": {
@@ -64,7 +103,7 @@
         "depth": 800,
         "height": 1450
       },
-      "defaultColor": "#0284c7",
+      "defaultColor": "#2563EB",
       "description": "Enclosed industrial machine, test rig, or 3D printer station."
     },
     {
@@ -77,7 +116,7 @@
         "depth": 520,
         "height": 880
       },
-      "defaultColor": "#1e293b",
+      "defaultColor": "#475569",
       "description": "Swivel task chair or lab stool."
     },
     {
@@ -90,7 +129,7 @@
         "depth": 600,
         "height": 800
       },
-      "defaultColor": "#6366f1",
+      "defaultColor": "#94A3B8",
       "description": "Generic parametric block for unmodeled equipment or clearance volume."
     }
   ]

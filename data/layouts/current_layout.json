@@ -1,8 +1,99 @@
 {
   "layoutId": "current_layout",
   "name": "Current Layout",
-  "description": "Initial empty rectangular room layout.",
-  "updatedAt": "2026-11-26T06:29:51.471Z",
+  "description": "Survey Update 02: Light theme with initial 3 equipment items (T01, C01, M01) placed adjacently near the window area (positions estimated).",
+  "updatedAt": "2026-11-26T07:00:00.000Z",
   "zones": [],
-  "objects": []
+  "objects": [
+    {
+      "id": "T01",
+      "name": "T01 — Square Workbench",
+      "type": "workbench",
+      "templateId": "tpl-square-workbench",
+      "category": "workstation",
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 1200,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 2400,
+        "y": 0,
+        "z": 750
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "measured",
+      "positionVerificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "Dimensions declared (1200x1200x750 mm). Position & rotation estimated near window area. Optional upper guard frame can be added later.",
+      "updatedAt": "2026-11-26T07:00:00.000Z"
+    },
+    {
+      "id": "C01",
+      "name": "C01 — Storage Cabinet",
+      "type": "drawer_cabinet",
+      "templateId": "tpl-drawer-cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 800,
+        "depth": 600,
+        "height": 1400
+      },
+      "positionMm": {
+        "x": 3500,
+        "y": 0,
+        "z": 450
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "measured",
+      "positionVerificationStatus": "estimated",
+      "color": "#BCBFB0",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "Dimensions declared (800x600x1400 mm). Beige metal cabinet with drawers. Position & rotation estimated near window area.",
+      "updatedAt": "2026-11-26T07:00:00.000Z"
+    },
+    {
+      "id": "M01",
+      "name": "M01 — CNC Machine",
+      "type": "cnc",
+      "templateId": "tpl-cnc-machine",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 900,
+        "depth": 1000,
+        "height": 1800
+      },
+      "positionMm": {
+        "x": 4450,
+        "y": 0,
+        "z": 650
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "measured",
+      "positionVerificationStatus": "estimated",
+      "color": "#2563EB",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "Dimensions declared (900x1000x1800 mm). Simplified industrial CNC model. Position & rotation estimated near window area.",
+      "updatedAt": "2026-11-26T07:00:00.000Z"
+    }
+  ]
 }

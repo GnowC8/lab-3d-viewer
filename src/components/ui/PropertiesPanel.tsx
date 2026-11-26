@@ -88,7 +88,7 @@ export function PropertiesPanel() {
                   <input className="prop-input mono" value={selectedObject.id} readOnly />
                 </div>
                 <div>
-                  <label className="prop-label">Verification</label>
+                  <label className="prop-label">Dim. Status</label>
                   <select
                     className="prop-select"
                     value={selectedObject.verificationStatus}
@@ -103,6 +103,22 @@ export function PropertiesPanel() {
                     <option value="unknown">unknown</option>
                   </select>
                 </div>
+              </div>
+              <div className="prop-row">
+                <label className="prop-label">Position / Placement Status</label>
+                <select
+                  className="prop-select"
+                  value={selectedObject.positionVerificationStatus || 'estimated'}
+                  onChange={(e) =>
+                    updateObject(selectedObject.id, {
+                      positionVerificationStatus: e.target.value as VerificationStatus,
+                    })
+                  }
+                >
+                  <option value="measured">measured (verified)</option>
+                  <option value="estimated">estimated (preliminary)</option>
+                  <option value="unknown">unknown</option>
+                </select>
               </div>
               <div className="prop-grid-2">
                 <div>

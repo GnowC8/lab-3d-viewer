@@ -4,8 +4,10 @@ export type GeometryType =
   | 'workbench'
   | 'table'
   | 'cabinet'
+  | 'drawer_cabinet'
   | 'rack'
   | 'equipment'
+  | 'cnc'
   | 'chair'
   | 'box';
 
@@ -77,6 +79,18 @@ export interface RoomDoorMetadata {
   notes?: string;
 }
 
+export interface RoomWindowMetadata {
+  id: string;
+  name: string;
+  wall: 'left' | 'right' | 'front' | 'back';
+  startAlongWallMm: number;
+  widthMm: number;
+  sillHeightMm: number;
+  heightMm: number;
+  verificationStatus: VerificationStatus;
+  notes?: string;
+}
+
 export interface RoomConfig {
   id: string;
   name: string;
@@ -89,6 +103,7 @@ export interface RoomConfig {
   footprintPolygonMm?: Point2DMm[];
   cutouts?: RoomCutout[];
   doors?: RoomDoorMetadata[];
+  windows?: RoomWindowMetadata[];
   tileGridMm?: RoomTileGridConfig;
   dimensionVerification?: RoomDimensionVerification;
   entranceSide?: 'front' | 'back' | 'left' | 'right';
@@ -142,6 +157,7 @@ export interface LabObject {
   positionMm: Vector3Mm;
   rotationDeg: Rotation3Deg;
   verificationStatus: VerificationStatus;
+  positionVerificationStatus?: VerificationStatus;
   color: string;
   zoneId: string | null;
   locked: boolean;

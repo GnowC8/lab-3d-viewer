@@ -39,20 +39,27 @@ function ParametricGeometryBody({
   const h = mmToM(obj.dimensionsMm.height);
 
   if (obj.type === 'workbench' || obj.type === 'table') {
-    const topThickness = Math.min(0.05, h * 0.08);
-    const legSize = Math.min(0.05, Math.min(w, d) * 0.08);
+    const topThickness = Math.min(0.045, h * 0.08);
+    const legSize = Math.min(0.05, Math.min(w, d) * 0.06);
     const legHeight = Math.max(0.05, h - topThickness);
-    const xOff = w / 2 - legSize / 2 - 0.02;
-    const zOff = d / 2 - legSize / 2 - 0.02;
+    const xOff = w / 2 - legSize / 2 - 0.025;
+    const zOff = d / 2 - legSize / 2 - 0.025;
+    const frameColor = '#475569';
 
     return (
       <group>
-        {/* Tabletop */}
+        {/* Wooden / Surface Tabletop */}
         <mesh position={[0, h - topThickness / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={[w, topThickness, d]} />
-          <meshStandardMaterial color={baseColor} roughness={0.6} metalness={0.15} />
+          <meshStandardMaterial color={baseColor} roughness={0.62} metalness={0.06} />
+          <Edges color="#64748B" threshold={15} />
         </mesh>
-        {/* 4 Legs */}
+        {/* Top Metal Apron Frame */}
+        <mesh position={[0, h - topThickness - 0.025, 0]} castShadow>
+          <boxGeometry args={[w - 0.05, 0.04, d - 0.05]} />
+          <meshStandardMaterial color={frameColor} roughness={0.5} metalness={0.55} />
+        </mesh>
+        {/* 4 Metal Legs */}
         {[
           [-xOff, legHeight / 2, -zOff],
           [xOff, legHeight / 2, -zOff],
@@ -61,16 +68,124 @@ function ParametricGeometryBody({
         ].map((pos, idx) => (
           <mesh key={idx} position={pos as [number, number, number]} castShadow receiveShadow>
             <boxGeometry args={[legSize, legHeight, legSize]} />
-            <meshStandardMaterial color="#1e293b" roughness={0.5} metalness={0.6} />
+            <meshStandardMaterial color={frameColor} roughness={0.48} metalness={0.6} />
+            <Edges color="#334155" threshold={15} />
           </mesh>
         ))}
-        {/* Lower utility shelf for workbench */}
+        {/* Lower utility shelf / cross-frame for workbench */}
         {obj.type === 'workbench' && (
-          <mesh position={[0, Math.min(0.22, h * 0.25), 0]} castShadow receiveShadow>
-            <boxGeometry args={[Math.max(0.1, w - 0.08), 0.025, Math.max(0.1, d - 0.08)]} />
-            <meshStandardMaterial color="#334155" roughness={0.7} metalness={0.35} />
+          <mesh position={[0, Math.min(0.2, h * 0.24), 0]} castShadow receiveShadow>
+            <boxGeometry args={[Math.max(0.1, w - 0.09), 0.025, Math.max(0.1, d - 0.09)]} />
+            <meshStandardMaterial color="#64748B" roughness={0.6} metalness={0.4} />
+            <Edges color="#475569" threshold={15} />
           </mesh>
         )}
+      </group>
+    );
+  }
+
+  if (obj.type === 'drawer_cabinet') {
+    const baseKickH = Math.min(0.08, h * 0.07);
+    const bodyH = h - baseKickH;
+    const drawerCount = 5;
+    const drawerH = (bodyH - 0.08) / drawerCount;
+
+    return (
+      <group>
+        {/* Toe-kick base */}
+        <mesh position={[0, baseKickH / 2, -0.015]} castShadow receiveShadow>
+          <boxGeometry args={[w * 0.96, baseKickH, d * 0.94]} />
+          <meshStandardMaterial color="#64748B" roughness={0.6} metalness={0.4} />
+        </mesh>
+        {/* Main beige metal cabinet body */}
+        <mesh position={[0, baseKickH + bodyH / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[w, bodyH, d]} />
+          <meshStandardMaterial color={baseColor} roughness={0.55} metalness={0.22} />
+          <Edges color="#64748B" threshold={15} />
+        </mesh>
+        {/* Simplified drawer fronts & handles */}
+        {Array.from({ length: drawerCount }, (_, i) => {
+          const cy = baseKickH + 0.04 + drawerH * (i + 0.5);
+          return (
+            <group key={i}>
+              <mesh position={[0, cy, d / 2 + 0.008]} castShadow>
+                <boxGeometry args={[w * 0.9, drawerH * 0.86, 0.014]} />
+                <meshStandardMaterial color={baseColor} roughness={0.5} metalness={0.25} />
+                <Edges color="#78716C" threshold={15} />
+              </mesh>
+              <mesh position={[0, cy + drawerH * 0.12, d / 2 + 0.022]}>
+                <boxGeometry args={[w * 0.34, 0.016, 0.016]} />
+                <meshStandardMaterial color="#475569" metalness={0.75} roughness={0.25} />
+              </mesh>
+            </group>
+          );
+        })}
+      </group>
+    );
+  }
+
+  if (obj.type === 'cnc') {
+    const baseH = h * 0.36;
+    const midH = h * 0.5;
+    const topH = h - baseH - midH;
+
+    return (
+      <group>
+        {/* Lower heavy gray machine base */}
+        <mesh position={[0, baseH / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[w, baseH, d]} />
+          <meshStandardMaterial color="#475569" roughness={0.55} metalness={0.45} />
+          <Edges color="#334155" threshold={15} />
+        </mesh>
+        {/* Middle industrial blue enclosure */}
+        <mesh position={[0, baseH + midH / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[w * 0.98, midH, d * 0.96]} />
+          <meshStandardMaterial color={baseColor} roughness={0.42} metalness={0.35} />
+          <Edges color="#1E3A8A" threshold={15} />
+        </mesh>
+        {/* Upper gray header/crown */}
+        <mesh position={[0, baseH + midH + topH / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[w * 0.96, topH, d * 0.94]} />
+          <meshStandardMaterial color="#94A3B8" roughness={0.48} metalness={0.4} />
+          <Edges color="#475569" threshold={15} />
+        </mesh>
+        {/* Front machining chamber dark interior + light-blue translucent polycarbonate window */}
+        <mesh position={[-w * 0.08, baseH + midH * 0.5, (d * 0.96) / 2 + 0.002]}>
+          <boxGeometry args={[w * 0.56, midH * 0.72, 0.01]} />
+          <meshStandardMaterial color="#1E293B" roughness={0.7} />
+        </mesh>
+        <mesh position={[-w * 0.08, baseH + midH * 0.5, (d * 0.96) / 2 + 0.012]}>
+          <boxGeometry args={[w * 0.54, midH * 0.68, 0.01]} />
+          <meshStandardMaterial
+            color="#93C5FD"
+            transparent
+            opacity={0.48}
+            roughness={0.12}
+            metalness={0.1}
+          />
+          <Edges color="#3B82F6" threshold={15} />
+        </mesh>
+        {/* Right-side CNC Control Panel */}
+        <mesh position={[w * 0.34, baseH + midH * 0.56, (d * 0.96) / 2 + 0.025]} castShadow>
+          <boxGeometry args={[w * 0.22, midH * 0.56, 0.04]} />
+          <meshStandardMaterial color="#CBD5E1" roughness={0.45} metalness={0.3} />
+          <Edges color="#475569" threshold={15} />
+        </mesh>
+        {/* Control Screen */}
+        <mesh position={[w * 0.34, baseH + midH * 0.68, (d * 0.96) / 2 + 0.048]}>
+          <boxGeometry args={[w * 0.16, midH * 0.22, 0.008]} />
+          <meshStandardMaterial color="#0F172A" roughness={0.2} />
+        </mesh>
+        {/* Red E-Stop Button */}
+        <mesh position={[w * 0.34, baseH + midH * 0.38, (d * 0.96) / 2 + 0.05]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.02, 0.02, 0.02, 12]} />
+          <meshStandardMaterial color="#DC2626" roughness={0.3} />
+        </mesh>
+        {/* Top Status Beacon */}
+        <mesh position={[w * 0.36, h + 0.045, -d * 0.3]}>
+          <cylinderGeometry args={[0.024, 0.024, 0.09, 12]} />
+          <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={0.35} />
+        </mesh>
       </group>
     );
   }
@@ -285,9 +400,9 @@ export function ParametricObject({
         {/* Selection Bounding Wireframe */}
         {selected && (
           <mesh position={[0, h / 2, 0]}>
-            <boxGeometry args={[w + 0.02, h + 0.02, d + 0.02]} />
+            <boxGeometry args={[w + 0.025, h + 0.025, d + 0.025]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            <Edges color="#38bdf8" threshold={15} />
+            <Edges color="#0284C7" threshold={15} />
           </mesh>
         )}
 
@@ -296,13 +411,15 @@ export function ParametricObject({
           <Html position={[0, h + 0.18, 0]} center style={{ pointerEvents: 'none' }}>
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.92)',
-                border: '1px solid #38bdf8',
-                color: '#e2e8f0',
+                background: 'rgba(255, 255, 255, 0.95)',
+                border: '1px solid #0284C7',
+                color: '#0F172A',
                 padding: '2px 7px',
                 borderRadius: 4,
                 fontSize: 10.5,
                 fontFamily: 'monospace',
+                fontWeight: 600,
+                boxShadow: '0 2px 6px rgba(15, 23, 42, 0.12)',
                 whiteSpace: 'nowrap',
               }}
             >

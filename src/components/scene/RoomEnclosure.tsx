@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { Html, Line } from '@react-three/drei';
+import { Edges, Html, Line } from '@react-three/drei';
 import type { CameraMode, Point2DMm, RoomConfig } from '../../types/lab';
 import { mmToM } from '../../utils/units';
 
@@ -200,7 +200,7 @@ export function RoomEnclosure({
 
   return (
     <group>
-      {/* Polygon Floor — light neutral ceramic tile finish */}
+      {/* Polygon Floor — warm lab tile (#F1EEE5) */}
       <mesh
         geometry={floorGeometry}
         receiveShadow
@@ -209,23 +209,21 @@ export function RoomEnclosure({
           onFloorClick();
         }}
       >
-        <meshStandardMaterial color="#d4dbe4" roughness={0.82} metalness={0.04} />
+        <meshStandardMaterial color="#F1EEE5" roughness={0.85} metalness={0.02} />
       </mesh>
 
       {/* Floor Perimeter Outline */}
-      <Line points={floorOutline} color="#0284c7" lineWidth={2} />
+      <Line points={floorOutline} color="#64748B" lineWidth={1.8} />
 
-      {/* 600 x 600 mm Floor Tile Grout Grid (clipped strictly to polygon) */}
+      {/* 600 x 600 mm Floor Tile Grout Grid (#C5C5BF, clipped strictly to polygon) */}
       {showGrid && (
         <group>
           {tileGroutLines.map((pts, i) => (
             <Line
               key={`grout-${i}`}
               points={pts}
-              color="#7b8798"
+              color="#C5C5BF"
               lineWidth={1.15}
-              transparent
-              opacity={0.85}
             />
           ))}
         </group>
@@ -241,11 +239,12 @@ export function RoomEnclosure({
               <Html key={`tx-${num}`} position={[xM, 0.02, -0.3]} center style={{ pointerEvents: 'none' }}>
                 <span
                   style={{
-                    color: '#94a3b8',
+                    color: '#475569',
                     fontFamily: 'monospace',
                     fontSize: 9.5,
                     fontWeight: 600,
-                    background: 'rgba(11, 17, 27, 0.72)',
+                    background: 'rgba(255, 255, 255, 0.86)',
+                    border: '1px solid #cbd5e1',
                     padding: '0 3px',
                     borderRadius: 2,
                   }}
@@ -263,11 +262,12 @@ export function RoomEnclosure({
               <Html key={`tz-${num}`} position={[-0.32, 0.02, zM]} center style={{ pointerEvents: 'none' }}>
                 <span
                   style={{
-                    color: '#94a3b8',
+                    color: '#475569',
                     fontFamily: 'monospace',
                     fontSize: 9.5,
                     fontWeight: 600,
-                    background: 'rgba(11, 17, 27, 0.72)',
+                    background: 'rgba(255, 255, 255, 0.86)',
+                    border: '1px solid #cbd5e1',
                     padding: '0 3px',
                     borderRadius: 2,
                   }}
@@ -325,7 +325,7 @@ export function RoomEnclosure({
         </group>
       )}
 
-      {/* Polygon Walls */}
+      {/* Polygon Walls (#F9F8F3 with crisp edges) */}
       {showWalls && (
         <group>
           {wallSegments.map((seg) => {
@@ -338,7 +338,8 @@ export function RoomEnclosure({
                   receiveShadow
                 >
                   <boxGeometry args={[seg.len, 0.18, t]} />
-                  <meshStandardMaterial color="#475569" roughness={0.85} />
+                  <meshStandardMaterial color="#E5E4DC" roughness={0.88} />
+                  <Edges color="#94A3B8" threshold={15} />
                 </mesh>
               );
             }
@@ -352,13 +353,14 @@ export function RoomEnclosure({
                 >
                   <boxGeometry args={[seg.len, h, t]} />
                   <meshStandardMaterial
-                    color="#334155"
+                    color="#F9F8F3"
                     roughness={0.9}
                     transparent
-                    opacity={0.22}
+                    opacity={0.28}
                     depthWrite={false}
                     side={THREE.DoubleSide}
                   />
+                  <Edges color="#CBD5E1" threshold={15} />
                 </mesh>
               );
             }
@@ -370,7 +372,30 @@ export function RoomEnclosure({
                 receiveShadow
               >
                 <boxGeometry args={[seg.len, h, t]} />
-                <meshStandardMaterial color="#334155" roughness={0.9} transparent opacity={0.88} />
+                <meshStandardMaterial color="#F9F8F3" roughness={0.9} />
+                <Edges color="#CBD5E1" threshold={15} />
+              </mesh>
+            );
+          })}
+
+          {/* Light-blue translucent window panels (from room.windows metadata) */}
+          {room.windows?.map((win) => {
+            if (win.wall !== 'back') return null;
+            const winW = mmToM(win.widthMm);
+            const winH = mmToM(win.heightMm);
+            const cx = mmToM(win.startAlongWallMm + win.widthMm / 2);
+            const cy = mmToM(win.sillHeightMm + win.heightMm / 2);
+            return (
+              <mesh key={win.id} position={[cx, cy, 0.008]}>
+                <boxGeometry args={[winW, winH, 0.025]} />
+                <meshStandardMaterial
+                  color="#93C5FD"
+                  transparent
+                  opacity={0.42}
+                  roughness={0.15}
+                  metalness={0.1}
+                />
+                <Edges color="#60A5FA" threshold={15} />
               </mesh>
             );
           })}
@@ -389,19 +414,20 @@ export function RoomEnclosure({
                 [0.015, 0.015, zCenter - halfW],
                 [0.015, 0.015, zCenter + halfW],
               ]}
-              color="#f59e0b"
+              color="#D97706"
               lineWidth={4}
             />
             <Html position={[-0.65, 0.18, zCenter]} center style={{ pointerEvents: 'none' }}>
               <div
                 style={{
-                  background: 'rgba(245, 158, 11, 0.2)',
-                  border: '1px dashed #f59e0b',
-                  color: '#fde68a',
+                  background: 'rgba(255, 251, 235, 0.94)',
+                  border: '1px dashed #D97706',
+                  color: '#92400E',
                   padding: '2px 7px',
                   borderRadius: 4,
                   fontSize: 9.5,
                   fontFamily: 'monospace',
+                  fontWeight: 600,
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -416,13 +442,14 @@ export function RoomEnclosure({
       <Html position={[w / 2, 0.04, -0.78]} center style={{ pointerEvents: 'none' }}>
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.9)',
-            border: '1px solid #334155',
-            color: '#e2e8f0',
+            background: 'rgba(255, 255, 255, 0.92)',
+            border: '1px solid #CBD5E1',
+            color: '#334155',
             padding: '2px 7px',
             borderRadius: 4,
             fontSize: 10,
             fontFamily: 'monospace',
+            fontWeight: 600,
             whiteSpace: 'nowrap',
           }}
         >
@@ -433,13 +460,14 @@ export function RoomEnclosure({
       <Html position={[-0.95, 0.04, d / 2 - 1.2]} center style={{ pointerEvents: 'none' }}>
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.9)',
-            border: '1px solid #334155',
-            color: '#e2e8f0',
+            background: 'rgba(255, 255, 255, 0.92)',
+            border: '1px solid #CBD5E1',
+            color: '#334155',
             padding: '2px 7px',
             borderRadius: 4,
             fontSize: 10,
             fontFamily: 'monospace',
+            fontWeight: 600,
             whiteSpace: 'nowrap',
           }}
         >
@@ -462,13 +490,14 @@ export function RoomEnclosure({
           <Html key={cutout.id} position={[cx, 0.06, cz]} center style={{ pointerEvents: 'none' }}>
             <div
               style={{
-                background: 'rgba(245, 158, 11, 0.16)',
-                border: '1px dashed #f59e0b',
-                color: '#fde68a',
+                background: 'rgba(255, 251, 235, 0.94)',
+                border: '1px dashed #D97706',
+                color: '#92400E',
                 padding: '2px 6px',
                 borderRadius: 4,
                 fontSize: 9.5,
                 fontFamily: 'monospace',
+                fontWeight: 600,
                 whiteSpace: 'nowrap',
               }}
             >

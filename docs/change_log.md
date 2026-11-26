@@ -2,6 +2,20 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.2.0] - 2026-11-26 (Update 02 — Light Theme & Initial Equipment)
+### Changed
+- Chuyển toàn bộ UI (`src/styles/app.css`) và môi trường 3D (`Viewport3D.tsx`, `RoomEnclosure.tsx`, `ParametricObject.tsx`) sang **Light Theme** mô phỏng phòng lab thực tế:
+  - UI background `#F5F7FA`, panels `#FFFFFF`, text `#334155`.
+  - Sàn gạch `#F1EEE5`, đường ron `#C5C5BF`, tường `#F9F8F3`, kính cửa sổ màu xanh nhạt bán trong suốt (`#93C5FD`).
+  - Ánh sáng trung tính daylight (`ambientLight`, `hemisphereLight`, `directionalLight`) giữ rõ đường biên vật thể và lưới gạch `600 × 600 mm`.
+- Bổ sung bộ renderer tham số cho `drawer_cabinet` (tủ kim loại be `#BCBFB0` nhiều ngăn kéo) và `cnc` (khung công nghiệp xanh-xám, kính bảo vệ bán trong suốt, bảng điều khiển), nâng cấp `workbench` mặt gỗ `#D9B477` khung kim loại.
+- Mở rộng trường `positionVerificationStatus` cho `LabObject` để phân biệt rõ kích thước đã khai báo (`measured`) với vị trí sơ bộ (`estimated`).
+- Cập nhật `data/object_library.json`, `data/inventory.json` và `data/layouts/current_layout.json` với đúng 3 thiết bị ban đầu:
+  - `T01` — Square Workbench (`1200 × 1200 × 750 mm`)
+  - `C01` — Storage Cabinet (`800 × 600 × 1400 mm`)
+  - `M01` — CNC Machine (`900 × 1000 × 1800 mm`)
+  Bố trí sơ bộ liền kề nhau gần khu vực cửa sổ (`Z = 0`), mở khóa để kéo thả/xoay trực tiếp.
+
 ## [1.1.0] - 2026-11-26 (Update 01 — Lab Room Geometry & Floor Grid)
 ### Changed
 - Mở rộng schema `RoomConfig` (`src/types/lab.ts`, `docs/data_schema.md`) và `RoomEnclosure.tsx` hỗ trợ mặt bằng đa giác 8 đỉnh (`shapeType: "polygon"`, `footprintPolygonMm`, `cutouts`, `doors`, `tileGridMm`, `dimensionVerification`).

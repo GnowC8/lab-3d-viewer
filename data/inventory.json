@@ -1,5 +1,48 @@
 {
-  "version": "1.0.0",
-  "updatedAt": "2026-11-26T06:20:00.000Z",
-  "items": []
+  "version": "1.1.0",
+  "updatedAt": "2026-11-26T07:00:00.000Z",
+  "items": [
+    {
+      "itemId": "T01",
+      "name": "T01 — Square Workbench",
+      "category": "workstation",
+      "templateId": "tpl-square-workbench",
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 1200,
+        "height": 750
+      },
+      "verificationStatus": "measured",
+      "quantity": 1,
+      "notes": "Wooden tabletop (#D9B477) with metal frame. Optional upper guard frame to be added once measured."
+    },
+    {
+      "itemId": "C01",
+      "name": "C01 — Storage Cabinet",
+      "category": "storage",
+      "templateId": "tpl-drawer-cabinet",
+      "dimensionsMm": {
+        "width": 800,
+        "depth": 600,
+        "height": 1400
+      },
+      "verificationStatus": "measured",
+      "quantity": 1,
+      "notes": "Beige metal cabinet (#BCBFB0) with simplified drawer details."
+    },
+    {
+      "itemId": "M01",
+      "name": "M01 — CNC Machine",
+      "category": "equipment",
+      "templateId": "tpl-cnc-machine",
+      "dimensionsMm": {
+        "width": 900,
+        "depth": 1000,
+        "height": 1800
+      },
+      "verificationStatus": "measured",
+      "quantity": 1,
+      "notes": "Simplified industrial CNC machine with blue/gray frame and translucent polycarbonate viewing window."
+    }
+  ]
 }

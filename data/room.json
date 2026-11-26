@@ -56,6 +56,19 @@
       "notes": "Located on left wall (X = 0). Exact coordinates and opening width not yet verified."
     }
   ],
+  "windows": [
+    {
+      "id": "win-back-temp",
+      "name": "Window Band (Reference)",
+      "wall": "back",
+      "startAlongWallMm": 1400,
+      "widthMm": 6800,
+      "sillHeightMm": 1000,
+      "heightMm": 1400,
+      "verificationStatus": "unknown",
+      "notes": "Temporary light-blue translucent window reference along Z = 0 wall. Exact window spans not yet measured."
+    }
+  ],
   "dimensionVerification": {
     "widthX": "estimated",
     "depthZ": "estimated",

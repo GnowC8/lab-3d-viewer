@@ -1,21 +1,21 @@
 :root {
-  --bg-app: #0b111b;
-  --bg-panel: #111827;
-  --bg-panel-elev: #1a2333;
-  --bg-input: #0f172a;
-  --bg-hover: #243045;
-  --bg-active: #1d4ed8;
-  --border: #263244;
-  --border-strong: #374760;
-  --text-primary: #e5edf7;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --accent: #38bdf8;
-  --accent-strong: #0284c7;
-  --status-measured: #22c55e;
-  --status-estimated: #f59e0b;
-  --status-unknown: #94a3b8;
-  --danger: #ef4444;
+  --bg-app: #F5F7FA;
+  --bg-panel: #FFFFFF;
+  --bg-panel-elev: #F8FAFC;
+  --bg-input: #FFFFFF;
+  --bg-hover: #EDF2F7;
+  --bg-active: #E0F2FE;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #334155;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent: #0284C7;
+  --accent-strong: #0284C7;
+  --status-measured: #16A34A;
+  --status-estimated: #D97706;
+  --status-unknown: #64748B;
+  --danger: #DC2626;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
 }
@@ -507,7 +507,7 @@ body,
   position: relative;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 50% 35%, #162133 0%, #0b111b 100%);
+  background: #EEF2F7;
   overflow: hidden;
 }
 
@@ -528,11 +528,12 @@ body,
   gap: 6px;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.82);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-strong);
   backdrop-filter: blur(6px);
   font-size: 11px;
   color: var(--text-secondary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 .viewport-overlay-bottom {
@@ -542,11 +543,11 @@ body,
   pointer-events: none;
   z-index: 10;
   font-size: 10.5px;
-  color: var(--text-muted);
-  background: rgba(15, 23, 42, 0.72);
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.88);
   padding: 4px 8px;
   border-radius: 4px;
-  border: 1px solid rgba(38, 50, 68, 0.7);
+  border: 1px solid var(--border-strong);
 }
 
 /* Status Bar */
@@ -558,7 +559,7 @@ body,
   padding: 0 10px;
   min-width: 0;
   overflow: hidden;
-  background: #0c1320;
+  background: #FFFFFF;
   border-top: 1px solid var(--border);
   font-size: 10.5px;
   color: var(--text-secondary);

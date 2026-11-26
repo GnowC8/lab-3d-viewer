@@ -83,18 +83,18 @@ export function Viewport3D() {
       <div className="viewport-overlay-top">
         <div className="viewport-pill">
           <span>View:</span>
-          <strong style={{ color: '#38bdf8' }}>
+          <strong style={{ color: '#0284c7' }}>
             {cameraMode === 'perspective' ? 'Perspective 3D' : 'Top Plan View'}
           </strong>
         </div>
         <div className="viewport-pill">
           <span>Mode:</span>
-          <strong style={{ color: '#e2e8f0', textTransform: 'capitalize' }}>{transformMode}</strong>
+          <strong style={{ color: '#334155', textTransform: 'capitalize' }}>{transformMode}</strong>
         </div>
         {snapEnabled && (
           <div className="viewport-pill">
             <span>Snap:</span>
-            <strong style={{ color: '#22c55e', fontFamily: 'monospace' }}>{snapStepMm} mm</strong>
+            <strong style={{ color: '#16a34a', fontFamily: 'monospace' }}>{snapStepMm} mm</strong>
           </div>
         )}
       </div>
@@ -109,12 +109,13 @@ export function Viewport3D() {
         camera={{ fov: 45, near: 0.05, far: 150, position: [9, 7, 10] }}
         onPointerMissed={() => setSelection({ kind: 'room' })}
       >
-        <color attach="background" args={['#0d1523']} />
-        <ambientLight intensity={0.62} />
-        <hemisphereLight args={['#dbeafe', '#1e293b', 0.45]} />
+        <color attach="background" args={['#F5F7FA']} />
+        <ambientLight intensity={0.78} color="#ffffff" />
+        <hemisphereLight args={['#ffffff', '#e2e8f0', 0.52]} />
         <directionalLight
-          position={[10, 16, 12]}
-          intensity={1.1}
+          position={[8, 18, 10]}
+          intensity={0.95}
+          color="#ffffff"
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
@@ -124,6 +125,7 @@ export function Viewport3D() {
           shadow-camera-right={14}
           shadow-camera-top={14}
           shadow-camera-bottom={-14}
+          shadow-bias={-0.0004}
         />
 
         <CameraRig />
