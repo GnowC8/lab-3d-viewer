@@ -1,7 +1,20 @@
 {
-  "version": "1.1.0",
-  "updatedAt": "2026-11-26T07:00:00.000Z",
+  "version": "1.2.0",
+  "updatedAt": "2026-11-26T07:42:00.000Z",
   "templates": [
+    {
+      "templateId": "table_wooden_large",
+      "name": "Large Wooden Worktable",
+      "category": "furniture",
+      "geometryType": "table_wooden_large",
+      "defaultDimensionsMm": {
+        "width": 1250,
+        "depth": 2450,
+        "height": 760
+      },
+      "defaultColor": "#FFFFFF",
+      "description": "125 × 245 × 76 cm honey-colored finger-jointed rubberwood worktable (3 cm rounded beveled top) with 5×5×73 cm light-grey painted steel legs & 4×4 cm supporting frame (8 cm inset)."
+    },
     {
       "templateId": "tpl-square-workbench",
       "name": "Bàn vuông (1200×1200)",
@@ -132,6 +145,20 @@
       },
       "defaultColor": "#1E5299",
       "description": "Reusable lightweight GLB folding chair (600×600×900 mm, ~6,864 tris) with rounded blue padded seat/backrest, curved chrome tubular steel frame, and black rubber feet."
+    },
+    {
+      "templateId": "desk_grey_panel",
+      "name": "Grey Office Desk",
+      "category": "furniture",
+      "geometryType": "glb_model",
+      "modelPath": "/assets/furniture/desk_grey_panel.glb",
+      "defaultDimensionsMm": {
+        "width": 1250,
+        "depth": 760,
+        "height": 750
+      },
+      "defaultColor": "#D5D8DC",
+      "description": "Reusable lightweight GLB panel-leg office desk (1250×760×750 mm, 176 tris) with beveled light grey laminate tabletop (#D5D8DC), dark grey solid side panels (#505B64, 50 mm inset), and medium grey modesty panel (#69747E)."
     },
     {
       "templateId": "tpl-lab-chair",

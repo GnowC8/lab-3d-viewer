@@ -4,6 +4,7 @@ export type PositionVerificationStatus = 'confirmed' | 'measured' | 'estimated' 
 export type GeometryType =
   | 'workbench'
   | 'table'
+  | 'table_wooden_large'
   | 'cabinet'
   | 'drawer_cabinet'
   | 'rack'

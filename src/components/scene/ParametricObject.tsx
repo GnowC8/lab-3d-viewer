@@ -60,6 +60,211 @@ function GlbModelBody({
   return <primitive object={clonedScene} scale={scale} />;
 }
 
+let cachedRubberwoodTex: THREE.CanvasTexture | null = null;
+let cachedRubberwoodMat: THREE.MeshStandardMaterial | null = null;
+let cachedLightGreySteelMat: THREE.MeshStandardMaterial | null = null;
+
+function getRubberwoodMaterial(tintHex: string): THREE.MeshStandardMaterial {
+  if (!cachedRubberwoodTex && typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#D7A563';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Finger-jointed rubberwood staves (16 strips across width)
+      const stripCount = 16;
+      const stripW = 512 / stripCount;
+      const tones = ['#D6A25E', '#DFAF6E', '#CC9650', '#E3B97C', '#D19C58'];
+
+      for (let i = 0; i < stripCount; i++) {
+        let y = 0;
+        let segIdx = 0;
+        while (y < 512) {
+          const segLen = 90 + ((i * 53 + segIdx * 71) % 110);
+          ctx.fillStyle = tones[(i + segIdx * 2) % tones.length];
+          ctx.fillRect(i * stripW, y, stripW, Math.min(segLen, 512 - y));
+
+          // Subtle finger-joint seam
+          ctx.fillStyle = 'rgba(110, 68, 25, 0.22)';
+          ctx.fillRect(i * stripW, y, stripW, 1.5);
+
+          // Fine longitudinal wood grain fibers
+          for (let g = 0; g < 6; g++) {
+            const gx = i * stripW + ((g * 7 + segIdx * 3) % Math.max(2, stripW - 2));
+            ctx.fillStyle = g % 2 === 0 ? 'rgba(130, 82, 32, 0.14)' : 'rgba(248, 224, 182, 0.12)';
+            ctx.fillRect(gx, y + 2, 1, Math.min(segLen - 2, 512 - y));
+          }
+          y += segLen;
+          segIdx++;
+        }
+        // Vertical stave seam
+        ctx.fillStyle = 'rgba(105, 65, 22, 0.18)';
+        ctx.fillRect(i * stripW, 0, 1, 512);
+      }
+    }
+    cachedRubberwoodTex = new THREE.CanvasTexture(canvas);
+    cachedRubberwoodTex.wrapS = THREE.RepeatWrapping;
+    cachedRubberwoodTex.wrapT = THREE.RepeatWrapping;
+    cachedRubberwoodTex.colorSpace = THREE.SRGBColorSpace;
+  }
+
+  if (!cachedRubberwoodMat) {
+    cachedRubberwoodMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(tintHex || '#FFFFFF'),
+      map: cachedRubberwoodTex,
+      roughness: 0.52,
+      metalness: 0.04,
+    });
+  }
+  return cachedRubberwoodMat;
+}
+
+function getLightGreySteelMaterial(): THREE.MeshStandardMaterial {
+  if (!cachedLightGreySteelMat) {
+    cachedLightGreySteelMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#CBD5E1'),
+      roughness: 0.42,
+      metalness: 0.55,
+    });
+  }
+  return cachedLightGreySteelMat;
+}
+
+function LargeWoodenWorktableBody({
+  w,
+  h,
+  d,
+  tintColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  tintColor: string;
+}) {
+  const topThickness = Math.min(0.03, h * 0.15); // 3 cm
+  const legSize = 0.05; // 5 x 5 cm square steel legs
+  const legHeight = Math.max(0.05, h - topThickness); // 73 cm when h = 76 cm
+  const frameSize = 0.04; // 4 x 4 cm supporting frame cross-section
+  const inset = 0.08; // ~8 cm from tabletop edges
+
+  const xOff = Math.max(legSize, w / 2 - inset - legSize / 2);
+  const zOff = Math.max(legSize, d / 2 - inset - legSize / 2);
+  const frameCenterY = legHeight - frameSize / 2;
+
+  const tabletopGeo = useMemo(() => {
+    const bevel = 0.004;
+    const innerW = Math.max(0.1, w - bevel * 2);
+    const innerD = Math.max(0.1, d - bevel * 2);
+    const hw = innerW / 2;
+    const hd = innerD / 2;
+    const r = Math.min(0.025, hw * 0.2, hd * 0.2);
+
+    const shape = new THREE.Shape();
+    shape.moveTo(-hw + r, -hd);
+    shape.lineTo(hw - r, -hd);
+    shape.quadraticCurveTo(hw, -hd, hw, -hd + r);
+    shape.lineTo(hw, hd - r);
+    shape.quadraticCurveTo(hw, hd, hw - r, hd);
+    shape.lineTo(-hw + r, hd);
+    shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
+    shape.lineTo(-hw, -hd + r);
+    shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: Math.max(0.005, topThickness - bevel * 2),
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 3,
+      curveSegments: 10,
+    });
+    geo.rotateX(Math.PI / 2);
+    // Normalize exact bounding box to [w, topThickness, d] with bottom at Y=0, top at Y=topThickness
+    geo.computeBoundingBox();
+    if (geo.boundingBox) {
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      geo.boundingBox.getSize(size);
+      geo.boundingBox.getCenter(center);
+      geo.translate(-center.x, -geo.boundingBox.min.y, -center.z);
+      geo.scale(
+        size.x > 0.001 ? w / size.x : 1,
+        size.y > 0.001 ? topThickness / size.y : 1,
+        size.z > 0.001 ? d / size.z : 1
+      );
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }, [w, d, topThickness]);
+
+  const woodMat = useMemo(() => getRubberwoodMaterial(tintColor), [tintColor]);
+  const steelMat = useMemo(() => getLightGreySteelMaterial(), []);
+
+  const longRailLen = Math.max(0.05, zOff * 2 - legSize);
+  const shortRailLen = Math.max(0.05, xOff * 2 - legSize);
+
+  return (
+    <group>
+      {/* Rounded & Beveled Honey Rubberwood Tabletop: bottom at legHeight, top at exact Y = h (76 cm) */}
+      <mesh
+        geometry={tabletopGeo}
+        material={woodMat}
+        position={[0, legHeight, 0]}
+        castShadow
+        receiveShadow
+      />
+
+      {/* 4 Square Steel Legs (5 x 5 x 73 cm), resting at Y = 0 */}
+      {[
+        [-xOff, legHeight / 2, -zOff],
+        [xOff, legHeight / 2, -zOff],
+        [-xOff, legHeight / 2, zOff],
+        [xOff, legHeight / 2, zOff],
+      ].map((pos, idx) => (
+        <mesh
+          key={`leg-${idx}`}
+          material={steelMat}
+          position={pos as [number, number, number]}
+          castShadow
+          receiveShadow
+        >
+          <boxGeometry args={[legSize, legHeight, legSize]} />
+          <Edges color="#94A3B8" threshold={15} />
+        </mesh>
+      ))}
+
+      {/* Supporting Steel Apron Frame (4 x 4 cm cross-section) directly under tabletop */}
+      {/* Two long side rails */}
+      {[-xOff, xOff].map((rx, idx) => (
+        <mesh
+          key={`long-rail-${idx}`}
+          material={steelMat}
+          position={[rx, frameCenterY, 0]}
+          castShadow
+          receiveShadow
+        >
+          <boxGeometry args={[frameSize, frameSize, longRailLen]} />
+        </mesh>
+      ))}
+      {/* Two end rails + center cross-brace */}
+      {[-zOff, 0, zOff].map((rz, idx) => (
+        <mesh
+          key={`short-rail-${idx}`}
+          material={steelMat}
+          position={[0, frameCenterY, rz]}
+          castShadow
+          receiveShadow
+        >
+          <boxGeometry args={[shortRailLen, frameSize, frameSize]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function ParametricGeometryBody({
   obj,
   baseColor,
@@ -84,6 +289,10 @@ function ParametricGeometryBody({
         <GlbModelBody modelPath={obj.modelPath} w={w} h={h} d={d} />
       </Suspense>
     );
+  }
+
+  if (obj.type === 'table_wooden_large') {
+    return <LargeWoodenWorktableBody w={w} h={h} d={d} tintColor={baseColor} />;
   }
 
   if (obj.type === 'workbench' || obj.type === 'table') {

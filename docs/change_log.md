@@ -2,6 +2,19 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.7.0] - 2026-11-26 (Reusable Large Wooden Worktable Asset)
+### Added
+- Tạo mẫu vật thể tái sử dụng `table_wooden_large` (**Large Wooden Worktable**, `125 × 245 × 76 cm` = `1250 × 2450 × 760 mm`) trong `ParametricObject.tsx`, `src/types/lab.ts` và đăng ký vào `data/object_library.json`:
+  - Mặt bàn gỗ cao su ghép thanh màu mật ong bo góc và vát cạnh (`125 × 245 × 3 cm`), bề mặt trên ở đúng cao độ `76 cm` (`760 mm`) so với mặt sàn.
+  - 4 chân thép vuông sơn xám nhạt (`5 × 5 × 73 cm`, lùi vào `8 cm` từ mép bàn) và khung giằng thép đỡ trực tiếp dưới mặt bàn (`4 × 4 cm`), không ngăn kéo/kệ phụ.
+  - Tái sử dụng texture vân gỗ ghép thanh (`CanvasTexture`) và vật liệu PBR giữa các instance.
+
+## [1.6.0] - 2026-11-26 (Reusable GLB Grey Office Desk Asset)
+### Added
+- Tạo và lưu asset GLB nhẹ, tái sử dụng tại `assets/furniture/desk_grey_panel.glb` (15.8 KB, `176` triangles, chuẩn hóa đúng bounding box `1250 × 760 × 750 mm` / `125 × 76 × 75 cm`, pivot tại tâm đáy `(0, 0, 0)`): mặt bàn laminate xám nhạt (`#D5D8DC`, `125 × 76 × 2.5 cm`), hai tấm hông đặc xám đậm (`#505B64`, `2.5 × 66 × 72.5 cm`, lùi vào `5 cm`), tấm yếm trước xám trung (`#69747E`, `110 × 1.8 × 35 cm`), các cạnh vát nhẹ (beveled) và vật liệu PBR semi-matte dùng chung.
+- Bổ sung script sinh asset `scripts/generate_desk_grey_panel_glb.mjs`.
+- Đăng ký `desk_grey_panel` (`Grey Office Desk`, danh mục `furniture`) trong `data/object_library.json`.
+
 ## [1.5.0] - 2026-11-26 (Reusable GLB Blue Folding Chair Asset)
 ### Added
 - Tạo và lưu asset GLB nhẹ, tái sử dụng tại `assets/furniture/chair_blue_folding.glb` (414 KB, `6,864` triangles, chuẩn hóa đúng bounding box `600 × 600 × 900 mm`, pivot tại tâm đáy `(0, 0, 0)`): đệm ngồi & tựa lưng bo tròn màu xanh (`#1E5299`), khung thép ống mạ chrome uốn cong, chân đệm cao su đen, smooth shading & PBR materials.
