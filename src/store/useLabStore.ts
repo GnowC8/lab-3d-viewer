@@ -432,8 +432,18 @@ export const useLabStore = create<LabStoreState>((set, get) => {
         rotationDeg: { x: 0, y: 0, z: 0 },
         verificationStatus: 'estimated',
         color: template.defaultColor,
+        mountingSurface: template.mountingSurface
+          ? {
+              ...template.mountingSurface,
+              boundsMm: template.mountingSurface.boundsMm
+                ? { ...template.mountingSurface.boundsMm }
+                : undefined,
+            }
+          : undefined,
         zoneId: null,
         locked: false,
+        dimensionLock: template.defaultDimensionLock ? { ...template.defaultDimensionLock } : undefined,
+        materials: template.defaultMaterials ? { ...template.defaultMaterials } : undefined,
         visible: true,
         notes: '',
         updatedAt: new Date().toISOString(),
@@ -459,6 +469,11 @@ export const useLabStore = create<LabStoreState>((set, get) => {
       const updatedObjects = layout.objects.map((obj) => {
         if (obj.id !== id) return obj;
         const effectiveLock = patch.axisLock ?? obj.axisLock ?? { x: false, y: false, z: false };
+        const effectiveDimLock = patch.dimensionLock ?? obj.dimensionLock ?? {
+          width: false,
+          depth: false,
+          height: false,
+        };
         const nextPositionMm = patch.positionMm
           ? {
               x: effectiveLock.x ? obj.positionMm.x : patch.positionMm.x,
@@ -473,9 +488,15 @@ export const useLabStore = create<LabStoreState>((set, get) => {
           positionMm: nextPositionMm,
           dimensionsMm: patch.dimensionsMm
             ? {
-                width: Math.max(50, patch.dimensionsMm.width),
-                depth: Math.max(50, patch.dimensionsMm.depth),
-                height: Math.max(50, patch.dimensionsMm.height),
+                width: effectiveDimLock.width
+                  ? obj.dimensionsMm.width
+                  : Math.max(50, patch.dimensionsMm.width),
+                depth: effectiveDimLock.depth
+                  ? obj.dimensionsMm.depth
+                  : Math.max(50, patch.dimensionsMm.depth),
+                height: effectiveDimLock.height
+                  ? obj.dimensionsMm.height
+                  : Math.max(50, patch.dimensionsMm.height),
               }
             : obj.dimensionsMm,
           updatedAt: new Date().toISOString(),

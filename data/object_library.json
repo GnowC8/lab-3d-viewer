@@ -1,7 +1,32 @@
 {
-  "version": "1.2.0",
-  "updatedAt": "2026-11-26T07:42:00.000Z",
+  "version": "1.3.0",
+  "updatedAt": "2026-11-26T08:03:00.000Z",
   "templates": [
+    {
+      "templateId": "desk_parametric",
+      "name": "Parametric Office Desk",
+      "category": "furniture",
+      "geometryType": "desk_parametric",
+      "defaultDimensionsMm": {
+        "width": 1400,
+        "depth": 700,
+        "height": 750
+      },
+      "defaultColor": "#DFC18A",
+      "defaultDimensionLock": {
+        "width": false,
+        "depth": false,
+        "height": true
+      },
+      "defaultMaterials": {
+        "preset": "wooden_desk",
+        "tabletopColor": "#DFC18A",
+        "sidePanelColor": "#CBA66D",
+        "modestyPanelColor": "#CBA66D",
+        "linkPanelColors": true
+      },
+      "description": "Parametric office desk (1400×700×750 mm) with 25 mm beveled tabletop, 18 mm side panels, 18 mm front modesty panel (~450 mm high), open legroom, Dimension Lock (Height locked at 750 mm), and Material Presets."
+    },
     {
       "templateId": "table_wooden_large",
       "name": "Large Wooden Worktable",
@@ -14,6 +39,28 @@
       },
       "defaultColor": "#FFFFFF",
       "description": "125 × 245 × 76 cm honey-colored finger-jointed rubberwood worktable (3 cm rounded beveled top) with 5×5×73 cm light-grey painted steel legs & 4×4 cm supporting frame (8 cm inset)."
+    },
+    {
+      "templateId": "steel_workbench",
+      "name": "Bàn thí nghiệm khung thép xanh",
+      "category": "workbench",
+      "geometryType": "steel_workbench",
+      "defaultDimensionsMm": {
+        "width": 1550,
+        "depth": 850,
+        "height": 870
+      },
+      "defaultColor": "#0869C8",
+      "mountingSurface": {
+        "id": "top",
+        "name": "Tabletop Mounting Surface",
+        "elevationMm": 870,
+        "boundsMm": {
+          "width": 1550,
+          "depth": 850
+        }
+      },
+      "description": "T02 — Bàn thí nghiệm khung thép hộp chữ nhật xanh (#0869C8), mặt bàn kim loại xám (#B8BDC0), 1 tầng chứa dụng cụ phía dưới, 4 bánh xe (#45494C), mounting surface tại độ cao 870 mm."
     },
     {
       "templateId": "tpl-square-workbench",

@@ -2,6 +2,31 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.11.0] - 2026-11-26 (Parametric Desk — Custom Materials, Link Panel Colors & Material Caching)
+### Changed
+- Nâng cấp mục **Materials** trong `PropertiesPanel.tsx` cho `desk_parametric`:
+  - Bổ sung Color Picker + ô nhập HEX (`#RRGGBB`) cho **Tabletop Color**, **Side Panel Color** và **Modesty Panel Color**.
+  - Bổ sung tùy chọn **Link Panel Colors** (mặc định bật) để đồng bộ màu tấm yếm (`modestyPanelColor`) theo màu tấm hông (`sidePanelColor`).
+  - Cập nhật 3 preset chuẩn: **Wooden Desk** (`#DFC18A` / `#CBA66D` / `#CBA66D`), **Green Desk** (`#D9B67B` / `#709B90` / `#709B90`), **Grey Desk** (`#D5D8DC` / `#505B64` / `#505B64`), giữ tương thích ngược với các preset cũ (`natural_wood`, `green_panel`, `grey_panel`).
+- Tối ưu `ParametricDeskBody` trong `ParametricObject.tsx` với bộ nhớ đệm `getCachedDeskMaterial(...)` để tái sử dụng `MeshStandardMaterial` có cùng thuộc tính mà không mutate vật liệu dùng chung giữa các instance.
+- Cập nhật `defaultMaterials` của `desk_parametric` trong `data/object_library.json`.
+
+## [1.10.0] - 2026-11-26 (Parametric Office Desk & Dimension Lock)
+### Added
+- Bổ sung thành phần nội thất tham số tái sử dụng **`desk_parametric`** (**Parametric Office Desk**, mặc định `1400 × 700 × 750 mm`):
+  - Mặt bàn dày `25 mm` vát cạnh nhẹ, hai tấm hông dày `18 mm` và tấm yếm trước dày `18 mm` cao ~`450 mm`, khoảng để chân thoáng, không ngăn kéo.
+  - Hình học các tấm tính lại độc lập khi thay đổi Width/Depth/Height (giữ nguyên độ dày `25 mm` / `18 mm`, giữ pivot tại tâm mặt đáy `Y = 0`, cập nhật bounding box & selection outline).
+- Bổ sung **Dimension Lock** (`dimensionLock?: { width, depth, height }`) độc lập với Translation Axis Lock và Rotate:
+  - Nút khóa/mở khóa riêng cho Width (X), Depth (Z), Height (Y) kèm hai nút nhanh `Fix Dimensions` và `Unlock Dimensions`; mặc định khóa Height = `750 mm` cho `desk_parametric`.
+  - Chặn thay đổi kích thước cho các chiều đang khóa ở tầng `useLabStore.updateObject` và vô hiệu hóa ô nhập tương ứng trong `PropertiesPanel.tsx`.
+- Bổ sung **Material Presets** (`Natural Wood`, `Green Panel`, `Grey Panel`) và tùy chỉnh màu độc lập cho Tabletop, Side Panels và Modesty Panel, đồng bộ lưu/nạp JSON, Duplicate và Undo/Redo.
+
+## [1.9.0] - 2026-11-26 (T02 Steel Laboratory Workbench)
+### Added
+- Bổ sung mẫu `steel_workbench` (`T02` — **Bàn thí nghiệm khung thép xanh**, danh mục `workbench`, kích thước `1550 × 850 × 870 mm`) vào `data/object_library.json` (chưa đặt tọa độ cố định trong layout, giữ nguyên vị trí các thiết bị đã xác nhận).
+- Khai báo `MountingSurface` (`elevationMm: 870`, `boundsMm: 1550 × 850 mm`) và trường `parentObjectId` trong `src/types/lab.ts` + `useLabStore.ts` để tương thích với việc đặt thiết bị lên mặt bàn trong tương lai.
+- Bổ sung bộ renderer tham số `SteelWorkbenchBody` trong `src/components/scene/ParametricObject.tsx`: khung thép hộp xanh (`#0869C8`), 4 chân bàn có bánh xe (`#45494C`), mặt bàn kim loại xám (`#B8BDC0`), 1 tầng chứa dụng cụ phía dưới và giữ không gian rỗng bên dưới mặt bàn; hỗ trợ đầy đủ Select, Move, Rotate, Duplicate, Delete và chỉnh sửa kích thước.
+
 ## [1.8.0] - 2026-11-26 (Object Translation Axis Lock)
 ### Added
 - Bổ sung tính năng **Object Translation Axis Lock** cho từng vật thể:

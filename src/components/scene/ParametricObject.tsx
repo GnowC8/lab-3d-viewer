@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Edges, Html, TransformControls, useGLTF } from '@react-three/drei';
-import type { LabObject, TransformMode, VerificationStatus } from '../../types/lab';
+import type { DeskMaterialConfig, LabObject, TransformMode, VerificationStatus } from '../../types/lab';
 import { degToRad, mToMm, mmToM, radToDeg, snapMm } from '../../utils/units';
 
 interface ParametricObjectProps {
@@ -265,6 +265,269 @@ function LargeWoodenWorktableBody({
   );
 }
 
+function SteelWorkbenchBody({
+  w,
+  h,
+  d,
+  frameColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  frameColor: string;
+}) {
+  const topThickness = Math.min(0.035, h * 0.06);
+  const casterH = Math.min(0.085, h * 0.12);
+  const wheelR = casterH * 0.38;
+  const wheelW = 0.024;
+  const tubeSize = Math.min(0.05, Math.min(w, d) * 0.06);
+  const inset = Math.min(0.035, Math.min(w, d) * 0.05);
+
+  const legHeight = Math.max(0.1, h - topThickness - casterH);
+  const legCenterY = casterH + legHeight / 2;
+  const xOff = Math.max(tubeSize, w / 2 - inset - tubeSize / 2);
+  const zOff = Math.max(tubeSize, d / 2 - inset - tubeSize / 2);
+
+  const upperRailY = h - topThickness - tubeSize / 2;
+  const lowerRailY = casterH + Math.max(0.11, legHeight * 0.18);
+  const longRailLen = Math.max(0.05, 2 * xOff - tubeSize);
+  const shortRailLen = Math.max(0.05, 2 * zOff - tubeSize);
+
+  const shelfThick = 0.02;
+  const shelfW = Math.max(0.08, 2 * xOff - tubeSize * 0.6);
+  const shelfD = Math.max(0.08, 2 * zOff - tubeSize * 0.6);
+  const shelfY = lowerRailY + tubeSize / 2 - shelfThick / 2;
+
+  const tabletopColor = '#B8BDC0';
+  const wheelColor = '#45494C';
+  const blueFrame = frameColor || '#0869C8';
+
+  return (
+    <group>
+      {/* Metal Tabletop (top at Y = h = 870 mm) */}
+      <mesh position={[0, h - topThickness / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[w, topThickness, d]} />
+        <meshStandardMaterial color={tabletopColor} roughness={0.38} metalness={0.55} />
+        <Edges color="#94A3B8" threshold={15} />
+      </mesh>
+
+      {/* 4 Rectangular Steel Tube Legs */}
+      {[
+        [-xOff, legCenterY, -zOff],
+        [xOff, legCenterY, -zOff],
+        [-xOff, legCenterY, zOff],
+        [xOff, legCenterY, zOff],
+      ].map((pos, idx) => (
+        <mesh key={`wb-leg-${idx}`} position={pos as [number, number, number]} castShadow receiveShadow>
+          <boxGeometry args={[tubeSize, legHeight, tubeSize]} />
+          <meshStandardMaterial color={blueFrame} roughness={0.42} metalness={0.45} />
+        </mesh>
+      ))}
+
+      {/* Upper & Lower Rectangular Steel Frame Rails */}
+      {[upperRailY, lowerRailY].map((ry, rIdx) => (
+        <group key={`wb-frame-${rIdx}`}>
+          {[-zOff, zOff].map((rz, idx) => (
+            <mesh key={`long-${rIdx}-${idx}`} position={[0, ry, rz]} castShadow receiveShadow>
+              <boxGeometry args={[longRailLen, tubeSize, tubeSize]} />
+              <meshStandardMaterial color={blueFrame} roughness={0.42} metalness={0.45} />
+            </mesh>
+          ))}
+          {[-xOff, xOff].map((rx, idx) => (
+            <mesh key={`short-${rIdx}-${idx}`} position={[rx, ry, 0]} castShadow receiveShadow>
+              <boxGeometry args={[tubeSize, tubeSize, shortRailLen]} />
+              <meshStandardMaterial color={blueFrame} roughness={0.42} metalness={0.45} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      {/* Lower Tool Shelf (leaves open space underneath tabletop) */}
+      <mesh position={[0, shelfY, 0]} castShadow receiveShadow>
+        <boxGeometry args={[shelfW, shelfThick, shelfD]} />
+        <meshStandardMaterial color={tabletopColor} roughness={0.45} metalness={0.48} />
+        <Edges color="#94A3B8" threshold={15} />
+      </mesh>
+
+      {/* 4 Caster Wheels at Bottom of Legs */}
+      {[
+        [-xOff, -zOff],
+        [xOff, -zOff],
+        [-xOff, zOff],
+        [xOff, zOff],
+      ].map(([cx, cz], idx) => (
+        <group key={`wb-caster-${idx}`} position={[cx, 0, cz]}>
+          {/* Caster mounting plate & fork */}
+          <mesh position={[0, casterH - 0.012, 0]} castShadow receiveShadow>
+            <boxGeometry args={[tubeSize * 0.9, 0.024, tubeSize * 0.9]} />
+            <meshStandardMaterial color={wheelColor} roughness={0.5} metalness={0.6} />
+          </mesh>
+          <mesh position={[0, wheelR + (casterH - wheelR * 2) * 0.4, 0]} castShadow receiveShadow>
+            <boxGeometry args={[wheelW * 1.4, Math.max(0.015, casterH - wheelR * 1.6), wheelR * 1.1]} />
+            <meshStandardMaterial color={wheelColor} roughness={0.5} metalness={0.6} />
+          </mesh>
+          {/* Wheel cylinder */}
+          <mesh position={[0, wheelR, 0]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
+            <cylinderGeometry args={[wheelR, wheelR, wheelW, 16]} />
+            <meshStandardMaterial color={wheelColor} roughness={0.65} metalness={0.25} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+const cachedDeskMaterials = new Map<string, THREE.MeshStandardMaterial>();
+
+function getSubtleWoodGrainTexture(): THREE.CanvasTexture | null {
+  if (!cachedRubberwoodTex && typeof document !== 'undefined') {
+    getRubberwoodMaterial('#FFFFFF');
+  }
+  return cachedRubberwoodTex;
+}
+
+function getCachedDeskMaterial(
+  colorHex: string,
+  useWoodGrain: boolean,
+  roughness: number,
+  metalness: number
+): THREE.MeshStandardMaterial {
+  const normalizedHex = /^#[0-9A-Fa-f]{6}$/.test(colorHex) ? colorHex.toUpperCase() : '#D5D8DC';
+  const key = `${normalizedHex}|${useWoodGrain ? 'wood' : 'plain'}|${roughness}|${metalness}`;
+  let mat = cachedDeskMaterials.get(key);
+  if (!mat) {
+    mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(normalizedHex),
+      map: useWoodGrain ? getSubtleWoodGrainTexture() : null,
+      roughness,
+      metalness,
+    });
+    cachedDeskMaterials.set(key, mat);
+  }
+  return mat;
+}
+
+function ParametricDeskBody({
+  w,
+  h,
+  d,
+  materials,
+  overrideColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  materials?: DeskMaterialConfig;
+  overrideColor?: string;
+}) {
+  const topT = Math.min(0.025, h * 0.25); // 25 mm tabletop
+  const panelT = Math.min(0.018, w * 0.08, d * 0.08); // 18 mm side & modesty panels
+  const sideH = Math.max(0.05, h - topT); // 725 mm when h = 750 mm
+  const sideD = Math.max(0.05, d - 0.02); // 10 mm front/back overhang
+  const modestyW = Math.max(0.05, w - 2 * panelT);
+  const modestyH = Math.min(0.45, Math.max(0.05, sideH - 0.05)); // ~450 mm
+  const modestyZ = -(d / 2 - 0.05);
+
+  const tabletopColor = overrideColor || materials?.tabletopColor || '#DFC18A';
+  const sideColor = overrideColor || materials?.sidePanelColor || '#CBA66D';
+  const modestyColor = overrideColor || materials?.modestyPanelColor || sideColor;
+  const preset = materials?.preset;
+  const isGreyPreset = !overrideColor && (preset === 'grey_desk' || preset === 'grey_panel');
+  const isWoodenPreset = !overrideColor && (preset === 'wooden_desk' || preset === 'natural_wood');
+
+  const tabletopMat = useMemo(
+    () => getCachedDeskMaterial(tabletopColor, !isGreyPreset, 0.55, 0.04),
+    [tabletopColor, isGreyPreset]
+  );
+  const sideMat = useMemo(
+    () => getCachedDeskMaterial(sideColor, isWoodenPreset, 0.6, 0.05),
+    [sideColor, isWoodenPreset]
+  );
+  const modestyMat = useMemo(
+    () => getCachedDeskMaterial(modestyColor, isWoodenPreset, 0.62, 0.05),
+    [modestyColor, isWoodenPreset]
+  );
+
+  const tabletopGeo = useMemo(() => {
+    const bevel = 0.0025;
+    const hw = Math.max(0.04, w / 2 - bevel);
+    const hd = Math.max(0.04, d / 2 - bevel);
+    const r = Math.min(0.006, hw * 0.1, hd * 0.1);
+
+    const shape = new THREE.Shape();
+    shape.moveTo(-hw + r, -hd);
+    shape.lineTo(hw - r, -hd);
+    shape.quadraticCurveTo(hw, -hd, hw, -hd + r);
+    shape.lineTo(hw, hd - r);
+    shape.quadraticCurveTo(hw, hd, hw - r, hd);
+    shape.lineTo(-hw + r, hd);
+    shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
+    shape.lineTo(-hw, -hd + r);
+    shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: Math.max(0.004, topT - bevel * 2),
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 2,
+      curveSegments: 6,
+    });
+    geo.rotateX(Math.PI / 2);
+    geo.computeBoundingBox();
+    if (geo.boundingBox) {
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      geo.boundingBox.getSize(size);
+      geo.boundingBox.getCenter(center);
+      geo.translate(-center.x, -geo.boundingBox.min.y, -center.z);
+      geo.scale(
+        size.x > 0.001 ? w / size.x : 1,
+        size.y > 0.001 ? topT / size.y : 1,
+        size.z > 0.001 ? d / size.z : 1
+      );
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }, [w, d, topT]);
+
+  const xSide = w / 2 - panelT / 2;
+
+  return (
+    <group>
+      {/* Rectangular beveled tabletop (25 mm thick, top at exact Y = h) */}
+      <mesh geometry={tabletopGeo} material={tabletopMat} position={[0, sideH, 0]} castShadow receiveShadow>
+        <Edges color="#64748B" threshold={18} />
+      </mesh>
+
+      {/* Left & Right Solid Side Panels (18 mm thick, resting at Y = 0) */}
+      {[-xSide, xSide].map((sx, idx) => (
+        <mesh
+          key={`side-${idx}`}
+          material={sideMat}
+          position={[sx, sideH / 2, 0]}
+          castShadow
+          receiveShadow
+        >
+          <boxGeometry args={[panelT, sideH, sideD]} />
+          <Edges color="#64748B" threshold={18} />
+        </mesh>
+      ))}
+
+      {/* Front Modesty Panel (18 mm thick, ~450 mm high, open legroom) */}
+      <mesh
+        material={modestyMat}
+        position={[0, sideH - modestyH / 2, modestyZ]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[modestyW, modestyH, panelT]} />
+        <Edges color="#64748B" threshold={18} />
+      </mesh>
+    </group>
+  );
+}
+
 function ParametricGeometryBody({
   obj,
   baseColor,
@@ -291,8 +554,24 @@ function ParametricGeometryBody({
     );
   }
 
+  if (obj.type === 'desk_parametric') {
+    return (
+      <ParametricDeskBody
+        w={w}
+        h={h}
+        d={d}
+        materials={obj.materials}
+        overrideColor={baseColor !== obj.color ? baseColor : undefined}
+      />
+    );
+  }
+
   if (obj.type === 'table_wooden_large') {
     return <LargeWoodenWorktableBody w={w} h={h} d={d} tintColor={baseColor} />;
+  }
+
+  if (obj.type === 'steel_workbench') {
+    return <SteelWorkbenchBody w={w} h={h} d={d} frameColor={baseColor} />;
   }
 
   if (obj.type === 'workbench' || obj.type === 'table') {

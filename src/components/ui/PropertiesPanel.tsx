@@ -1,6 +1,126 @@
+import { useEffect, useState } from 'react';
 import { Copy, Lock, RotateCcw, RotateCw, Trash2, Unlock } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
-import type { AxisLockState, PositionVerificationStatus, VerificationStatus } from '../../types/lab';
+import type {
+  AxisLockState,
+  DeskMaterialConfig,
+  DeskMaterialPresetId,
+  DimensionLockState,
+  PositionVerificationStatus,
+  VerificationStatus,
+} from '../../types/lab';
+
+type ActiveDeskPresetId = 'wooden_desk' | 'green_desk' | 'grey_desk';
+
+const DESK_MATERIAL_PRESETS: Record<
+  ActiveDeskPresetId,
+  { label: string; config: DeskMaterialConfig }
+> = {
+  wooden_desk: {
+    label: 'Wooden Desk',
+    config: {
+      preset: 'wooden_desk',
+      tabletopColor: '#DFC18A',
+      sidePanelColor: '#CBA66D',
+      modestyPanelColor: '#CBA66D',
+      linkPanelColors: true,
+    },
+  },
+  green_desk: {
+    label: 'Green Desk',
+    config: {
+      preset: 'green_desk',
+      tabletopColor: '#D9B67B',
+      sidePanelColor: '#709B90',
+      modestyPanelColor: '#709B90',
+      linkPanelColors: true,
+    },
+  },
+  grey_desk: {
+    label: 'Grey Desk',
+    config: {
+      preset: 'grey_desk',
+      tabletopColor: '#D5D8DC',
+      sidePanelColor: '#505B64',
+      modestyPanelColor: '#505B64',
+      linkPanelColors: true,
+    },
+  },
+};
+
+function normalizeHex(raw: string): string | null {
+  const trimmed = raw.trim();
+  const withHash = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  return /^#[0-9A-Fa-f]{6}$/.test(withHash) ? withHash.toUpperCase() : null;
+}
+
+function ColorAndHexField({
+  label,
+  value,
+  disabled = false,
+  hint,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  disabled?: boolean;
+  hint?: string;
+  onChange: (hex: string) => void;
+}) {
+  const [draft, setDraft] = useState(value.toUpperCase());
+
+  useEffect(() => {
+    setDraft(value.toUpperCase());
+  }, [value]);
+
+  return (
+    <div className="prop-row">
+      <div className="dim-label-row" style={{ marginBottom: 4 }}>
+        <label className="prop-label" style={{ marginBottom: 0 }}>
+          {label}
+        </label>
+        {hint && (
+          <span style={{ fontSize: 10, color: '#64748b' }}>{hint}</span>
+        )}
+      </div>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <input
+          type="color"
+          className="prop-input"
+          aria-label={`${label} Picker`}
+          style={{ width: 34, height: 28, padding: 2, flexShrink: 0 }}
+          value={normalizeHex(value) ?? '#D5D8DC'}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+        />
+        <input
+          type="text"
+          className="prop-input mono"
+          aria-label={`${label} HEX`}
+          value={draft}
+          disabled={disabled}
+          maxLength={7}
+          placeholder="#RRGGBB"
+          onChange={(e) => {
+            const next = e.target.value;
+            setDraft(next);
+            const valid = normalizeHex(next);
+            if (valid) onChange(valid);
+          }}
+          onBlur={() => {
+            const valid = normalizeHex(draft);
+            if (valid) {
+              setDraft(valid);
+              if (valid !== value.toUpperCase()) onChange(valid);
+            } else {
+              setDraft(value.toUpperCase());
+            }
+          }}
+        />
+      </div>
+    </div>
+  );
+}
 
 function NumericField({
   label,
@@ -154,42 +274,275 @@ export function PropertiesPanel() {
 
             <div className="prop-group">
               <div className="prop-group-title">Dimensions (mm)</div>
-              <div className="prop-grid-3">
-                <NumericField
-                  label="Width (X)"
-                  value={selectedObject.dimensionsMm.width}
-                  min={50}
-                  disabled={selectedObject.locked}
-                  onChange={(width) =>
-                    updateObject(selectedObject.id, {
-                      dimensionsMm: { ...selectedObject.dimensionsMm, width },
-                    })
-                  }
-                />
-                <NumericField
-                  label="Depth (Z)"
-                  value={selectedObject.dimensionsMm.depth}
-                  min={50}
-                  disabled={selectedObject.locked}
-                  onChange={(depth) =>
-                    updateObject(selectedObject.id, {
-                      dimensionsMm: { ...selectedObject.dimensionsMm, depth },
-                    })
-                  }
-                />
-                <NumericField
-                  label="Height (Y)"
-                  value={selectedObject.dimensionsMm.height}
-                  min={50}
-                  disabled={selectedObject.locked}
-                  onChange={(height) =>
-                    updateObject(selectedObject.id, {
-                      dimensionsMm: { ...selectedObject.dimensionsMm, height },
-                    })
-                  }
-                />
-              </div>
+              {(() => {
+                const dimLock: DimensionLockState = {
+                  width: Boolean(selectedObject.dimensionLock?.width),
+                  depth: Boolean(selectedObject.dimensionLock?.depth),
+                  height: Boolean(selectedObject.dimensionLock?.height),
+                };
+
+                const toggleDimLock = (axis: keyof DimensionLockState) => {
+                  updateObject(selectedObject.id, {
+                    dimensionLock: { ...dimLock, [axis]: !dimLock[axis] },
+                  });
+                };
+
+                return (
+                  <>
+                    <div className="prop-grid-3 prop-row">
+                      <div>
+                        <div className="dim-label-row">
+                          <label className="prop-label" style={{ marginBottom: 0 }}>
+                            Width (X)
+                          </label>
+                          <button
+                            type="button"
+                            className={`dim-lock-btn ${dimLock.width ? 'locked' : ''}`}
+                            disabled={selectedObject.locked}
+                            title={dimLock.width ? 'Unlock Width' : 'Lock Width'}
+                            aria-label="Toggle Width Lock"
+                            onClick={() => toggleDimLock('width')}
+                          >
+                            {dimLock.width ? <Lock size={11} /> : <Unlock size={11} />}
+                          </button>
+                        </div>
+                        <input
+                          type="number"
+                          className="prop-input mono"
+                          aria-label="Width (X)"
+                          value={selectedObject.dimensionsMm.width}
+                          min={50}
+                          step={50}
+                          disabled={selectedObject.locked || dimLock.width}
+                          onChange={(e) => {
+                            const width = Number(e.target.value);
+                            if (!Number.isNaN(width)) {
+                              updateObject(selectedObject.id, {
+                                dimensionsMm: { ...selectedObject.dimensionsMm, width },
+                              });
+                            }
+                          }}
+                        />
+                      </div>
+
+                      <div>
+                        <div className="dim-label-row">
+                          <label className="prop-label" style={{ marginBottom: 0 }}>
+                            Depth (Z)
+                          </label>
+                          <button
+                            type="button"
+                            className={`dim-lock-btn ${dimLock.depth ? 'locked' : ''}`}
+                            disabled={selectedObject.locked}
+                            title={dimLock.depth ? 'Unlock Depth' : 'Lock Depth'}
+                            aria-label="Toggle Depth Lock"
+                            onClick={() => toggleDimLock('depth')}
+                          >
+                            {dimLock.depth ? <Lock size={11} /> : <Unlock size={11} />}
+                          </button>
+                        </div>
+                        <input
+                          type="number"
+                          className="prop-input mono"
+                          aria-label="Depth (Z)"
+                          value={selectedObject.dimensionsMm.depth}
+                          min={50}
+                          step={50}
+                          disabled={selectedObject.locked || dimLock.depth}
+                          onChange={(e) => {
+                            const depth = Number(e.target.value);
+                            if (!Number.isNaN(depth)) {
+                              updateObject(selectedObject.id, {
+                                dimensionsMm: { ...selectedObject.dimensionsMm, depth },
+                              });
+                            }
+                          }}
+                        />
+                      </div>
+
+                      <div>
+                        <div className="dim-label-row">
+                          <label className="prop-label" style={{ marginBottom: 0 }}>
+                            Height (Y)
+                          </label>
+                          <button
+                            type="button"
+                            className={`dim-lock-btn ${dimLock.height ? 'locked' : ''}`}
+                            disabled={selectedObject.locked}
+                            title={dimLock.height ? 'Unlock Height' : 'Lock Height'}
+                            aria-label="Toggle Height Lock"
+                            onClick={() => toggleDimLock('height')}
+                          >
+                            {dimLock.height ? <Lock size={11} /> : <Unlock size={11} />}
+                          </button>
+                        </div>
+                        <input
+                          type="number"
+                          className="prop-input mono"
+                          aria-label="Height (Y)"
+                          value={selectedObject.dimensionsMm.height}
+                          min={50}
+                          step={50}
+                          disabled={selectedObject.locked || dimLock.height}
+                          onChange={(e) => {
+                            const height = Number(e.target.value);
+                            if (!Number.isNaN(height)) {
+                              updateObject(selectedObject.id, {
+                                dimensionsMm: { ...selectedObject.dimensionsMm, height },
+                              });
+                            }
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="prop-grid-2">
+                      <button
+                        type="button"
+                        className="axis-quick-btn"
+                        disabled={selectedObject.locked}
+                        onClick={() =>
+                          updateObject(selectedObject.id, {
+                            dimensionLock: { width: true, depth: true, height: true },
+                          })
+                        }
+                      >
+                        Fix Dimensions
+                      </button>
+                      <button
+                        type="button"
+                        className="axis-quick-btn"
+                        disabled={selectedObject.locked}
+                        onClick={() =>
+                          updateObject(selectedObject.id, {
+                            dimensionLock: { width: false, depth: false, height: false },
+                          })
+                        }
+                      >
+                        Unlock Dimensions
+                      </button>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
+
+            {selectedObject.type === 'desk_parametric' && (
+              <div className="prop-group">
+                <div className="prop-group-title">Materials</div>
+                {(() => {
+                  const mats: DeskMaterialConfig = selectedObject.materials || {
+                    ...DESK_MATERIAL_PRESETS.wooden_desk.config,
+                  };
+                  const isLinked = mats.linkPanelColors !== false;
+                  const activePreset: DeskMaterialPresetId =
+                    mats.preset === 'natural_wood'
+                      ? 'wooden_desk'
+                      : mats.preset === 'green_panel'
+                      ? 'green_desk'
+                      : mats.preset === 'grey_panel'
+                      ? 'grey_desk'
+                      : mats.preset;
+
+                  const applyMaterials = (next: DeskMaterialConfig) => {
+                    updateObject(selectedObject.id, {
+                      materials: next,
+                      color: next.tabletopColor,
+                    });
+                  };
+
+                  return (
+                    <>
+                      <div className="prop-grid-3 prop-row">
+                        {(
+                          Object.entries(DESK_MATERIAL_PRESETS) as [
+                            ActiveDeskPresetId,
+                            { label: string; config: DeskMaterialConfig },
+                          ][]
+                        ).map(([key, item]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            className={`axis-quick-btn ${activePreset === key ? 'preset-active' : ''}`}
+                            onClick={() =>
+                              applyMaterials({
+                                ...item.config,
+                                linkPanelColors: isLinked,
+                              })
+                            }
+                          >
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="prop-row" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <input
+                          id="link-panel-colors"
+                          type="checkbox"
+                          checked={isLinked}
+                          onChange={(e) => {
+                            const nextLinked = e.target.checked;
+                            applyMaterials({
+                              ...mats,
+                              linkPanelColors: nextLinked,
+                              modestyPanelColor: nextLinked ? mats.sidePanelColor : mats.modestyPanelColor,
+                            });
+                          }}
+                        />
+                        <label
+                          htmlFor="link-panel-colors"
+                          className="prop-label"
+                          style={{ marginBottom: 0, cursor: 'pointer' }}
+                        >
+                          Link Panel Colors (sync modesty with side panels)
+                        </label>
+                      </div>
+
+                      <ColorAndHexField
+                        label="Tabletop Color"
+                        value={mats.tabletopColor}
+                        onChange={(hex) =>
+                          applyMaterials({
+                            ...mats,
+                            preset: 'custom',
+                            tabletopColor: hex,
+                          })
+                        }
+                      />
+
+                      <ColorAndHexField
+                        label="Side Panel Color"
+                        value={mats.sidePanelColor}
+                        onChange={(hex) =>
+                          applyMaterials({
+                            ...mats,
+                            preset: 'custom',
+                            sidePanelColor: hex,
+                            modestyPanelColor: isLinked ? hex : mats.modestyPanelColor,
+                          })
+                        }
+                      />
+
+                      <ColorAndHexField
+                        label="Modesty Panel Color"
+                        value={isLinked ? mats.sidePanelColor : mats.modestyPanelColor}
+                        disabled={isLinked}
+                        hint={isLinked ? 'Linked to Side Panels' : undefined}
+                        onChange={(hex) =>
+                          applyMaterials({
+                            ...mats,
+                            preset: 'custom',
+                            linkPanelColors: false,
+                            modestyPanelColor: hex,
+                          })
+                        }
+                      />
+                    </>
+                  );
+                })()}
+              </div>
+            )}
 
             <div className="prop-group">
               <div className="prop-group-title">Position (mm) & Rotation (deg)</div>

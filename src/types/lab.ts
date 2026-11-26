@@ -3,8 +3,10 @@ export type PositionVerificationStatus = 'confirmed' | 'measured' | 'estimated' 
 
 export type GeometryType =
   | 'workbench'
+  | 'steel_workbench'
   | 'table'
   | 'table_wooden_large'
+  | 'desk_parametric'
   | 'cabinet'
   | 'drawer_cabinet'
   | 'rack'
@@ -17,6 +19,7 @@ export type GeometryType =
 
 export type ObjectCategory =
   | 'workstation'
+  | 'workbench'
   | 'storage'
   | 'equipment'
   | 'furniture'
@@ -46,6 +49,29 @@ export interface AxisLockState {
   x: boolean;
   y: boolean;
   z: boolean;
+}
+
+export interface DimensionLockState {
+  width: boolean;
+  depth: boolean;
+  height: boolean;
+}
+
+export type DeskMaterialPresetId =
+  | 'wooden_desk'
+  | 'green_desk'
+  | 'grey_desk'
+  | 'natural_wood'
+  | 'green_panel'
+  | 'grey_panel'
+  | 'custom';
+
+export interface DeskMaterialConfig {
+  preset: DeskMaterialPresetId;
+  tabletopColor: string;
+  sidePanelColor: string;
+  modestyPanelColor: string;
+  linkPanelColors?: boolean;
 }
 
 export interface Point2DMm {
@@ -142,6 +168,18 @@ export interface RoomConfig {
   updatedAt: string;
 }
 
+export interface MountingSurface {
+  id: string;
+  name?: string;
+  elevationMm: number;
+  boundsMm?: {
+    width: number;
+    depth: number;
+    offsetXMm?: number;
+    offsetZMm?: number;
+  };
+}
+
 export interface ObjectTemplate {
   templateId: string;
   name: string;
@@ -150,6 +188,9 @@ export interface ObjectTemplate {
   modelPath?: string;
   defaultDimensionsMm: Dimensions3DMm;
   defaultColor: string;
+  defaultDimensionLock?: DimensionLockState;
+  defaultMaterials?: DeskMaterialConfig;
+  mountingSurface?: MountingSurface;
   description: string;
 }
 
@@ -189,9 +230,13 @@ export interface LabObject {
   verificationStatus: VerificationStatus;
   positionVerificationStatus?: PositionVerificationStatus;
   color: string;
+  mountingSurface?: MountingSurface;
+  parentObjectId?: string | null;
   zoneId: string | null;
   locked: boolean;
   axisLock?: AxisLockState;
+  dimensionLock?: DimensionLockState;
+  materials?: DeskMaterialConfig;
   visible: boolean;
   notes: string;
   updatedAt: string;

@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T07:53:15.678Z",
+  "updatedAt": "2026-11-26T08:07:54.407Z",
   "zones": [],
   "objects": [
     {
@@ -33,12 +33,7 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=900, z=6200, l=1200, w=1200) -> center (1500, 0, 6800).",
-      "updatedAt": "2026-11-26T07:53:13.365Z",
-      "axisLock": {
-        "x": false,
-        "y": false,
-        "z": false
-      }
+      "updatedAt": "2026-11-26T07:51:02.638Z"
     },
     {
       "id": "C01",
@@ -52,9 +47,9 @@
         "height": 1400
       },
       "positionMm": {
-        "x": 8200,
+        "x": 8100,
         "y": 0,
-        "z": 1400
+        "z": 1300
       },
       "rotationDeg": {
         "x": 0,
@@ -68,7 +63,12 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=1000, z=7500, l=600, w=800) -> center (1300, 0, 7900).",
-      "updatedAt": "2026-11-26T07:34:43.752Z"
+      "updatedAt": "2026-11-26T07:56:56.928Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     },
     {
       "id": "M01",
@@ -98,7 +98,12 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=2550, z=7400, l=1000, w=900) -> center (3050, 0, 7850).",
-      "updatedAt": "2026-11-26T07:36:50.801Z"
+      "updatedAt": "2026-11-26T07:57:22.462Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     },
     {
       "id": "TV01",
@@ -112,9 +117,9 @@
         "height": 2050
       },
       "positionMm": {
-        "x": 3500,
+        "x": 3900,
         "y": 0,
-        "z": 1000
+        "z": 500
       },
       "rotationDeg": {
         "x": 0,
@@ -128,7 +133,12 @@
       "locked": false,
       "visible": true,
       "notes": "TV 1200x800 mm (center Y=1650 mm) on movable floor stand, centered in front of WB01 (z=3050 mm), facing +X into the lab.",
-      "updatedAt": "2026-11-26T07:35:44.893Z"
+      "updatedAt": "2026-11-26T07:56:15.983Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     },
     {
       "id": "obj-7egh0w36",
@@ -142,9 +152,9 @@
         "height": 750
       },
       "positionMm": {
-        "x": 6500,
+        "x": 7100,
         "y": 0,
-        "z": 1600
+        "z": 1500
       },
       "rotationDeg": {
         "x": 0,
@@ -158,7 +168,12 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=900, z=6200, l=1200, w=1200) -> center (1500, 0, 6800).",
-      "updatedAt": "2026-11-26T07:36:19.905Z"
+      "updatedAt": "2026-11-26T07:56:48.718Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     },
     {
       "id": "obj-pj9qxp4q",
@@ -173,13 +188,13 @@
         "height": 900
       },
       "positionMm": {
-        "x": 4300,
-        "y": 1800,
-        "z": 9200
+        "x": 4900,
+        "y": 0,
+        "z": 1400
       },
       "rotationDeg": {
         "x": 0,
-        "y": 0,
+        "y": 270,
         "z": 0
       },
       "verificationStatus": "estimated",
@@ -188,7 +203,12 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T07:51:32.534Z"
+      "updatedAt": "2026-11-26T07:58:17.192Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     },
     {
       "id": "obj-1b1i0cf6",
@@ -203,13 +223,13 @@
         "height": 750
       },
       "positionMm": {
-        "x": 3100,
+        "x": 1600,
         "y": 0,
-        "z": 4300
+        "z": 2100
       },
       "rotationDeg": {
         "x": 0,
-        "y": 0,
+        "y": 270,
         "z": 0
       },
       "verificationStatus": "estimated",
@@ -218,7 +238,12 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T07:46:59.768Z"
+      "updatedAt": "2026-11-26T07:54:27.904Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     },
     {
       "id": "obj-2ww7k729",
@@ -232,9 +257,9 @@
         "height": 760
       },
       "positionMm": {
-        "x": 4500,
-        "y": 700,
-        "z": 4000
+        "x": 3900,
+        "y": 0,
+        "z": 2300
       },
       "rotationDeg": {
         "x": 0,
@@ -247,7 +272,160 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T07:48:10.647Z"
+      "updatedAt": "2026-11-26T07:57:44.383Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-g72vzguq",
+      "name": "Blue Folding Chair (GLB) #1 (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 4887,
+        "y": 0,
+        "z": 2154
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T07:58:56.495Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-h1uv56fx",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 4864,
+        "y": 0,
+        "z": 2959
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T07:59:04.735Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-i24nbabe",
+      "name": "Tủ đồ (Copy)",
+      "type": "drawer_cabinet",
+      "templateId": "tpl-drawer-cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 800,
+        "height": 700
+      },
+      "positionMm": {
+        "x": 543,
+        "y": 0,
+        "z": 551
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "positionVerificationStatus": "confirmed",
+      "color": "#b7b9a5",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "Confirmed footprint top-left (x=1000, z=7500, l=600, w=800) -> center (1300, 0, 7900).",
+      "updatedAt": "2026-11-26T08:01:01.736Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-p21b03vm",
+      "name": "Bàn thí nghiệm khung thép xanh #1",
+      "type": "steel_workbench",
+      "templateId": "steel_workbench",
+      "category": "workbench",
+      "dimensionsMm": {
+        "width": 1550,
+        "depth": 850,
+        "height": 870
+      },
+      "positionMm": {
+        "x": 3000,
+        "y": 0,
+        "z": 9300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#0869C8",
+      "mountingSurface": {
+        "id": "top",
+        "name": "Tabletop Mounting Surface",
+        "elevationMm": 870,
+        "boundsMm": {
+          "width": 1550,
+          "depth": 850
+        }
+      },
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:05:34.847Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     }
   ]
 }
