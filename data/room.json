@@ -1,0 +1,14 @@
+{
+  "id": "lab-room-main",
+  "name": "Mechatronics Lab (Placeholder)",
+  "dimensionsMm": {
+    "widthX": 8000,
+    "depthZ": 6000,
+    "heightY": 3200
+  },
+  "wallThicknessMm": 150,
+  "gridSpacingMm": 500,
+  "verificationStatus": "unknown",
+  "notes": "Placeholder rectangular room. Edit dimensions directly in Properties Panel once real measurements are available.",
+  "updatedAt": "2026-11-26T06:29:51.471Z"
+}

@@ -1,0 +1,97 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-11-26T06:20:00.000Z",
+  "templates": [
+    {
+      "templateId": "tpl-workbench-std",
+      "name": "Engineering Workbench",
+      "category": "workstation",
+      "geometryType": "workbench",
+      "defaultDimensionsMm": {
+        "width": 1600,
+        "depth": 800,
+        "height": 850
+      },
+      "defaultColor": "#475569",
+      "description": "Steel-frame workbench with tabletop and lower utility shelf."
+    },
+    {
+      "templateId": "tpl-lab-table",
+      "name": "Lab Table / Desk",
+      "category": "furniture",
+      "geometryType": "table",
+      "defaultDimensionsMm": {
+        "width": 1400,
+        "depth": 700,
+        "height": 750
+      },
+      "defaultColor": "#64748b",
+      "description": "Standard four-legged desk or assembly table."
+    },
+    {
+      "templateId": "tpl-tool-cabinet",
+      "name": "Tool / Storage Cabinet",
+      "category": "storage",
+      "geometryType": "cabinet",
+      "defaultDimensionsMm": {
+        "width": 900,
+        "depth": 500,
+        "height": 1800
+      },
+      "defaultColor": "#334155",
+      "description": "Vertical double-door storage cabinet for tools and instruments."
+    },
+    {
+      "templateId": "tpl-component-rack",
+      "name": "Component Shelf Rack",
+      "category": "storage",
+      "geometryType": "rack",
+      "defaultDimensionsMm": {
+        "width": 1200,
+        "depth": 450,
+        "height": 1900
+      },
+      "defaultColor": "#52525b",
+      "description": "Open multi-tier industrial shelving rack."
+    },
+    {
+      "templateId": "tpl-mechatronics-station",
+      "name": "Mechatronics / CNC Equipment",
+      "category": "equipment",
+      "geometryType": "equipment",
+      "defaultDimensionsMm": {
+        "width": 1000,
+        "depth": 800,
+        "height": 1450
+      },
+      "defaultColor": "#0284c7",
+      "description": "Enclosed industrial machine, test rig, or 3D printer station."
+    },
+    {
+      "templateId": "tpl-lab-chair",
+      "name": "Lab Chair / Stool",
+      "category": "furniture",
+      "geometryType": "chair",
+      "defaultDimensionsMm": {
+        "width": 520,
+        "depth": 520,
+        "height": 880
+      },
+      "defaultColor": "#1e293b",
+      "description": "Swivel task chair or lab stool."
+    },
+    {
+      "templateId": "tpl-custom-box",
+      "name": "Custom Block (Placeholder)",
+      "category": "custom",
+      "geometryType": "box",
+      "defaultDimensionsMm": {
+        "width": 800,
+        "depth": 600,
+        "height": 800
+      },
+      "defaultColor": "#6366f1",
+      "description": "Generic parametric block for unmodeled equipment or clearance volume."
+    }
+  ]
+}

@@ -1,0 +1,702 @@
+import { create } from 'zustand';
+import type {
+  CameraMode,
+  InventoryFile,
+  LabObject,
+  LayoutData,
+  LayoutSummary,
+  ObjectLibraryFile,
+  ObjectTemplate,
+  RoomConfig,
+  SelectionTarget,
+  TransformMode,
+  WorkspaceZone,
+} from '../types/lab';
+import {
+  fetchInventory,
+  fetchLayout,
+  fetchLayoutsList,
+  fetchLibrary,
+  fetchRoom,
+  saveLayout,
+  saveRoom,
+} from '../services/api';
+import { generateId } from '../utils/units';
+
+interface HistorySnapshot {
+  room: RoomConfig;
+  layout: LayoutData;
+}
+
+type SyncStatus = 'connecting' | 'synced' | 'saving' | 'error';
+
+interface LabStoreState {
+  loading: boolean;
+  error: string | null;
+
+  room: RoomConfig | null;
+  library: ObjectLibraryFile | null;
+  inventory: InventoryFile | null;
+  layoutsList: LayoutSummary[];
+  layout: LayoutData | null;
+
+  selection: SelectionTarget;
+  cameraMode: CameraMode;
+  cameraResetTick: number;
+  transformMode: TransformMode;
+  snapEnabled: boolean;
+  snapStepMm: number;
+
+  showGrid: boolean;
+  showAxes: boolean;
+  showWalls: boolean;
+  showZones: boolean;
+  showStatusColors: boolean;
+  isDraggingTransform: boolean;
+
+  syncStatus: SyncStatus;
+  lastSyncMessage: string;
+  lastSavedAt: string | null;
+
+  past: HistorySnapshot[];
+  future: HistorySnapshot[];
+
+  // Lifecycle & live sync
+  initialize: () => Promise<void>;
+  setSyncStatus: (status: SyncStatus, message?: string) => void;
+  reloadFromDisk: (scope: 'room' | 'library' | 'inventory' | 'layout' | 'all', layoutId?: string) => Promise<void>;
+  switchLayout: (layoutId: string) => Promise<void>;
+  createNewLayout: (name: string, copyCurrent: boolean) => Promise<void>;
+  saveNow: () => Promise<void>;
+
+  // Selection & Viewport
+  setSelection: (selection: SelectionTarget) => void;
+  setCameraMode: (mode: CameraMode) => void;
+  triggerCameraReset: () => void;
+  setTransformMode: (mode: TransformMode) => void;
+  setSnapEnabled: (enabled: boolean) => void;
+  setSnapStepMm: (step: number) => void;
+  toggleViewOption: (key: 'showGrid' | 'showAxes' | 'showWalls' | 'showZones' | 'showStatusColors') => void;
+  setIsDraggingTransform: (dragging: boolean) => void;
+
+  // Room mutations
+  updateRoom: (patch: Partial<RoomConfig>, pushHistory?: boolean) => void;
+  updateRoomDimensions: (patch: Partial<RoomConfig['dimensionsMm']>) => void;
+
+  // Object mutations
+  addObjectFromTemplate: (template: ObjectTemplate) => void;
+  updateObject: (id: string, patch: Partial<LabObject>, options?: { pushHistory?: boolean; persist?: boolean }) => void;
+  duplicateObject: (id: string) => void;
+  deleteObject: (id: string) => void;
+  rotateObjectBy: (id: string, deltaDegY: number) => void;
+
+  // Zone mutations
+  addZone: () => void;
+  updateZone: (id: string, patch: Partial<WorkspaceZone>, pushHistory?: boolean) => void;
+  deleteZone: (id: string) => void;
+
+  // History
+  pushHistorySnapshot: () => void;
+  undo: () => void;
+  redo: () => void;
+
+  // Import / Export
+  exportBundleJson: () => string;
+  importBundleJson: (rawJson: string) => Promise<void>;
+}
+
+const MAX_HISTORY = 50;
+let roomSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let layoutSaveTimer: ReturnType<typeof setTimeout> | null = null;
+
+function cloneSnapshot(room: RoomConfig, layout: LayoutData): HistorySnapshot {
+  return {
+    room: structuredClone(room),
+    layout: structuredClone(layout),
+  };
+}
+
+export const useLabStore = create<LabStoreState>((set, get) => {
+  const scheduleRoomSave = () => {
+    if (roomSaveTimer) clearTimeout(roomSaveTimer);
+    set({ syncStatus: 'saving', lastSyncMessage: 'Saving room.json...' });
+    roomSaveTimer = setTimeout(async () => {
+      const { room } = get();
+      if (!room) return;
+      try {
+        const saved = await saveRoom(room);
+        set({
+          room: saved,
+          syncStatus: 'synced',
+          lastSyncMessage: 'Saved room.json',
+          lastSavedAt: saved.updatedAt,
+        });
+      } catch (err) {
+        set({ syncStatus: 'error', lastSyncMessage: `Room save failed: ${String(err)}` });
+      }
+    }, 300);
+  };
+
+  const scheduleLayoutSave = () => {
+    if (layoutSaveTimer) clearTimeout(layoutSaveTimer);
+    set({ syncStatus: 'saving', lastSyncMessage: 'Saving layout...' });
+    layoutSaveTimer = setTimeout(async () => {
+      const { layout } = get();
+      if (!layout) return;
+      try {
+        const saved = await saveLayout(layout);
+        const layoutsList = await fetchLayoutsList();
+        set({
+          layout: saved,
+          layoutsList,
+          syncStatus: 'synced',
+          lastSyncMessage: `Saved ${saved.layoutId}.json`,
+          lastSavedAt: saved.updatedAt,
+        });
+      } catch (err) {
+        set({ syncStatus: 'error', lastSyncMessage: `Layout save failed: ${String(err)}` });
+      }
+    }, 300);
+  };
+
+  return {
+    loading: true,
+    error: null,
+
+    room: null,
+    library: null,
+    inventory: null,
+    layoutsList: [],
+    layout: null,
+
+    selection: { kind: 'room' },
+    cameraMode: 'perspective',
+    cameraResetTick: 0,
+    transformMode: 'translate',
+    snapEnabled: true,
+    snapStepMm: 100,
+
+    showGrid: true,
+    showAxes: true,
+    showWalls: true,
+    showZones: true,
+    showStatusColors: false,
+    isDraggingTransform: false,
+
+    syncStatus: 'connecting',
+    lastSyncMessage: 'Loading project data...',
+    lastSavedAt: null,
+
+    past: [],
+    future: [],
+
+    initialize: async () => {
+      set({ loading: true, error: null });
+      try {
+        const [room, library, inventory, layoutsList] = await Promise.all([
+          fetchRoom(),
+          fetchLibrary(),
+          fetchInventory(),
+          fetchLayoutsList(),
+        ]);
+
+        const preferredId =
+          layoutsList.find((l) => l.layoutId === 'current_layout')?.layoutId ||
+          layoutsList[0]?.layoutId ||
+          'current_layout';
+
+        const layout = await fetchLayout(preferredId);
+        set({
+          room,
+          library,
+          inventory,
+          layoutsList,
+          layout,
+          loading: false,
+          syncStatus: 'synced',
+          lastSyncMessage: `Loaded ${layout.layoutId}.json`,
+          lastSavedAt: layout.updatedAt,
+        });
+      } catch (err) {
+        set({
+          loading: false,
+          error: `Failed to connect to local data API: ${String(err)}`,
+          syncStatus: 'error',
+          lastSyncMessage: 'API connection error',
+        });
+      }
+    },
+
+    setSyncStatus: (status, message) => {
+      set((state) => ({
+        syncStatus: status,
+        lastSyncMessage: message ?? state.lastSyncMessage,
+      }));
+    },
+
+    reloadFromDisk: async (scope, layoutId) => {
+      try {
+        const currentLayoutId = get().layout?.layoutId || 'current_layout';
+        if (scope === 'room' || scope === 'all') {
+          const room = await fetchRoom();
+          set({ room, syncStatus: 'synced', lastSyncMessage: 'Live updated room.json from disk' });
+        }
+        if (scope === 'library' || scope === 'all') {
+          const library = await fetchLibrary();
+          set({ library, syncStatus: 'synced', lastSyncMessage: 'Live updated object_library.json' });
+        }
+        if (scope === 'inventory' || scope === 'all') {
+          const inventory = await fetchInventory();
+          set({ inventory, syncStatus: 'synced', lastSyncMessage: 'Live updated inventory.json' });
+        }
+        if (scope === 'layout' || scope === 'all') {
+          const layoutsList = await fetchLayoutsList();
+          set({ layoutsList });
+          if (!layoutId || layoutId === currentLayoutId) {
+            const layout = await fetchLayout(currentLayoutId);
+            set((state) => {
+              // Keep selection valid if object/zone still exists
+              let selection = state.selection;
+              if (selection && selection.kind === 'object') {
+                const selectedId = selection.id;
+                if (!layout.objects.some((o) => o.id === selectedId)) {
+                  selection = { kind: 'room' };
+                }
+              } else if (selection && selection.kind === 'zone') {
+                const selectedId = selection.id;
+                if (!layout.zones.some((z) => z.id === selectedId)) {
+                  selection = { kind: 'room' };
+                }
+              }
+              return {
+                layout,
+                selection,
+                syncStatus: 'synced',
+                lastSyncMessage: `Live updated ${currentLayoutId}.json from disk`,
+                lastSavedAt: layout.updatedAt,
+              };
+            });
+          }
+        }
+      } catch (err) {
+        set({ syncStatus: 'error', lastSyncMessage: `Live reload failed: ${String(err)}` });
+      }
+    },
+
+    switchLayout: async (layoutId) => {
+      try {
+        set({ syncStatus: 'saving', lastSyncMessage: `Opening ${layoutId}...` });
+        const layout = await fetchLayout(layoutId);
+        set({
+          layout,
+          selection: { kind: 'room' },
+          past: [],
+          future: [],
+          syncStatus: 'synced',
+          lastSyncMessage: `Opened ${layout.name}`,
+          lastSavedAt: layout.updatedAt,
+        });
+      } catch (err) {
+        set({ syncStatus: 'error', lastSyncMessage: `Failed to open layout: ${String(err)}` });
+      }
+    },
+
+    createNewLayout: async (name, copyCurrent) => {
+      const current = get().layout;
+      const slug = name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || `layout_${Date.now().toString(36)}`;
+
+      const newLayout: LayoutData = {
+        layoutId: slug,
+        name: name.trim() || slug,
+        description: copyCurrent && current ? `Copied from ${current.name}` : 'New empty layout',
+        updatedAt: new Date().toISOString(),
+        zones: copyCurrent && current ? structuredClone(current.zones) : [],
+        objects: copyCurrent && current ? structuredClone(current.objects) : [],
+      };
+
+      set({ syncStatus: 'saving', lastSyncMessage: `Creating ${slug}.json...` });
+      try {
+        const saved = await saveLayout(newLayout);
+        const layoutsList = await fetchLayoutsList();
+        set({
+          layout: saved,
+          layoutsList,
+          selection: { kind: 'room' },
+          past: [],
+          future: [],
+          syncStatus: 'synced',
+          lastSyncMessage: `Created ${saved.layoutId}.json`,
+          lastSavedAt: saved.updatedAt,
+        });
+      } catch (err) {
+        set({ syncStatus: 'error', lastSyncMessage: `Create layout failed: ${String(err)}` });
+      }
+    },
+
+    saveNow: async () => {
+      if (roomSaveTimer) clearTimeout(roomSaveTimer);
+      if (layoutSaveTimer) clearTimeout(layoutSaveTimer);
+      const { room, layout } = get();
+      if (!room || !layout) return;
+      set({ syncStatus: 'saving', lastSyncMessage: 'Saving project data...' });
+      try {
+        const [savedRoom, savedLayout] = await Promise.all([saveRoom(room), saveLayout(layout)]);
+        const layoutsList = await fetchLayoutsList();
+        set({
+          room: savedRoom,
+          layout: savedLayout,
+          layoutsList,
+          syncStatus: 'synced',
+          lastSyncMessage: `Saved ${savedLayout.layoutId}.json & room.json`,
+          lastSavedAt: savedLayout.updatedAt,
+        });
+      } catch (err) {
+        set({ syncStatus: 'error', lastSyncMessage: `Save failed: ${String(err)}` });
+      }
+    },
+
+    setSelection: (selection) => set({ selection }),
+    setCameraMode: (cameraMode) => set({ cameraMode }),
+    triggerCameraReset: () => set((s) => ({ cameraResetTick: s.cameraResetTick + 1 })),
+    setTransformMode: (transformMode) => set({ transformMode }),
+    setSnapEnabled: (snapEnabled) => set({ snapEnabled }),
+    setSnapStepMm: (snapStepMm) => set({ snapStepMm }),
+    toggleViewOption: (key) => set((s) => ({ [key]: !s[key] })),
+    setIsDraggingTransform: (isDraggingTransform) => set({ isDraggingTransform }),
+
+    pushHistorySnapshot: () => {
+      const { room, layout, past } = get();
+      if (!room || !layout) return;
+      const snap = cloneSnapshot(room, layout);
+      const nextPast = [...past.slice(-(MAX_HISTORY - 1)), snap];
+      set({ past: nextPast, future: [] });
+    },
+
+    updateRoom: (patch, pushHistory = true) => {
+      const { room, layout } = get();
+      if (!room || !layout) return;
+      if (pushHistory) get().pushHistorySnapshot();
+      const updated: RoomConfig = {
+        ...room,
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      };
+      set({ room: updated });
+      scheduleRoomSave();
+    },
+
+    updateRoomDimensions: (patch) => {
+      const { room } = get();
+      if (!room) return;
+      get().updateRoom(
+        {
+          dimensionsMm: {
+            widthX: Math.max(1000, patch.widthX ?? room.dimensionsMm.widthX),
+            depthZ: Math.max(1000, patch.depthZ ?? room.dimensionsMm.depthZ),
+            heightY: Math.max(1500, patch.heightY ?? room.dimensionsMm.heightY),
+          },
+        },
+        true
+      );
+    },
+
+    addObjectFromTemplate: (template) => {
+      const { room, layout } = get();
+      if (!room || !layout) return;
+      get().pushHistorySnapshot();
+
+      const countSame = layout.objects.filter((o) => o.templateId === template.templateId).length;
+      const offset = (countSame % 6) * 200;
+      const cx = Math.min(
+        Math.max(template.defaultDimensionsMm.width / 2 + 200, Math.round(room.dimensionsMm.widthX / 2) + offset),
+        room.dimensionsMm.widthX - template.defaultDimensionsMm.width / 2
+      );
+      const cz = Math.min(
+        Math.max(template.defaultDimensionsMm.depth / 2 + 200, Math.round(room.dimensionsMm.depthZ / 2) + offset),
+        room.dimensionsMm.depthZ - template.defaultDimensionsMm.depth / 2
+      );
+
+      const newObj: LabObject = {
+        id: generateId('obj'),
+        name: `${template.name} #${countSame + 1}`,
+        type: template.geometryType,
+        templateId: template.templateId,
+        category: template.category,
+        dimensionsMm: { ...template.defaultDimensionsMm },
+        positionMm: { x: Math.round(cx), y: 0, z: Math.round(cz) },
+        rotationDeg: { x: 0, y: 0, z: 0 },
+        verificationStatus: 'estimated',
+        color: template.defaultColor,
+        zoneId: null,
+        locked: false,
+        visible: true,
+        notes: '',
+        updatedAt: new Date().toISOString(),
+      };
+
+      set({
+        layout: {
+          ...layout,
+          objects: [...layout.objects, newObj],
+          updatedAt: new Date().toISOString(),
+        },
+        selection: { kind: 'object', id: newObj.id },
+      });
+      scheduleLayoutSave();
+    },
+
+    updateObject: (id, patch, options = {}) => {
+      const { pushHistory = true, persist = true } = options;
+      const { layout } = get();
+      if (!layout) return;
+      if (pushHistory) get().pushHistorySnapshot();
+
+      const updatedObjects = layout.objects.map((obj) => {
+        if (obj.id !== id) return obj;
+        return {
+          ...obj,
+          ...patch,
+          dimensionsMm: patch.dimensionsMm
+            ? {
+                width: Math.max(50, patch.dimensionsMm.width),
+                depth: Math.max(50, patch.dimensionsMm.depth),
+                height: Math.max(50, patch.dimensionsMm.height),
+              }
+            : obj.dimensionsMm,
+          updatedAt: new Date().toISOString(),
+        };
+      });
+
+      set({
+        layout: {
+          ...layout,
+          objects: updatedObjects,
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      if (persist) scheduleLayoutSave();
+    },
+
+    duplicateObject: (id) => {
+      const { layout } = get();
+      if (!layout) return;
+      const source = layout.objects.find((o) => o.id === id);
+      if (!source) return;
+      get().pushHistorySnapshot();
+
+      const copy: LabObject = {
+        ...structuredClone(source),
+        id: generateId('obj'),
+        name: `${source.name} (Copy)`,
+        positionMm: {
+          x: source.positionMm.x + 300,
+          y: source.positionMm.y,
+          z: source.positionMm.z + 300,
+        },
+        locked: false,
+        updatedAt: new Date().toISOString(),
+      };
+
+      set({
+        layout: {
+          ...layout,
+          objects: [...layout.objects, copy],
+          updatedAt: new Date().toISOString(),
+        },
+        selection: { kind: 'object', id: copy.id },
+      });
+      scheduleLayoutSave();
+    },
+
+    deleteObject: (id) => {
+      const { layout, selection } = get();
+      if (!layout) return;
+      get().pushHistorySnapshot();
+      set({
+        layout: {
+          ...layout,
+          objects: layout.objects.filter((o) => o.id !== id),
+          updatedAt: new Date().toISOString(),
+        },
+        selection: selection?.kind === 'object' && selection.id === id ? { kind: 'room' } : selection,
+      });
+      scheduleLayoutSave();
+    },
+
+    rotateObjectBy: (id, deltaDegY) => {
+      const { layout } = get();
+      if (!layout) return;
+      const target = layout.objects.find((o) => o.id === id);
+      if (!target || target.locked) return;
+      const nextY = ((target.rotationDeg.y + deltaDegY) % 360 + 360) % 360;
+      get().updateObject(id, {
+        rotationDeg: { ...target.rotationDeg, y: nextY },
+      });
+    },
+
+    addZone: () => {
+      const { room, layout } = get();
+      if (!room || !layout) return;
+      get().pushHistorySnapshot();
+
+      const palette = ['#0ea5e9', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
+      const idx = layout.zones.length;
+      const zone: WorkspaceZone = {
+        id: generateId('zone'),
+        name: `Zone ${idx + 1}`,
+        color: palette[idx % palette.length],
+        opacity: 0.22,
+        positionMm: {
+          x: Math.round(room.dimensionsMm.widthX * 0.25 + (idx % 3) * 400),
+          z: Math.round(room.dimensionsMm.depthZ * 0.25 + (idx % 3) * 400),
+        },
+        dimensionsMm: {
+          width: 2400,
+          depth: 1800,
+        },
+        visible: true,
+        locked: false,
+        notes: '',
+      };
+
+      set({
+        layout: {
+          ...layout,
+          zones: [...layout.zones, zone],
+          updatedAt: new Date().toISOString(),
+        },
+        selection: { kind: 'zone', id: zone.id },
+        showZones: true,
+      });
+      scheduleLayoutSave();
+    },
+
+    updateZone: (id, patch, pushHistory = true) => {
+      const { layout } = get();
+      if (!layout) return;
+      if (pushHistory) get().pushHistorySnapshot();
+
+      const zones = layout.zones.map((z) => {
+        if (z.id !== id) return z;
+        return {
+          ...z,
+          ...patch,
+          dimensionsMm: patch.dimensionsMm
+            ? {
+                width: Math.max(300, patch.dimensionsMm.width),
+                depth: Math.max(300, patch.dimensionsMm.depth),
+              }
+            : z.dimensionsMm,
+        };
+      });
+
+      set({
+        layout: {
+          ...layout,
+          zones,
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      scheduleLayoutSave();
+    },
+
+    deleteZone: (id) => {
+      const { layout, selection } = get();
+      if (!layout) return;
+      get().pushHistorySnapshot();
+      set({
+        layout: {
+          ...layout,
+          zones: layout.zones.filter((z) => z.id !== id),
+          objects: layout.objects.map((o) => (o.zoneId === id ? { ...o, zoneId: null } : o)),
+          updatedAt: new Date().toISOString(),
+        },
+        selection: selection?.kind === 'zone' && selection.id === id ? { kind: 'room' } : selection,
+      });
+      scheduleLayoutSave();
+    },
+
+    undo: () => {
+      const { past, future, room, layout } = get();
+      if (past.length === 0 || !room || !layout) return;
+      const previous = past[past.length - 1];
+      const currentSnap = cloneSnapshot(room, layout);
+      set({
+        room: previous.room,
+        layout: previous.layout,
+        past: past.slice(0, -1),
+        future: [currentSnap, ...future].slice(0, MAX_HISTORY),
+      });
+      scheduleRoomSave();
+      scheduleLayoutSave();
+    },
+
+    redo: () => {
+      const { past, future, room, layout } = get();
+      if (future.length === 0 || !room || !layout) return;
+      const next = future[0];
+      const currentSnap = cloneSnapshot(room, layout);
+      set({
+        room: next.room,
+        layout: next.layout,
+        past: [...past, currentSnap].slice(-MAX_HISTORY),
+        future: future.slice(1),
+      });
+      scheduleRoomSave();
+      scheduleLayoutSave();
+    },
+
+    exportBundleJson: () => {
+      const { room, layout } = get();
+      return JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          unit: 'mm',
+          room,
+          layout,
+        },
+        null,
+        2
+      );
+    },
+
+    importBundleJson: async (rawJson) => {
+      const parsed = JSON.parse(rawJson);
+      const { room, layout } = get();
+      if (!room || !layout) return;
+      get().pushHistorySnapshot();
+
+      let nextRoom = room;
+      let nextLayout = layout;
+
+      if (parsed.room && parsed.room.dimensionsMm) {
+        nextRoom = { ...room, ...parsed.room, updatedAt: new Date().toISOString() };
+      }
+
+      if (parsed.layout && Array.isArray(parsed.layout.objects)) {
+        nextLayout = {
+          ...layout,
+          ...parsed.layout,
+          layoutId: layout.layoutId,
+          updatedAt: new Date().toISOString(),
+        };
+      } else if (Array.isArray(parsed.objects)) {
+        nextLayout = {
+          ...layout,
+          ...parsed,
+          layoutId: layout.layoutId,
+          updatedAt: new Date().toISOString(),
+        };
+      } else {
+        throw new Error('JSON does not contain valid layout objects.');
+      }
+
+      set({ room: nextRoom, layout: nextLayout, selection: { kind: 'room' } });
+      await get().saveNow();
+    },
+  };
+});

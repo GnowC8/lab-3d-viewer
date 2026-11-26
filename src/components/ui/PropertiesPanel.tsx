@@ -1,0 +1,461 @@
+import { Copy, RotateCcw, RotateCw, Trash2 } from 'lucide-react';
+import { useLabStore } from '../../store/useLabStore';
+import type { VerificationStatus } from '../../types/lab';
+
+function NumericField({
+  label,
+  value,
+  min = 0,
+  step = 50,
+  disabled = false,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min?: number;
+  step?: number;
+  disabled?: boolean;
+  onChange: (val: number) => void;
+}) {
+  return (
+    <div>
+      <label className="prop-label">{label}</label>
+      <input
+        type="number"
+        className="prop-input mono"
+        value={Number.isFinite(value) ? value : 0}
+        min={min}
+        step={step}
+        disabled={disabled}
+        onChange={(e) => {
+          const parsed = Number(e.target.value);
+          if (!Number.isNaN(parsed)) onChange(parsed);
+        }}
+      />
+    </div>
+  );
+}
+
+export function PropertiesPanel() {
+  const room = useLabStore((s) => s.room);
+  const layout = useLabStore((s) => s.layout);
+  const selection = useLabStore((s) => s.selection);
+
+  const updateRoom = useLabStore((s) => s.updateRoom);
+  const updateRoomDimensions = useLabStore((s) => s.updateRoomDimensions);
+  const updateObject = useLabStore((s) => s.updateObject);
+  const duplicateObject = useLabStore((s) => s.duplicateObject);
+  const deleteObject = useLabStore((s) => s.deleteObject);
+  const rotateObjectBy = useLabStore((s) => s.rotateObjectBy);
+  const updateZone = useLabStore((s) => s.updateZone);
+  const deleteZone = useLabStore((s) => s.deleteZone);
+
+  const selectedObject =
+    selection?.kind === 'object' ? layout?.objects.find((o) => o.id === selection.id) ?? null : null;
+  const selectedZone =
+    selection?.kind === 'zone' ? layout?.zones.find((z) => z.id === selection.id) ?? null : null;
+
+  return (
+    <aside className="side-panel right">
+      <div className="panel-header">
+        <span>
+          {selectedObject
+            ? 'Object Properties'
+            : selectedZone
+            ? 'Zone Properties'
+            : 'Room Properties'}
+        </span>
+        <span style={{ fontFamily: 'monospace', fontSize: 10, color: '#64748b' }}>Unit: mm</span>
+      </div>
+
+      <div className="panel-scroll">
+        {/* OBJECT PROPERTIES */}
+        {selectedObject && (
+          <>
+            <div className="prop-group">
+              <div className="prop-group-title">Identity & Status</div>
+              <div className="prop-row">
+                <label className="prop-label">Name</label>
+                <input
+                  className="prop-input"
+                  value={selectedObject.name}
+                  onChange={(e) => updateObject(selectedObject.id, { name: e.target.value })}
+                />
+              </div>
+              <div className="prop-grid-2 prop-row">
+                <div>
+                  <label className="prop-label">Object ID</label>
+                  <input className="prop-input mono" value={selectedObject.id} readOnly />
+                </div>
+                <div>
+                  <label className="prop-label">Verification</label>
+                  <select
+                    className="prop-select"
+                    value={selectedObject.verificationStatus}
+                    onChange={(e) =>
+                      updateObject(selectedObject.id, {
+                        verificationStatus: e.target.value as VerificationStatus,
+                      })
+                    }
+                  >
+                    <option value="measured">measured</option>
+                    <option value="estimated">estimated</option>
+                    <option value="unknown">unknown</option>
+                  </select>
+                </div>
+              </div>
+              <div className="prop-grid-2">
+                <div>
+                  <label className="prop-label">Color</label>
+                  <input
+                    type="color"
+                    className="prop-input"
+                    style={{ height: 28, padding: 2 }}
+                    value={selectedObject.color}
+                    onChange={(e) => updateObject(selectedObject.id, { color: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="prop-label">Workspace Zone</label>
+                  <select
+                    className="prop-select"
+                    value={selectedObject.zoneId || ''}
+                    onChange={(e) =>
+                      updateObject(selectedObject.id, { zoneId: e.target.value || null })
+                    }
+                  >
+                    <option value="">None</option>
+                    {layout?.zones.map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {z.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="prop-group">
+              <div className="prop-group-title">Dimensions (mm)</div>
+              <div className="prop-grid-3">
+                <NumericField
+                  label="Width (X)"
+                  value={selectedObject.dimensionsMm.width}
+                  min={50}
+                  disabled={selectedObject.locked}
+                  onChange={(width) =>
+                    updateObject(selectedObject.id, {
+                      dimensionsMm: { ...selectedObject.dimensionsMm, width },
+                    })
+                  }
+                />
+                <NumericField
+                  label="Depth (Z)"
+                  value={selectedObject.dimensionsMm.depth}
+                  min={50}
+                  disabled={selectedObject.locked}
+                  onChange={(depth) =>
+                    updateObject(selectedObject.id, {
+                      dimensionsMm: { ...selectedObject.dimensionsMm, depth },
+                    })
+                  }
+                />
+                <NumericField
+                  label="Height (Y)"
+                  value={selectedObject.dimensionsMm.height}
+                  min={50}
+                  disabled={selectedObject.locked}
+                  onChange={(height) =>
+                    updateObject(selectedObject.id, {
+                      dimensionsMm: { ...selectedObject.dimensionsMm, height },
+                    })
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="prop-group">
+              <div className="prop-group-title">Position (mm) & Rotation (deg)</div>
+              <div className="prop-grid-3 prop-row">
+                <NumericField
+                  label="X"
+                  value={selectedObject.positionMm.x}
+                  min={-5000}
+                  disabled={selectedObject.locked}
+                  onChange={(x) =>
+                    updateObject(selectedObject.id, {
+                      positionMm: { ...selectedObject.positionMm, x },
+                    })
+                  }
+                />
+                <NumericField
+                  label="Y (Elev)"
+                  value={selectedObject.positionMm.y}
+                  min={0}
+                  disabled={selectedObject.locked}
+                  onChange={(y) =>
+                    updateObject(selectedObject.id, {
+                      positionMm: { ...selectedObject.positionMm, y },
+                    })
+                  }
+                />
+                <NumericField
+                  label="Z"
+                  value={selectedObject.positionMm.z}
+                  min={-5000}
+                  disabled={selectedObject.locked}
+                  onChange={(z) =>
+                    updateObject(selectedObject.id, {
+                      positionMm: { ...selectedObject.positionMm, z },
+                    })
+                  }
+                />
+              </div>
+              <div className="prop-row">
+                <NumericField
+                  label="Yaw Rotation Y (deg)"
+                  value={selectedObject.rotationDeg.y}
+                  min={-360}
+                  step={15}
+                  disabled={selectedObject.locked}
+                  onChange={(y) =>
+                    updateObject(selectedObject.id, {
+                      rotationDeg: { ...selectedObject.rotationDeg, y },
+                    })
+                  }
+                />
+              </div>
+              <div className="prop-actions">
+                <button
+                  className="action-btn"
+                  disabled={selectedObject.locked}
+                  onClick={() => rotateObjectBy(selectedObject.id, -90)}
+                >
+                  <RotateCcw size={13} /> -90°
+                </button>
+                <button
+                  className="action-btn"
+                  disabled={selectedObject.locked}
+                  onClick={() => rotateObjectBy(selectedObject.id, 90)}
+                >
+                  <RotateCw size={13} /> +90°
+                </button>
+              </div>
+            </div>
+
+            <div className="prop-group">
+              <div className="prop-group-title">Notes & Actions</div>
+              <div className="prop-row">
+                <textarea
+                  className="prop-textarea"
+                  placeholder="Measurement source, clearance notes..."
+                  value={selectedObject.notes}
+                  onChange={(e) => updateObject(selectedObject.id, { notes: e.target.value })}
+                />
+              </div>
+              <div className="prop-actions">
+                <button className="action-btn" onClick={() => duplicateObject(selectedObject.id)}>
+                  <Copy size={13} /> Duplicate
+                </button>
+                <button
+                  className="action-btn danger"
+                  onClick={() => deleteObject(selectedObject.id)}
+                >
+                  <Trash2 size={13} /> Delete
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ZONE PROPERTIES */}
+        {!selectedObject && selectedZone && (
+          <>
+            <div className="prop-group">
+              <div className="prop-group-title">Workspace Zone</div>
+              <div className="prop-row">
+                <label className="prop-label">Zone Name</label>
+                <input
+                  className="prop-input"
+                  value={selectedZone.name}
+                  onChange={(e) => updateZone(selectedZone.id, { name: e.target.value })}
+                />
+              </div>
+              <div className="prop-grid-2">
+                <div>
+                  <label className="prop-label">Color</label>
+                  <input
+                    type="color"
+                    className="prop-input"
+                    style={{ height: 28, padding: 2 }}
+                    value={selectedZone.color}
+                    onChange={(e) => updateZone(selectedZone.id, { color: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="prop-label">Opacity ({Math.round(selectedZone.opacity * 100)}%)</label>
+                  <input
+                    type="range"
+                    min={0.08}
+                    max={0.6}
+                    step={0.02}
+                    value={selectedZone.opacity}
+                    onChange={(e) =>
+                      updateZone(selectedZone.id, { opacity: Number(e.target.value) }, false)
+                    }
+                    style={{ width: '100%', marginTop: 6 }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="prop-group">
+              <div className="prop-group-title">Footprint (mm)</div>
+              <div className="prop-grid-2 prop-row">
+                <NumericField
+                  label="Center X"
+                  value={selectedZone.positionMm.x}
+                  step={100}
+                  onChange={(x) =>
+                    updateZone(selectedZone.id, { positionMm: { ...selectedZone.positionMm, x } })
+                  }
+                />
+                <NumericField
+                  label="Center Z"
+                  value={selectedZone.positionMm.z}
+                  step={100}
+                  onChange={(z) =>
+                    updateZone(selectedZone.id, { positionMm: { ...selectedZone.positionMm, z } })
+                  }
+                />
+              </div>
+              <div className="prop-grid-2">
+                <NumericField
+                  label="Width (X)"
+                  value={selectedZone.dimensionsMm.width}
+                  min={300}
+                  step={100}
+                  onChange={(width) =>
+                    updateZone(selectedZone.id, {
+                      dimensionsMm: { ...selectedZone.dimensionsMm, width },
+                    })
+                  }
+                />
+                <NumericField
+                  label="Depth (Z)"
+                  value={selectedZone.dimensionsMm.depth}
+                  min={300}
+                  step={100}
+                  onChange={(depth) =>
+                    updateZone(selectedZone.id, {
+                      dimensionsMm: { ...selectedZone.dimensionsMm, depth },
+                    })
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="prop-group">
+              <div className="prop-group-title">Notes</div>
+              <div className="prop-row">
+                <textarea
+                  className="prop-textarea"
+                  value={selectedZone.notes}
+                  onChange={(e) => updateZone(selectedZone.id, { notes: e.target.value })}
+                />
+              </div>
+              <div className="prop-actions">
+                <button className="action-btn danger" onClick={() => deleteZone(selectedZone.id)}>
+                  <Trash2 size={13} /> Delete Zone
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ROOM PROPERTIES */}
+        {!selectedObject && !selectedZone && room && (
+          <>
+            <div className="prop-group">
+              <div className="prop-group-title">Room Envelope</div>
+              <div className="prop-row">
+                <label className="prop-label">Room Name</label>
+                <input
+                  className="prop-input"
+                  value={room.name}
+                  onChange={(e) => updateRoom({ name: e.target.value })}
+                />
+              </div>
+              <div className="prop-row">
+                <label className="prop-label">Verification Status</label>
+                <select
+                  className="prop-select"
+                  value={room.verificationStatus}
+                  onChange={(e) =>
+                    updateRoom({ verificationStatus: e.target.value as VerificationStatus })
+                  }
+                >
+                  <option value="measured">measured (verified)</option>
+                  <option value="estimated">estimated</option>
+                  <option value="unknown">unknown (placeholder)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="prop-group">
+              <div className="prop-group-title">Interior Dimensions (mm)</div>
+              <div className="prop-grid-3 prop-row">
+                <NumericField
+                  label="Width (X)"
+                  value={room.dimensionsMm.widthX}
+                  min={1000}
+                  step={100}
+                  onChange={(widthX) => updateRoomDimensions({ widthX })}
+                />
+                <NumericField
+                  label="Depth (Z)"
+                  value={room.dimensionsMm.depthZ}
+                  min={1000}
+                  step={100}
+                  onChange={(depthZ) => updateRoomDimensions({ depthZ })}
+                />
+                <NumericField
+                  label="Height (Y)"
+                  value={room.dimensionsMm.heightY}
+                  min={1500}
+                  step={100}
+                  onChange={(heightY) => updateRoomDimensions({ heightY })}
+                />
+              </div>
+              <div className="prop-grid-2">
+                <NumericField
+                  label="Wall Thick (mm)"
+                  value={room.wallThicknessMm}
+                  min={50}
+                  step={10}
+                  onChange={(wallThicknessMm) => updateRoom({ wallThicknessMm })}
+                />
+                <NumericField
+                  label="Grid Step (mm)"
+                  value={room.gridSpacingMm}
+                  min={100}
+                  step={100}
+                  onChange={(gridSpacingMm) => updateRoom({ gridSpacingMm })}
+                />
+              </div>
+            </div>
+
+            <div className="prop-group">
+              <div className="prop-group-title">Notes</div>
+              <textarea
+                className="prop-textarea"
+                value={room.notes}
+                onChange={(e) => updateRoom({ notes: e.target.value })}
+              />
+            </div>
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}
