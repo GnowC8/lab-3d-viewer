@@ -13,6 +13,8 @@ export type GeometryType =
   | 'rack'
   | 'equipment'
   | 'cnc'
+  | 'cnc_micromill_2000'
+  | 'cnc_mirac_pc'
   | 'tv_stand'
   | 'chair'
   | 'glb_model'

@@ -2,6 +2,16 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.15.0] - 2026-11-26 (Denford Micromill 2000, Denford MIRAC PC & Surface Mounting Attach/Detach)
+### Added
+- Bổ sung hai component CNC để bàn tham số vào `data/object_library.json` và `ParametricObject.tsx`:
+  - **`cnc_micromill_2000`** (**Denford Micromill 2000**, `650 × 600 × 750 mm`): máy phay CNC đứng, vỏ trắng kem `#F4F1E8` mặt trước nghiêng, cửa kính xám trong suốt, trục chính đứng & bàn máy bên trong, panel điều khiển đen phía dưới với núm chỉnh & nút E-Stop đỏ.
+  - **`cnc_mirac_pc`** (**Denford MIRAC PC**, `1000 × 600 × 650 mm`): máy tiện CNC ngang, vỏ trắng kem `#F4F1E8`, khoang điều khiển bên trái, cửa kính quan sát bên phải, mâm cặp/trục chính ngang & cụm dao bên trong, đế đen & nút E-Stop phía dưới bên phải.
+- Nâng cấp hệ thống **Surface Mounting** (`src/utils/surfacePlacement.ts`, `useLabStore.ts`, `PropertiesPanel.tsx`):
+  - Hỗ trợ `Snap to Surface` (tự động lấy cao độ mặt bàn), `Attach to Table` / `Detach` thông qua `parentObjectId`.
+  - Khi di chuyển hoặc xoay bàn chủ (`parentObjectId`), các máy đã Attach tự động di chuyển và xoay theo tương ứng.
+  - Tự động kiểm tra footprint của máy so với mặt bàn chủ và hiển thị cảnh báo ngay nếu vượt quá mép bàn (`Exceeds ... footprint by XX mm`).
+
 ## [1.14.0] - 2026-11-26 (IntegratedDeskBench Component)
 ### Added
 - Bổ sung component **`IntegratedDeskBench`** (`geometryType: "integrated_desk_bench"`) vào `data/object_library.json`, `src/types/lab.ts` và `ParametricObject.tsx`:

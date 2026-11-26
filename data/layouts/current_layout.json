@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T08:55:02.952Z",
+  "updatedAt": "2026-11-26T09:02:58.100Z",
   "zones": [],
   "objects": [
     {
@@ -47,9 +47,9 @@
         "height": 1800
       },
       "positionMm": {
-        "x": 8050,
+        "x": 8100,
         "y": 0,
-        "z": 3450
+        "z": 3200
       },
       "rotationDeg": {
         "x": 0,
@@ -63,7 +63,7 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=2550, z=7400, l=1000, w=900) -> center (3050, 0, 7850).",
-      "updatedAt": "2026-11-26T07:57:22.462Z",
+      "updatedAt": "2026-11-26T08:59:07.847Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -350,7 +350,7 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:53:25.425Z",
+      "updatedAt": "2026-11-26T09:01:49.284Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -665,9 +665,9 @@
         "height": 1150
       },
       "positionMm": {
-        "x": 8400,
-        "y": 200,
-        "z": 4900
+        "x": 3900,
+        "y": 0,
+        "z": 6700
       },
       "rotationDeg": {
         "x": 0,
@@ -682,7 +682,7 @@
       "bodyColor": "#1E2226",
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:53:28.320Z"
+      "updatedAt": "2026-11-26T08:59:16.568Z"
     },
     {
       "id": "obj-9t2fiik7",
@@ -768,7 +768,7 @@
       "positionMm": {
         "x": 4300,
         "y": 0,
-        "z": 7700
+        "z": 7800
       },
       "rotationDeg": {
         "x": 0,
@@ -786,7 +786,12 @@
       },
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:55:02.640Z"
+      "updatedAt": "2026-11-26T08:55:51.759Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     },
     {
       "id": "obj-fe8xnvt7",
@@ -860,6 +865,91 @@
       "visible": true,
       "notes": "",
       "updatedAt": "2026-11-26T08:54:33.990Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-ia34ni5u",
+      "name": "IntegratedDeskBench #1 (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 2200,
+        "y": 0,
+        "z": 7800
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:56:00.018Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-ldu91w2n",
+      "name": "Parametric Office Desk #1 (Copy)",
+      "type": "desk_parametric",
+      "templateId": "desk_parametric",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1400,
+        "depth": 700,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 7000,
+        "y": 0,
+        "z": 5000
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D79D37",
+      "zoneId": null,
+      "locked": false,
+      "dimensionLock": {
+        "width": false,
+        "depth": false,
+        "height": true
+      },
+      "materials": {
+        "preset": "custom",
+        "tabletopColor": "#D79D37",
+        "sidePanelColor": "#D79D37",
+        "modestyPanelColor": "#D79D37",
+        "linkPanelColors": true
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:59:38.440Z",
       "axisLock": {
         "x": false,
         "y": true,

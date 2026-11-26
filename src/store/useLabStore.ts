@@ -481,63 +481,107 @@ export const useLabStore = create<LabStoreState>((set, get) => {
       const { pushHistory = true, persist = true } = options;
       const { layout } = get();
       if (!layout) return;
+      const target = layout.objects.find((o) => o.id === id);
+      if (!target) return;
       if (pushHistory) get().pushHistorySnapshot();
 
-      const updatedObjects = layout.objects.map((obj) => {
-        if (obj.id !== id) return obj;
-        const effectiveLock = patch.axisLock ?? obj.axisLock ?? { x: false, y: false, z: false };
-        const effectiveDimLock = patch.dimensionLock ?? obj.dimensionLock ?? {
-          width: false,
-          depth: false,
-          height: false,
-        };
-        const nextDrawerCount =
-          patch.drawerCount !== undefined
-            ? effectiveDimLock.height
-              ? obj.drawerCount
-              : Math.max(1, Math.min(12, Math.round(patch.drawerCount)))
-            : obj.drawerCount;
+      const effectiveLock = patch.axisLock ?? target.axisLock ?? { x: false, y: false, z: false };
+      const effectiveDimLock = patch.dimensionLock ?? target.dimensionLock ?? {
+        width: false,
+        depth: false,
+        height: false,
+      };
+      const nextDrawerCount =
+        patch.drawerCount !== undefined
+          ? effectiveDimLock.height
+            ? target.drawerCount
+            : Math.max(1, Math.min(12, Math.round(patch.drawerCount)))
+          : target.drawerCount;
 
-        const nextPositionMm = patch.positionMm
+      const nextPositionMm = patch.positionMm
+        ? {
+            x: effectiveLock.x ? target.positionMm.x : patch.positionMm.x,
+            y: effectiveLock.y ? target.positionMm.y : patch.positionMm.y,
+            z: effectiveLock.z ? target.positionMm.z : patch.positionMm.z,
+          }
+        : target.positionMm;
+
+      const nextRotationDeg = patch.rotationDeg ?? target.rotationDeg;
+
+      const computedHeight =
+        patch.drawerCount !== undefined && !effectiveDimLock.height && nextDrawerCount !== undefined
+          ? nextDrawerCount * 330
+          : patch.dimensionsMm
+          ? effectiveDimLock.height
+            ? target.dimensionsMm.height
+            : Math.max(50, patch.dimensionsMm.height)
+          : target.dimensionsMm.height;
+
+      const nextDimensionsMm =
+        patch.dimensionsMm || (patch.drawerCount !== undefined && !effectiveDimLock.height)
           ? {
-              x: effectiveLock.x ? obj.positionMm.x : patch.positionMm.x,
-              y: effectiveLock.y ? obj.positionMm.y : patch.positionMm.y,
-              z: effectiveLock.z ? obj.positionMm.z : patch.positionMm.z,
+              width: patch.dimensionsMm
+                ? effectiveDimLock.width
+                  ? target.dimensionsMm.width
+                  : Math.max(50, patch.dimensionsMm.width)
+                : target.dimensionsMm.width,
+              depth: patch.dimensionsMm
+                ? effectiveDimLock.depth
+                  ? target.dimensionsMm.depth
+                  : Math.max(50, patch.dimensionsMm.depth)
+                : target.dimensionsMm.depth,
+              height: computedHeight,
             }
-          : obj.positionMm;
+          : target.dimensionsMm;
 
-        const computedHeight =
-          patch.drawerCount !== undefined && !effectiveDimLock.height && nextDrawerCount !== undefined
-            ? nextDrawerCount * 330
-            : patch.dimensionsMm
-            ? effectiveDimLock.height
-              ? obj.dimensionsMm.height
-              : Math.max(50, patch.dimensionsMm.height)
-            : obj.dimensionsMm.height;
+      // Compute delta for any attached children (parentObjectId === id)
+      const dx = nextPositionMm.x - target.positionMm.x;
+      const dy = nextPositionMm.y - target.positionMm.y;
+      const dz = nextPositionMm.z - target.positionMm.z;
+      const dYaw = nextRotationDeg.y - target.rotationDeg.y;
+      const dHeight = nextDimensionsMm.height - target.dimensionsMm.height;
+      const hasParentTransform = dx !== 0 || dy !== 0 || dz !== 0 || dYaw !== 0 || dHeight !== 0;
 
-        return {
-          ...obj,
-          ...patch,
-          drawerCount: nextDrawerCount,
-          positionMm: nextPositionMm,
-          dimensionsMm:
-            patch.dimensionsMm || (patch.drawerCount !== undefined && !effectiveDimLock.height)
-              ? {
-                  width: patch.dimensionsMm
-                    ? effectiveDimLock.width
-                      ? obj.dimensionsMm.width
-                      : Math.max(50, patch.dimensionsMm.width)
-                    : obj.dimensionsMm.width,
-                  depth: patch.dimensionsMm
-                    ? effectiveDimLock.depth
-                      ? obj.dimensionsMm.depth
-                      : Math.max(50, patch.dimensionsMm.depth)
-                    : obj.dimensionsMm.depth,
-                  height: computedHeight,
-                }
-              : obj.dimensionsMm,
-          updatedAt: new Date().toISOString(),
-        };
+      const rad = (dYaw * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      const updatedObjects = layout.objects.map((obj) => {
+        if (obj.id === id) {
+          return {
+            ...obj,
+            ...patch,
+            drawerCount: nextDrawerCount,
+            positionMm: nextPositionMm,
+            rotationDeg: nextRotationDeg,
+            dimensionsMm: nextDimensionsMm,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+
+        if (hasParentTransform && obj.parentObjectId === id) {
+          const relX = obj.positionMm.x - target.positionMm.x;
+          const relZ = obj.positionMm.z - target.positionMm.z;
+          // Three.js Y-rotation maps (x, z) -> (x*cos + z*sin, -x*sin + z*cos)
+          const rotRelX = dYaw !== 0 ? Math.round(relX * cos + relZ * sin) : relX;
+          const rotRelZ = dYaw !== 0 ? Math.round(-relX * sin + relZ * cos) : relZ;
+
+          return {
+            ...obj,
+            positionMm: {
+              x: nextPositionMm.x + rotRelX,
+              y: obj.positionMm.y + dy + dHeight,
+              z: nextPositionMm.z + rotRelZ,
+            },
+            rotationDeg: {
+              ...obj.rotationDeg,
+              y: ((obj.rotationDeg.y + dYaw) % 360 + 360) % 360,
+            },
+            updatedAt: new Date().toISOString(),
+          };
+        }
+
+        return obj;
       });
 
       set({
@@ -588,7 +632,9 @@ export const useLabStore = create<LabStoreState>((set, get) => {
       set({
         layout: {
           ...layout,
-          objects: layout.objects.filter((o) => o.id !== id),
+          objects: layout.objects
+            .filter((o) => o.id !== id)
+            .map((o) => (o.parentObjectId === id ? { ...o, parentObjectId: null } : o)),
           updatedAt: new Date().toISOString(),
         },
         selection: selection?.kind === 'object' && selection.id === id ? { kind: 'room' } : selection,

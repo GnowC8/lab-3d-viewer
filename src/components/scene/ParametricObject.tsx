@@ -748,6 +748,234 @@ function ModularCabinetBody({
   );
 }
 
+function DenfordMicromill2000Body({
+  w,
+  h,
+  d,
+  shellColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  shellColor: string;
+}) {
+  const creamMat = useMemo(
+    () => getCachedDeskMaterial(shellColor || '#F4F1E8', false, 0.45, 0.12),
+    [shellColor]
+  );
+  const blackMat = useMemo(
+    () => getCachedDeskMaterial('#1E2226', false, 0.55, 0.25),
+    []
+  );
+  const interiorMat = useMemo(
+    () => getCachedDeskMaterial('#2B3036', false, 0.65, 0.3),
+    []
+  );
+  const metalMat = useMemo(
+    () => getCachedDeskMaterial('#BFC5C9', false, 0.3, 0.8),
+    []
+  );
+  const eStopMat = useMemo(
+    () => getCachedDeskMaterial('#DC2626', false, 0.35, 0.1),
+    []
+  );
+
+  const panelH = Math.min(0.18, h * 0.25);
+  const upperH = h - panelH;
+  const sideThick = 0.032;
+
+  // Slanted front side-cheek profile extruded across width w (simplified light shell)
+  const housingGeo = useMemo(() => {
+    const topD = d * 0.72;
+    const shape = new THREE.Shape();
+    shape.moveTo(-d / 2, 0);
+    shape.lineTo(d / 2, 0);
+    shape.lineTo(topD / 2, upperH);
+    shape.lineTo(-d / 2, upperH);
+    shape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: w,
+      bevelEnabled: false,
+    });
+    // Extrude is along +Z; rotate so profile Z->world Z and extrude depth->world X
+    geo.rotateY(Math.PI / 2);
+    geo.translate(-w / 2, 0, 0);
+    geo.computeVertexNormals();
+    return geo;
+  }, [w, d, upperH]);
+
+  const slantAngle = Math.atan2(d / 2 - (d * 0.72) / 2, upperH);
+  const slantLen = Math.hypot(upperH, d / 2 - (d * 0.72) / 2);
+  const slantMidZ = (d / 2 + (d * 0.72) / 2) / 2;
+
+  return (
+    <group>
+      {/* Black Lower Control Panel Base (Y = 0..panelH) */}
+      <mesh material={blackMat} position={[0, panelH / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[w, panelH, d]} />
+        <Edges color="#0F172A" threshold={15} />
+      </mesh>
+      {/* Rotary Control Knobs + Red E-Stop on Lower Front */}
+      {[-w * 0.22, -w * 0.1, w * 0.02].map((kx, idx) => (
+        <mesh
+          key={`knob-${idx}`}
+          material={metalMat}
+          position={[kx, panelH * 0.55, d / 2 + 0.012]}
+          rotation={[Math.PI / 2, 0, 0]}
+        >
+          <cylinderGeometry args={[0.016, 0.016, 0.02, 12]} />
+        </mesh>
+      ))}
+      <mesh
+        material={eStopMat}
+        position={[w * 0.26, panelH * 0.55, d / 2 + 0.016]}
+        rotation={[Math.PI / 2, 0, 0]}
+      >
+        <cylinderGeometry args={[0.022, 0.022, 0.024, 14]} />
+      </mesh>
+
+      {/* Cream-White Slanted Upper Enclosure */}
+      <mesh geometry={housingGeo} material={creamMat} position={[0, panelH, 0]} castShadow receiveShadow>
+        <Edges color="#94A3B8" threshold={18} />
+      </mesh>
+
+      {/* Simplified Machining Chamber + Vertical Spindle & Table inside */}
+      <mesh
+        material={interiorMat}
+        position={[0, panelH + upperH * 0.45, 0.02]}
+      >
+        <boxGeometry args={[w - sideThick * 2, upperH * 0.72, d * 0.52]} />
+      </mesh>
+      {/* Internal Machining Table */}
+      <mesh material={metalMat} position={[0, panelH + upperH * 0.18, 0.04]}>
+        <boxGeometry args={[w * 0.52, 0.032, d * 0.32]} />
+      </mesh>
+      {/* Internal Vertical Spindle */}
+      <mesh material={metalMat} position={[0, panelH + upperH * 0.58, 0.04]}>
+        <cylinderGeometry args={[0.036, 0.028, upperH * 0.42, 14]} />
+      </mesh>
+
+      {/* Slanted Grey Translucent Viewing Door */}
+      <mesh
+        position={[0, panelH + upperH * 0.52, slantMidZ + 0.01]}
+        rotation={[-slantAngle, 0, 0]}
+      >
+        <boxGeometry args={[w * 0.82, slantLen * 0.78, 0.01]} />
+        <meshStandardMaterial
+          color="#64748B"
+          transparent
+          opacity={0.44}
+          roughness={0.14}
+          metalness={0.1}
+        />
+        <Edges color="#334155" threshold={15} />
+      </mesh>
+    </group>
+  );
+}
+
+function DenfordMiracPcBody({
+  w,
+  h,
+  d,
+  shellColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  shellColor: string;
+}) {
+  const creamMat = useMemo(
+    () => getCachedDeskMaterial(shellColor || '#F4F1E8', false, 0.45, 0.12),
+    [shellColor]
+  );
+  const blackMat = useMemo(
+    () => getCachedDeskMaterial('#1E2226', false, 0.55, 0.25),
+    []
+  );
+  const interiorMat = useMemo(
+    () => getCachedDeskMaterial('#2B3036', false, 0.65, 0.3),
+    []
+  );
+  const metalMat = useMemo(
+    () => getCachedDeskMaterial('#BFC5C9', false, 0.3, 0.8),
+    []
+  );
+  const eStopMat = useMemo(
+    () => getCachedDeskMaterial('#DC2626', false, 0.35, 0.1),
+    []
+  );
+
+  const baseH = Math.min(0.08, h * 0.12);
+  const bodyH = h - baseH;
+  const ctrlBayW = w * 0.28;
+  const doorBayW = w - ctrlBayW;
+
+  return (
+    <group>
+      {/* Black Base (Y = 0..baseH) */}
+      <mesh material={blackMat} position={[0, baseH / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[w, baseH, d]} />
+        <Edges color="#0F172A" threshold={15} />
+      </mesh>
+
+      {/* Cream-White Lathe Enclosure */}
+      <mesh material={creamMat} position={[0, baseH + bodyH / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[w, bodyH, d]} />
+        <Edges color="#94A3B8" threshold={18} />
+      </mesh>
+
+      {/* Left Control Bay */}
+      <mesh material={blackMat} position={[-w / 2 + ctrlBayW / 2 + 0.02, baseH + bodyH * 0.55, d / 2 + 0.008]}>
+        <boxGeometry args={[ctrlBayW * 0.84, bodyH * 0.72, 0.014]} />
+        <Edges color="#334155" threshold={15} />
+      </mesh>
+      {/* Control Screen & Keypad */}
+      <mesh material={interiorMat} position={[-w / 2 + ctrlBayW / 2 + 0.02, baseH + bodyH * 0.68, d / 2 + 0.017]}>
+        <boxGeometry args={[ctrlBayW * 0.64, bodyH * 0.28, 0.006]} />
+      </mesh>
+
+      {/* Right-Side Rectangular Viewing Window (Rounded-style Grey Translucent Glass) */}
+      <group position={[w / 2 - doorBayW / 2 - 0.01, baseH + bodyH * 0.56, d / 2]}>
+        {/* Dark recessed lathe chamber behind glass */}
+        <mesh material={interiorMat} position={[0, 0, -0.02]}>
+          <boxGeometry args={[doorBayW * 0.84, bodyH * 0.62, 0.04]} />
+        </mesh>
+        {/* Horizontal Spindle & Chuck inside */}
+        <mesh material={metalMat} position={[-doorBayW * 0.2, 0.02, -0.005]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.055, 0.055, 0.14, 16]} />
+        </mesh>
+        {/* Simplified Tool Turret / Post */}
+        <mesh material={metalMat} position={[doorBayW * 0.16, -0.02, -0.005]}>
+          <boxGeometry args={[0.12, 0.1, 0.08]} />
+        </mesh>
+        {/* Grey Translucent Viewing Glass */}
+        <mesh position={[0, 0, 0.008]}>
+          <boxGeometry args={[doorBayW * 0.86, bodyH * 0.64, 0.01]} />
+          <meshStandardMaterial
+            color="#64748B"
+            transparent
+            opacity={0.44}
+            roughness={0.14}
+            metalness={0.1}
+          />
+          <Edges color="#334155" threshold={15} />
+        </mesh>
+      </group>
+
+      {/* Emergency Stop Button at Bottom-Right */}
+      <mesh
+        material={eStopMat}
+        position={[w / 2 - 0.075, baseH + 0.075, d / 2 + 0.016]}
+        rotation={[Math.PI / 2, 0, 0]}
+      >
+        <cylinderGeometry args={[0.022, 0.022, 0.024, 14]} />
+      </mesh>
+    </group>
+  );
+}
+
 function OpenFrameCncBody({
   w,
   h,
@@ -1104,6 +1332,14 @@ function ParametricGeometryBody({
         baseColor={baseColor}
       />
     );
+  }
+
+  if (obj.type === 'cnc_micromill_2000') {
+    return <DenfordMicromill2000Body w={w} h={h} d={d} shellColor={baseColor} />;
+  }
+
+  if (obj.type === 'cnc_mirac_pc') {
+    return <DenfordMiracPcBody w={w} h={h} d={d} shellColor={baseColor} />;
   }
 
   if (obj.type === 'cnc') {

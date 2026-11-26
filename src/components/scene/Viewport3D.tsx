@@ -3,49 +3,8 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useLabStore } from '../../store/useLabStore';
-import { degToRad } from '../../utils/units';
 import { mmToM } from '../../utils/units';
-import type { LabObject } from '../../types/lab';
-
-const SURFACE_HOST_TYPES = new Set([
-  'workbench',
-  'steel_workbench',
-  'table',
-  'table_wooden_large',
-  'desk_parametric',
-]);
-
-function findSupportingTableSurface(
-  objects: LabObject[],
-  excludeId: string,
-  xMm: number,
-  zMm: number
-): { elevationMm: number; tableId: string } | null {
-  let best: { elevationMm: number; tableId: string } | null = null;
-  for (const host of objects) {
-    if (host.id === excludeId || !host.visible) continue;
-    if (!SURFACE_HOST_TYPES.has(host.type) && !host.mountingSurface) continue;
-
-    const dx = xMm - host.positionMm.x;
-    const dz = zMm - host.positionMm.z;
-    const rad = degToRad(host.rotationDeg.y || 0);
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-    // Transform world delta into host local XZ frame
-    const localX = dx * cos - dz * sin;
-    const localZ = dx * sin + dz * cos;
-
-    const halfW = (host.mountingSurface?.boundsMm?.width ?? host.dimensionsMm.width) / 2;
-    const halfD = (host.mountingSurface?.boundsMm?.depth ?? host.dimensionsMm.depth) / 2;
-    if (Math.abs(localX) <= halfW && Math.abs(localZ) <= halfD) {
-      const elev = host.positionMm.y + (host.mountingSurface?.elevationMm ?? host.dimensionsMm.height);
-      if (!best || elev > best.elevationMm) {
-        best = { elevationMm: elev, tableId: host.id };
-      }
-    }
-  }
-  return best;
-}
+import { findSupportingTableSurface } from '../../utils/surfacePlacement';
 import { RoomEnclosure } from './RoomEnclosure';
 import { WorkspaceZoneMesh } from './WorkspaceZoneMesh';
 import { ParametricObject } from './ParametricObject';
@@ -254,7 +213,7 @@ export function Viewport3D() {
                 );
                 if (surface) {
                   finalPos = { ...positionMm, y: surface.elevationMm };
-                  parentObjectId = surface.tableId;
+                  parentObjectId = surface.host.id;
                 } else {
                   finalPos = { ...positionMm, y: 0 };
                   parentObjectId = null;

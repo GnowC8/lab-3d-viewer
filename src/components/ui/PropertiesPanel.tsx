@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Copy, Lock, RotateCcw, RotateCw, Trash2, Unlock } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
+import {
+  checkTableFootprintOverflow,
+  findSupportingTableSurface,
+  getHostSurfaceElevationMm,
+} from '../../utils/surfacePlacement';
 import type {
   AxisLockState,
   DeskMaterialConfig,
@@ -847,50 +852,121 @@ export function PropertiesPanel() {
                         </button>
                       </div>
 
-                      {selectedObject.supportsSurfacePlacement && (
-                        <button
-                          type="button"
-                          className="axis-quick-btn"
-                          style={{ width: '100%', marginTop: 6 }}
-                          disabled={selectedObject.locked || lock.y}
-                          title="Detect table underneath (X, Z) and snap monitor base onto tabletop"
-                          onClick={() => {
-                            const hosts = (layout?.objects || []).filter(
-                              (h) =>
-                                h.id !== selectedObject.id &&
-                                h.visible &&
-                                (['workbench', 'steel_workbench', 'table', 'table_wooden_large', 'desk_parametric'].includes(
-                                  h.type
-                                ) ||
-                                  Boolean(h.mountingSurface))
-                            );
-                            let matchedY = 0;
-                            let matchedId: string | null = null;
-                            for (const h of hosts) {
-                              const halfW = h.dimensionsMm.width / 2;
-                              const halfD = h.dimensionsMm.depth / 2;
-                              if (
-                                Math.abs(selectedObject.positionMm.x - h.positionMm.x) <= halfW &&
-                                Math.abs(selectedObject.positionMm.z - h.positionMm.z) <= halfD
-                              ) {
-                                const elev =
-                                  h.positionMm.y +
-                                  (h.mountingSurface?.elevationMm ?? h.dimensionsMm.height);
-                                if (elev > matchedY) {
-                                  matchedY = elev;
-                                  matchedId = h.id;
-                                }
-                              }
-                            }
-                            updateObject(selectedObject.id, {
-                              positionMm: { ...selectedObject.positionMm, y: matchedY },
-                              parentObjectId: matchedId,
-                            });
-                          }}
-                        >
-                          Snap onto Table Surface
-                        </button>
-                      )}
+                      {selectedObject.supportsSurfacePlacement && (() => {
+                        const attachedHost = selectedObject.parentObjectId
+                          ? layout?.objects.find((o) => o.id === selectedObject.parentObjectId) ?? null
+                          : null;
+                        const surfaceUnderneath = findSupportingTableSurface(
+                          layout?.objects || [],
+                          selectedObject.id,
+                          selectedObject.positionMm.x,
+                          selectedObject.positionMm.z
+                        );
+                        const activeHost = attachedHost || surfaceUnderneath?.host || null;
+                        const overflowCheck = activeHost
+                          ? checkTableFootprintOverflow(selectedObject, activeHost)
+                          : null;
+
+                        return (
+                          <div
+                            style={{
+                              marginTop: 8,
+                              paddingTop: 8,
+                              borderTop: '1px solid var(--border)',
+                            }}
+                          >
+                            <div className="axis-lock-header">
+                              <span className="prop-label" style={{ marginBottom: 0 }}>
+                                Surface Mounting
+                              </span>
+                              <span className="axis-lock-allowed">
+                                {attachedHost ? `Attached: ${attachedHost.name}` : 'Detached'}
+                              </span>
+                            </div>
+
+                            {overflowCheck && (
+                              <div
+                                style={{
+                                  fontSize: 10.5,
+                                  padding: '4px 6px',
+                                  borderRadius: 4,
+                                  marginBottom: 6,
+                                  background: overflowCheck.overflows
+                                    ? 'rgba(239, 68, 68, 0.12)'
+                                    : 'rgba(34, 197, 94, 0.12)',
+                                  border: `1px solid ${
+                                    overflowCheck.overflows ? '#ef4444' : '#22c55e'
+                                  }`,
+                                  color: overflowCheck.overflows ? '#b91c1c' : '#15803d',
+                                  fontWeight: 500,
+                                }}
+                              >
+                                {overflowCheck.overflows
+                                  ? `⚠ Exceeds ${activeHost?.name} footprint by ${overflowCheck.maxOverhangMm} mm`
+                                  : `✓ Fits within ${activeHost?.name} surface`}
+                              </div>
+                            )}
+
+                            <div className="prop-grid-2">
+                              <button
+                                type="button"
+                                className="axis-quick-btn"
+                                disabled={selectedObject.locked || lock.y}
+                                title="Detect table underneath (X, Z) and snap base onto tabletop"
+                                onClick={() => {
+                                  const surface = findSupportingTableSurface(
+                                    layout?.objects || [],
+                                    selectedObject.id,
+                                    selectedObject.positionMm.x,
+                                    selectedObject.positionMm.z
+                                  );
+                                  updateObject(selectedObject.id, {
+                                    positionMm: {
+                                      ...selectedObject.positionMm,
+                                      y: surface ? surface.elevationMm : 0,
+                                    },
+                                    parentObjectId: surface ? surface.host.id : null,
+                                  });
+                                }}
+                              >
+                                Snap to Surface
+                              </button>
+                              {attachedHost ? (
+                                <button
+                                  type="button"
+                                  className="axis-quick-btn"
+                                  disabled={selectedObject.locked}
+                                  onClick={() =>
+                                    updateObject(selectedObject.id, { parentObjectId: null })
+                                  }
+                                >
+                                  Detach
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="axis-quick-btn"
+                                  disabled={selectedObject.locked || !surfaceUnderneath}
+                                  onClick={() => {
+                                    if (!surfaceUnderneath) return;
+                                    updateObject(selectedObject.id, {
+                                      positionMm: lock.y
+                                        ? selectedObject.positionMm
+                                        : {
+                                            ...selectedObject.positionMm,
+                                            y: getHostSurfaceElevationMm(surfaceUnderneath.host),
+                                          },
+                                      parentObjectId: surfaceUnderneath.host.id,
+                                    });
+                                  }}
+                                >
+                                  Attach to Table
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   </>
                 );

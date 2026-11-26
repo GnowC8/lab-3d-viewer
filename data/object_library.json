@@ -108,6 +108,34 @@
       "description": "Parametric modular storage cabinet (#b7b9a5) stacking 330 mm drawer modules vertically (Height = Drawer Count × 330 mm), with free Width/Depth input and 470/570 mm width presets."
     },
     {
+      "templateId": "cnc_micromill_2000",
+      "name": "Denford Micromill 2000",
+      "category": "equipment",
+      "geometryType": "cnc_micromill_2000",
+      "supportsSurfacePlacement": true,
+      "defaultDimensionsMm": {
+        "width": 650,
+        "depth": 600,
+        "height": 750
+      },
+      "defaultColor": "#F4F1E8",
+      "description": "Vertical tabletop CNC milling machine (650×600×750 mm) with cream-white slanted front enclosure, grey translucent door, vertical spindle & table, and black lower control panel with knobs & E-Stop. Supports Surface Mounting."
+    },
+    {
+      "templateId": "cnc_mirac_pc",
+      "name": "Denford MIRAC PC",
+      "category": "equipment",
+      "geometryType": "cnc_mirac_pc",
+      "supportsSurfacePlacement": true,
+      "defaultDimensionsMm": {
+        "width": 1000,
+        "depth": 600,
+        "height": 650
+      },
+      "defaultColor": "#F4F1E8",
+      "description": "Horizontal tabletop CNC lathe (1000×600×650 mm) with cream-white enclosure, left control bay, right grey translucent viewing door, chuck/spindle/tool post inside, black base & bottom-right E-Stop. Supports Surface Mounting."
+    },
+    {
       "templateId": "tpl-cnc-machine",
       "name": "CNC Machine (1000×900)",
       "category": "equipment",
