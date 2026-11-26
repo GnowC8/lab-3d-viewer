@@ -458,9 +458,19 @@ export const useLabStore = create<LabStoreState>((set, get) => {
 
       const updatedObjects = layout.objects.map((obj) => {
         if (obj.id !== id) return obj;
+        const effectiveLock = patch.axisLock ?? obj.axisLock ?? { x: false, y: false, z: false };
+        const nextPositionMm = patch.positionMm
+          ? {
+              x: effectiveLock.x ? obj.positionMm.x : patch.positionMm.x,
+              y: effectiveLock.y ? obj.positionMm.y : patch.positionMm.y,
+              z: effectiveLock.z ? obj.positionMm.z : patch.positionMm.z,
+            }
+          : obj.positionMm;
+
         return {
           ...obj,
           ...patch,
+          positionMm: nextPositionMm,
           dimensionsMm: patch.dimensionsMm
             ? {
                 width: Math.max(50, patch.dimensionsMm.width),

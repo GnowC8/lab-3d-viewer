@@ -2,6 +2,14 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.8.0] - 2026-11-26 (Object Translation Axis Lock)
+### Added
+- Bổ sung tính năng **Object Translation Axis Lock** cho từng vật thể:
+  - Lưu trạng thái `axisLock?: { x, y, z }` trong `LabObject` (`src/types/lab.ts`), mặc định mở khóa tất cả trục cho dữ liệu cũ (tương thích ngược).
+  - Thêm mục **Axis Lock** trong `PropertiesPanel.tsx` ngay dưới ô Position và trên Yaw Rotation gồm: `Lock X` (đỏ), `Lock Y` (xanh lá), `Lock Z` (xanh dương), chỉ báo `Allowed: ...`, nút nhanh `Lock to Floor (XZ)` và `Unlock All`.
+  - Vô hiệu hóa ô nhập tọa độ thủ công cho trục đang khóa; đồng bộ trực tiếp `showX`, `showY`, `showZ` trên `TransformControls` (tự động ẩn cả tay cầm mặt phẳng liên quan), kẹp tọa độ ngay khi kéo (`onObjectChange`) và bảo toàn tọa độ khóa ở tầng `useLabStore.updateObject` (không bị snap hay reset `Y = 0`).
+  - Không hạn chế xoay (`Rotate` / `+90°` / `-90°`), tích hợp Undo/Redo và tự động lưu/khôi phục từ layout JSON.
+
 ## [1.7.0] - 2026-11-26 (Reusable Large Wooden Worktable Asset)
 ### Added
 - Tạo mẫu vật thể tái sử dụng `table_wooden_large` (**Large Wooden Worktable**, `125 × 245 × 76 cm` = `1250 × 2450 × 760 mm`) trong `ParametricObject.tsx`, `src/types/lab.ts` và đăng ký vào `data/object_library.json`:

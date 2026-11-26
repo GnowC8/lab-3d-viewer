@@ -658,11 +658,27 @@ export function ParametricObject({
 
   if (!obj.visible) return null;
 
-  const showGizmo = selected && !obj.locked && (transformMode === 'translate' || transformMode === 'rotate');
+  const axisLock = {
+    x: Boolean(obj.axisLock?.x),
+    y: Boolean(obj.axisLock?.y),
+    z: Boolean(obj.axisLock?.z),
+  };
+  const allAxesLocked = axisLock.x && axisLock.y && axisLock.z;
+  const showGizmo =
+    selected &&
+    !obj.locked &&
+    (transformMode === 'rotate' || (transformMode === 'translate' && !allAxesLocked));
 
   const handleMouseDown = () => {
     onDraggingChange(true);
     onTransformStart();
+  };
+
+  const handleObjectChange = () => {
+    if (!groupRef.current || transformMode !== 'translate') return;
+    if (axisLock.x) groupRef.current.position.x = mmToM(obj.positionMm.x);
+    if (axisLock.y) groupRef.current.position.y = mmToM(obj.positionMm.y);
+    if (axisLock.z) groupRef.current.position.z = mmToM(obj.positionMm.z);
   };
 
   const handleMouseUp = () => {
@@ -672,9 +688,9 @@ export function ParametricObject({
     const rot = groupRef.current.rotation;
 
     const nextPosMm = {
-      x: snapMm(mToMm(pos.x), snapStepMm, snapEnabled),
-      y: Math.max(0, snapMm(mToMm(pos.y), snapStepMm, snapEnabled)),
-      z: snapMm(mToMm(pos.z), snapStepMm, snapEnabled),
+      x: axisLock.x ? obj.positionMm.x : snapMm(mToMm(pos.x), snapStepMm, snapEnabled),
+      y: axisLock.y ? obj.positionMm.y : Math.max(0, snapMm(mToMm(pos.y), snapStepMm, snapEnabled)),
+      z: axisLock.z ? obj.positionMm.z : snapMm(mToMm(pos.z), snapStepMm, snapEnabled),
     };
     const nextRotDeg = {
       x: 0,
@@ -735,11 +751,12 @@ export function ParametricObject({
           object={groupRef.current}
           mode={transformMode}
           size={0.75}
-          showX={transformMode === 'translate'}
-          showY={true}
-          showZ={transformMode === 'translate'}
+          showX={transformMode === 'translate' ? !axisLock.x : false}
+          showY={transformMode === 'translate' ? !axisLock.y : true}
+          showZ={transformMode === 'translate' ? !axisLock.z : false}
           translationSnap={snapEnabled ? mmToM(snapStepMm) : null}
           rotationSnap={snapEnabled ? degToRad(15) : null}
+          onObjectChange={handleObjectChange}
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
         />

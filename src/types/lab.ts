@@ -42,6 +42,12 @@ export interface Rotation3Deg {
   z: number;
 }
 
+export interface AxisLockState {
+  x: boolean;
+  y: boolean;
+  z: boolean;
+}
+
 export interface Point2DMm {
   x: number;
   z: number;
@@ -185,6 +191,7 @@ export interface LabObject {
   color: string;
   zoneId: string | null;
   locked: boolean;
+  axisLock?: AxisLockState;
   visible: boolean;
   notes: string;
   updatedAt: string;

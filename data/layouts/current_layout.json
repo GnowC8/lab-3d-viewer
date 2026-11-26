@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T07:44:42.136Z",
+  "updatedAt": "2026-11-26T07:53:15.678Z",
   "zones": [],
   "objects": [
     {
@@ -17,9 +17,9 @@
         "height": 750
       },
       "positionMm": {
-        "x": 1500,
+        "x": 2800,
         "y": 200,
-        "z": 9100
+        "z": 6600
       },
       "rotationDeg": {
         "x": 0,
@@ -33,7 +33,12 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=900, z=6200, l=1200, w=1200) -> center (1500, 0, 6800).",
-      "updatedAt": "2026-11-26T07:37:04.917Z"
+      "updatedAt": "2026-11-26T07:53:13.365Z",
+      "axisLock": {
+        "x": false,
+        "y": false,
+        "z": false
+      }
     },
     {
       "id": "C01",
@@ -169,8 +174,8 @@
       },
       "positionMm": {
         "x": 4300,
-        "y": 200,
-        "z": 4900
+        "y": 1800,
+        "z": 9200
       },
       "rotationDeg": {
         "x": 0,
@@ -183,7 +188,66 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T07:37:40.797Z"
+      "updatedAt": "2026-11-26T07:51:32.534Z"
+    },
+    {
+      "id": "obj-1b1i0cf6",
+      "name": "Grey Office Desk #1",
+      "type": "glb_model",
+      "templateId": "desk_grey_panel",
+      "modelPath": "/assets/furniture/desk_grey_panel.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1250,
+        "depth": 760,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 3100,
+        "y": 0,
+        "z": 4300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D5D8DC",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T07:46:59.768Z"
+    },
+    {
+      "id": "obj-2ww7k729",
+      "name": "Large Wooden Worktable #1",
+      "type": "table_wooden_large",
+      "templateId": "table_wooden_large",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1250,
+        "depth": 2450,
+        "height": 760
+      },
+      "positionMm": {
+        "x": 4500,
+        "y": 700,
+        "z": 4000
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#FFFFFF",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T07:48:10.647Z"
     }
   ]
 }

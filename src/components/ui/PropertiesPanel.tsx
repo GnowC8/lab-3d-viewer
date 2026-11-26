@@ -1,6 +1,6 @@
-import { Copy, RotateCcw, RotateCw, Trash2 } from 'lucide-react';
+import { Copy, Lock, RotateCcw, RotateCw, Trash2, Unlock } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
-import type { PositionVerificationStatus, VerificationStatus } from '../../types/lab';
+import type { AxisLockState, PositionVerificationStatus, VerificationStatus } from '../../types/lab';
 
 function NumericField({
   label,
@@ -193,41 +193,138 @@ export function PropertiesPanel() {
 
             <div className="prop-group">
               <div className="prop-group-title">Position (mm) & Rotation (deg)</div>
-              <div className="prop-grid-3 prop-row">
-                <NumericField
-                  label="X"
-                  value={selectedObject.positionMm.x}
-                  min={-5000}
-                  disabled={selectedObject.locked}
-                  onChange={(x) =>
-                    updateObject(selectedObject.id, {
-                      positionMm: { ...selectedObject.positionMm, x },
-                    })
-                  }
-                />
-                <NumericField
-                  label="Y (Elev)"
-                  value={selectedObject.positionMm.y}
-                  min={0}
-                  disabled={selectedObject.locked}
-                  onChange={(y) =>
-                    updateObject(selectedObject.id, {
-                      positionMm: { ...selectedObject.positionMm, y },
-                    })
-                  }
-                />
-                <NumericField
-                  label="Z"
-                  value={selectedObject.positionMm.z}
-                  min={-5000}
-                  disabled={selectedObject.locked}
-                  onChange={(z) =>
-                    updateObject(selectedObject.id, {
-                      positionMm: { ...selectedObject.positionMm, z },
-                    })
-                  }
-                />
-              </div>
+              {(() => {
+                const lock: AxisLockState = {
+                  x: Boolean(selectedObject.axisLock?.x),
+                  y: Boolean(selectedObject.axisLock?.y),
+                  z: Boolean(selectedObject.axisLock?.z),
+                };
+                const allowedAxes = [
+                  !lock.x ? 'X' : null,
+                  !lock.y ? 'Y' : null,
+                  !lock.z ? 'Z' : null,
+                ].filter(Boolean);
+
+                const toggleAxis = (axis: keyof AxisLockState) => {
+                  updateObject(selectedObject.id, {
+                    axisLock: { ...lock, [axis]: !lock[axis] },
+                  });
+                };
+
+                return (
+                  <>
+                    <div className="prop-grid-3 prop-row">
+                      <NumericField
+                        label="X"
+                        value={selectedObject.positionMm.x}
+                        min={-5000}
+                        disabled={selectedObject.locked || lock.x}
+                        onChange={(x) =>
+                          updateObject(selectedObject.id, {
+                            positionMm: { ...selectedObject.positionMm, x },
+                          })
+                        }
+                      />
+                      <NumericField
+                        label="Y (Elev)"
+                        value={selectedObject.positionMm.y}
+                        min={0}
+                        disabled={selectedObject.locked || lock.y}
+                        onChange={(y) =>
+                          updateObject(selectedObject.id, {
+                            positionMm: { ...selectedObject.positionMm, y },
+                          })
+                        }
+                      />
+                      <NumericField
+                        label="Z"
+                        value={selectedObject.positionMm.z}
+                        min={-5000}
+                        disabled={selectedObject.locked || lock.z}
+                        onChange={(z) =>
+                          updateObject(selectedObject.id, {
+                            positionMm: { ...selectedObject.positionMm, z },
+                          })
+                        }
+                      />
+                    </div>
+
+                    {/* Axis Lock Controls */}
+                    <div className="axis-lock-section prop-row">
+                      <div className="axis-lock-header">
+                        <span className="prop-label" style={{ marginBottom: 0 }}>
+                          Axis Lock
+                        </span>
+                        <span className="axis-lock-allowed">
+                          {allowedAxes.length > 0
+                            ? `Allowed: ${allowedAxes.join(', ')}`
+                            : 'Allowed: None (Locked)'}
+                        </span>
+                      </div>
+
+                      <div className="prop-grid-3" style={{ marginBottom: 6 }}>
+                        <button
+                          type="button"
+                          className={`axis-lock-btn axis-x ${lock.x ? 'locked' : ''}`}
+                          disabled={selectedObject.locked}
+                          title={lock.x ? 'Unlock X axis' : 'Lock X axis'}
+                          onClick={() => toggleAxis('x')}
+                        >
+                          {lock.x ? <Lock size={11} /> : <Unlock size={11} />}
+                          <span>Lock X</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`axis-lock-btn axis-y ${lock.y ? 'locked' : ''}`}
+                          disabled={selectedObject.locked}
+                          title={lock.y ? 'Unlock Y axis' : 'Lock Y axis'}
+                          onClick={() => toggleAxis('y')}
+                        >
+                          {lock.y ? <Lock size={11} /> : <Unlock size={11} />}
+                          <span>Lock Y</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`axis-lock-btn axis-z ${lock.z ? 'locked' : ''}`}
+                          disabled={selectedObject.locked}
+                          title={lock.z ? 'Unlock Z axis' : 'Lock Z axis'}
+                          onClick={() => toggleAxis('z')}
+                        >
+                          {lock.z ? <Lock size={11} /> : <Unlock size={11} />}
+                          <span>Lock Z</span>
+                        </button>
+                      </div>
+
+                      <div className="prop-grid-2">
+                        <button
+                          type="button"
+                          className="axis-quick-btn"
+                          disabled={selectedObject.locked}
+                          onClick={() =>
+                            updateObject(selectedObject.id, {
+                              axisLock: { x: false, y: true, z: false },
+                            })
+                          }
+                        >
+                          Lock to Floor (XZ)
+                        </button>
+                        <button
+                          type="button"
+                          className="axis-quick-btn"
+                          disabled={selectedObject.locked}
+                          onClick={() =>
+                            updateObject(selectedObject.id, {
+                              axisLock: { x: false, y: false, z: false },
+                            })
+                          }
+                        >
+                          Unlock All
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
               <div className="prop-row">
                 <NumericField
                   label="Yaw Rotation Y (deg)"
