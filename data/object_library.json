@@ -42,6 +42,19 @@
       "description": "Simplified industrial CNC machine (#a6b8c5) with translucent viewing window and control panel."
     },
     {
+      "templateId": "tpl-tv-stand",
+      "name": "TV & Floor Stand (1200×800)",
+      "category": "equipment",
+      "geometryType": "tv_stand",
+      "defaultDimensionsMm": {
+        "width": 1200,
+        "depth": 550,
+        "height": 2050
+      },
+      "defaultColor": "#1E293B",
+      "description": "Movable 1200×800 mm TV display on floor stand (screen center at Y=1650 mm)."
+    },
+    {
       "templateId": "tpl-workbench-std",
       "name": "Engineering Workbench",
       "category": "workstation",
@@ -105,6 +118,20 @@
       },
       "defaultColor": "#2563EB",
       "description": "Enclosed industrial machine, test rig, or 3D printer station."
+    },
+    {
+      "templateId": "tpl-chair-blue-folding",
+      "name": "Blue Folding Chair (GLB)",
+      "category": "furniture",
+      "geometryType": "glb_model",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "defaultDimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "defaultColor": "#1E5299",
+      "description": "Reusable lightweight GLB folding chair (600×600×900 mm, ~6,864 tris) with rounded blue padded seat/backrest, curved chrome tubular steel frame, and black rubber feet."
     },
     {
       "templateId": "tpl-lab-chair",

@@ -2,6 +2,22 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.5.0] - 2026-11-26 (Reusable GLB Blue Folding Chair Asset)
+### Added
+- Tạo và lưu asset GLB nhẹ, tái sử dụng tại `assets/furniture/chair_blue_folding.glb` (414 KB, `6,864` triangles, chuẩn hóa đúng bounding box `600 × 600 × 900 mm`, pivot tại tâm đáy `(0, 0, 0)`): đệm ngồi & tựa lưng bo tròn màu xanh (`#1E5299`), khung thép ống mạ chrome uốn cong, chân đệm cao su đen, smooth shading & PBR materials.
+- Bổ sung hỗ trợ nạp mô hình `glb_model` (`useGLTF` + clone độc lập cho duplicate/rotate/move/delete) trong `ParametricObject.tsx`, `src/types/lab.ts`, `useLabStore.ts` và static serving `/assets` trong `vite.config.ts` & `server/index.ts`.
+- Đăng ký `tpl-chair-blue-folding` (`Blue Folding Chair (GLB)`) trong `data/object_library.json`.
+
+## [1.4.0] - 2026-11-26 (Update 04 — Entrance Wall & Warm White Studio)
+### Changed
+- Mô hình hóa mảng tường cửa ra vào `X = 0` theo đúng góc nhìn từ bên trong phòng ra cửa (`-X`, trái → phải ứng với `Z` giảm từ `6980` → `0`):
+  - Cửa trái `D01` (`1500 × 2300 mm`, `Z = 4800..6300`), cửa phải `D02` (`1500 × 2300 mm`, `Z = 0..1500` sát góc `P0`), cửa gỗ nâu hai cánh có ô kính đứng.
+  - Bảng trắng cố định `WB01` (`2300 × 1650 mm`, `Z = 1900..4200`, `Y = 1100..2750 mm`), khung nhôm mặt trắng, cách `D01` 600 mm và cách `D02` 400 mm.
+  - Ghi nhận sai lệch kích thước cạnh tường `P7–P0`: dài thực tế `6980 mm` so với tổng danh nghĩa `6900 mm` (dư `+80 mm` ở khoảng tường đầu bên trái `D01`, giữ nguyên kích thước cửa và bảng không co giãn).
+- Bổ sung vật thể di chuyển `TV01` (`tv_stand`: TV `1200 × 800 mm`, tâm `Y = 1650 mm`, đặt trước chính giữa `WB01` tại `x = 450, z = 3050`, hướng màn hình `+X` vào trong phòng).
+- Chuyển ánh sáng sang studio trắng ấm trung tính ~4000K (`#FFF6E8` / `#FFF5E4`), tường trắng tinh `#FFFFFF`, sàn kem nhạt `#F3EFE5` (giữ nguyên lưới gạch `600 × 600 mm` và 3 vật thể `T01`, `C01`, `M01`).
+- Bổ sung góc nhìn nhanh `Door` trên Top Toolbar để quan sát trực diện từ trong phòng nhìn ra mảng tường cửa (`-X`).
+
 ## [1.3.0] - 2026-11-26 (Update 03 — Apply Confirmed Object Positions)
 ### Changed
 - Cập nhật tọa độ đã xác nhận (quy đổi từ góc top-left footprint `(x, z)` sang tâm đáy `positionMm = (x + l/2, 0, z + w/2)`) cho 3 vật thể hiện có trong `data/layouts/current_layout.json` (không tạo trùng ID):

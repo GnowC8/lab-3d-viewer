@@ -16,6 +16,7 @@ const PORT = Number(process.env.API_PORT || 3001);
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
+app.use('/assets', express.static(path.join(ROOT_DIR, 'assets')));
 
 // Track recent API writes so chokidar does not echo our own writes back as external changes.
 const selfWrites = new Map<string, { timestamp: number; clientId?: string }>();

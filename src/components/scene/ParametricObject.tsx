@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { Edges, Html, TransformControls } from '@react-three/drei';
+import { Edges, Html, TransformControls, useGLTF } from '@react-three/drei';
 import type { LabObject, TransformMode, VerificationStatus } from '../../types/lab';
 import { degToRad, mToMm, mmToM, radToDeg, snapMm } from '../../utils/units';
 
@@ -27,6 +27,39 @@ const STATUS_COLORS: Record<VerificationStatus, string> = {
   unknown: '#94a3b8',
 };
 
+function GlbModelBody({
+  modelPath,
+  w,
+  h,
+  d,
+}: {
+  modelPath: string;
+  w: number;
+  h: number;
+  d: number;
+}) {
+  const gltf = useGLTF(modelPath);
+
+  const { clonedScene, scale } = useMemo(() => {
+    const clone = gltf.scene.clone(true);
+    clone.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const sx = size.x > 0.001 ? w / size.x : 1;
+    const sy = size.y > 0.001 ? h / size.y : 1;
+    const sz = size.z > 0.001 ? d / size.z : 1;
+    return { clonedScene: clone, scale: [sx, sy, sz] as [number, number, number] };
+  }, [gltf.scene, w, h, d]);
+
+  return <primitive object={clonedScene} scale={scale} />;
+}
+
 function ParametricGeometryBody({
   obj,
   baseColor,
@@ -37,6 +70,21 @@ function ParametricGeometryBody({
   const w = mmToM(obj.dimensionsMm.width);
   const d = mmToM(obj.dimensionsMm.depth);
   const h = mmToM(obj.dimensionsMm.height);
+
+  if (obj.type === 'glb_model' && obj.modelPath) {
+    return (
+      <Suspense
+        fallback={
+          <mesh position={[0, h / 2, 0]}>
+            <boxGeometry args={[w, h, d]} />
+            <meshStandardMaterial color={baseColor} wireframe />
+          </mesh>
+        }
+      >
+        <GlbModelBody modelPath={obj.modelPath} w={w} h={h} d={d} />
+      </Suspense>
+    );
+  }
 
   if (obj.type === 'workbench' || obj.type === 'table') {
     const topThickness = Math.min(0.045, h * 0.08);
@@ -271,6 +319,49 @@ function ParametricGeometryBody({
         <mesh position={[w * 0.38, h + 0.03, -d * 0.32]}>
           <cylinderGeometry args={[0.025, 0.025, 0.06, 12]} />
           <meshStandardMaterial color="#22c55e" emissive="#16a34a" emissiveIntensity={0.6} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (obj.type === 'tv_stand') {
+    // TV panel: width = w (1200mm), screen height = 800mm (0.8m), center at Y = h - 0.40m (= 1.65m when h = 2.05m)
+    const screenH = Math.min(0.8, h * 0.55);
+    const screenCenterY = h - screenH / 2;
+    const screenThick = 0.055;
+    const postH = Math.max(0.4, screenCenterY);
+    const postOffset = w * 0.24;
+
+    return (
+      <group>
+        {/* Floor stand base frame */}
+        <mesh position={[0, 0.03, 0]} castShadow receiveShadow>
+          <boxGeometry args={[w * 0.72, 0.045, d]} />
+          <meshStandardMaterial color="#334155" roughness={0.5} metalness={0.6} />
+          <Edges color="#1E293B" threshold={15} />
+        </mesh>
+        {/* Mid media shelf */}
+        <mesh position={[0, 0.68, d * 0.1]} castShadow receiveShadow>
+          <boxGeometry args={[w * 0.56, 0.025, d * 0.55]} />
+          <meshStandardMaterial color="#475569" roughness={0.5} metalness={0.55} />
+        </mesh>
+        {/* Dual vertical support columns */}
+        {[-postOffset, postOffset].map((px, idx) => (
+          <mesh key={idx} position={[px, postH / 2, -0.02]} castShadow>
+            <boxGeometry args={[0.045, postH, 0.045]} />
+            <meshStandardMaterial color="#334155" roughness={0.45} metalness={0.65} />
+          </mesh>
+        ))}
+        {/* TV Chassis / Bezel (front faces local +Z) */}
+        <mesh position={[0, screenCenterY, 0.02]} castShadow receiveShadow>
+          <boxGeometry args={[w, screenH, screenThick]} />
+          <meshStandardMaterial color={baseColor} roughness={0.4} metalness={0.35} />
+          <Edges color="#0F172A" threshold={15} />
+        </mesh>
+        {/* Matte dark TV display screen on local +Z face */}
+        <mesh position={[0, screenCenterY, 0.02 + screenThick / 2 + 0.004]}>
+          <boxGeometry args={[w - 0.04, screenH - 0.04, 0.006]} />
+          <meshStandardMaterial color="#111827" roughness={0.18} metalness={0.3} />
         </mesh>
       </group>
     );

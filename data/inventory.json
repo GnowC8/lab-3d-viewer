@@ -43,6 +43,20 @@
       "verificationStatus": "estimated",
       "quantity": 1,
       "notes": "Simplified industrial CNC machine (#a6b8c5). Dimensions estimated; position confirmed in current_layout."
+    },
+    {
+      "itemId": "TV01",
+      "name": "TV01 — TV & Stand",
+      "category": "equipment",
+      "templateId": "tpl-tv-stand",
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 550,
+        "height": 2050
+      },
+      "verificationStatus": "measured",
+      "quantity": 1,
+      "notes": "1200x800 mm TV screen centered at Y=1650 mm on movable floor stand, placed in front of WB01 facing +X into the lab."
     }
   ]
 }

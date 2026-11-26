@@ -425,6 +425,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
         name: `${template.name} #${countSame + 1}`,
         type: template.geometryType,
         templateId: template.templateId,
+        modelPath: template.modelPath,
         category: template.category,
         dimensionsMm: { ...template.defaultDimensionsMm },
         positionMm: { x: Math.round(cx), y: 0, z: Math.round(cz) },

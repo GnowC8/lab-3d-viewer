@@ -29,6 +29,13 @@ function CameraRig() {
       controlsRef.current.target.set(cx, 0, cz);
       controlsRef.current.enableRotate = false;
       controlsRef.current.update();
+    } else if (cameraMode === 'entrance') {
+      // Standing inside the lab looking UP toward top entrance wall Z = 0
+      const wallMidX = 3.49;
+      camera.position.set(wallMidX, 1.75, 6.2);
+      controlsRef.current.target.set(wallMidX, 1.45, 0);
+      controlsRef.current.enableRotate = true;
+      controlsRef.current.update();
     } else {
       camera.position.set(cx + maxSpan * 0.72, maxSpan * 0.72, cz + maxSpan * 0.95);
       controlsRef.current.target.set(cx, 0.3, cz);
@@ -84,7 +91,11 @@ export function Viewport3D() {
         <div className="viewport-pill">
           <span>View:</span>
           <strong style={{ color: '#0284c7' }}>
-            {cameraMode === 'perspective' ? 'Perspective 3D' : 'Top Plan View'}
+            {cameraMode === 'perspective'
+              ? 'Perspective 3D'
+              : cameraMode === 'top'
+              ? 'Top Plan View'
+              : 'Interior → Entrance (-X)'}
           </strong>
         </div>
         <div className="viewport-pill">
@@ -110,12 +121,13 @@ export function Viewport3D() {
         onPointerMissed={() => setSelection({ kind: 'room' })}
       >
         <color attach="background" args={['#F5F7FA']} />
-        <ambientLight intensity={0.78} color="#ffffff" />
-        <hemisphereLight args={['#ffffff', '#e2e8f0', 0.52]} />
+        {/* Warm-neutral 4000K studio lighting */}
+        <ambientLight intensity={0.72} color="#FFF6E8" />
+        <hemisphereLight args={['#FFF8EE', '#EDE9E0', 0.48]} />
         <directionalLight
-          position={[8, 18, 10]}
-          intensity={0.95}
-          color="#ffffff"
+          position={[8, 16, 10]}
+          intensity={0.88}
+          color="#FFF5E4"
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
@@ -126,6 +138,12 @@ export function Viewport3D() {
           shadow-camera-top={14}
           shadow-camera-bottom={-14}
           shadow-bias={-0.0004}
+          shadow-radius={4}
+        />
+        <directionalLight
+          position={[-6, 12, -4]}
+          intensity={0.28}
+          color="#FFF9F0"
         />
 
         <CameraRig />

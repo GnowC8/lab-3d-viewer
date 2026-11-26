@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T07:05:07.877Z",
+  "updatedAt": "2026-11-26T07:36:51.113Z",
   "zones": [],
   "objects": [
     {
@@ -47,9 +47,9 @@
         "height": 1400
       },
       "positionMm": {
-        "x": 1300,
+        "x": 8200,
         "y": 0,
-        "z": 7900
+        "z": 1400
       },
       "rotationDeg": {
         "x": 0,
@@ -63,7 +63,7 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=1000, z=7500, l=600, w=800) -> center (1300, 0, 7900).",
-      "updatedAt": "2026-11-26T07:03:00.000Z"
+      "updatedAt": "2026-11-26T07:34:43.752Z"
     },
     {
       "id": "M01",
@@ -72,18 +72,18 @@
       "templateId": "tpl-cnc-machine",
       "category": "equipment",
       "dimensionsMm": {
-        "width": 1000,
+        "width": 1250,
         "depth": 900,
         "height": 1800
       },
       "positionMm": {
-        "x": 1400,
-        "y": 300,
-        "z": 4400
+        "x": 8050,
+        "y": 0,
+        "z": 3450
       },
       "rotationDeg": {
         "x": 0,
-        "y": 90,
+        "y": 270,
         "z": 0
       },
       "verificationStatus": "estimated",
@@ -93,7 +93,67 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=2550, z=7400, l=1000, w=900) -> center (3050, 0, 7850).",
-      "updatedAt": "2026-11-26T07:05:07.560Z"
+      "updatedAt": "2026-11-26T07:36:50.801Z"
+    },
+    {
+      "id": "TV01",
+      "name": "TV01 — TV & Stand",
+      "type": "tv_stand",
+      "templateId": "tpl-tv-stand",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 550,
+        "height": 2050
+      },
+      "positionMm": {
+        "x": 3500,
+        "y": 0,
+        "z": 1000
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "measured",
+      "positionVerificationStatus": "estimated",
+      "color": "#1E293B",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "TV 1200x800 mm (center Y=1650 mm) on movable floor stand, centered in front of WB01 (z=3050 mm), facing +X into the lab.",
+      "updatedAt": "2026-11-26T07:35:44.893Z"
+    },
+    {
+      "id": "obj-7egh0w36",
+      "name": "Bàn vuông (Copy)",
+      "type": "workbench",
+      "templateId": "tpl-square-workbench",
+      "category": "workstation",
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 1200,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 6500,
+        "y": 0,
+        "z": 1600
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "measured",
+      "positionVerificationStatus": "confirmed",
+      "color": "#d9b477",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "Confirmed footprint top-left (x=900, z=6200, l=1200, w=1200) -> center (1500, 0, 6800).",
+      "updatedAt": "2026-11-26T07:36:19.905Z"
     }
   ]
 }

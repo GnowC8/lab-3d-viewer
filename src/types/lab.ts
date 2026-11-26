@@ -9,7 +9,9 @@ export type GeometryType =
   | 'rack'
   | 'equipment'
   | 'cnc'
+  | 'tv_stand'
   | 'chair'
+  | 'glb_model'
   | 'box';
 
 export type ObjectCategory =
@@ -76,6 +78,23 @@ export interface RoomDoorMetadata {
   wall: 'left' | 'right' | 'front' | 'back';
   positionAlongWallMm: number;
   widthMm: number;
+  heightMm?: number;
+  style?: 'temp_marker' | 'double_wood_glass';
+  color?: string;
+  verificationStatus: VerificationStatus;
+  notes?: string;
+}
+
+export interface RoomWallFixture {
+  id: string;
+  name: string;
+  type: 'whiteboard';
+  wall: 'left' | 'right' | 'front' | 'back';
+  positionAlongWallMm: number;
+  widthMm: number;
+  heightMm: number;
+  bottomElevationMm: number;
+  fixed: boolean;
   verificationStatus: VerificationStatus;
   notes?: string;
 }
@@ -104,6 +123,7 @@ export interface RoomConfig {
   footprintPolygonMm?: Point2DMm[];
   cutouts?: RoomCutout[];
   doors?: RoomDoorMetadata[];
+  wallFixtures?: RoomWallFixture[];
   windows?: RoomWindowMetadata[];
   tileGridMm?: RoomTileGridConfig;
   dimensionVerification?: RoomDimensionVerification;
@@ -120,6 +140,7 @@ export interface ObjectTemplate {
   name: string;
   category: ObjectCategory;
   geometryType: GeometryType;
+  modelPath?: string;
   defaultDimensionsMm: Dimensions3DMm;
   defaultColor: string;
   description: string;
@@ -153,6 +174,7 @@ export interface LabObject {
   name: string;
   type: GeometryType;
   templateId: string;
+  modelPath?: string;
   category: ObjectCategory;
   dimensionsMm: Dimensions3DMm;
   positionMm: Vector3Mm;
@@ -203,7 +225,7 @@ export interface LayoutSummary {
   zoneCount: number;
 }
 
-export type CameraMode = 'perspective' | 'top';
+export type CameraMode = 'perspective' | 'top' | 'entrance';
 export type TransformMode = 'select' | 'translate' | 'rotate';
 
 export type SelectionTarget =

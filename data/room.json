@@ -1,96 +1,89 @@
 {
   "id": "lab-room-main",
-  "name": "Mechatronics Lab (Survey Update 01)",
+  "name": "Mechatronics Lab (Top View Sketch Orientation)",
   "shapeType": "polygon",
   "dimensionsMm": {
-    "widthX": 9850,
-    "depthZ": 8650,
+    "widthX": 8650,
+    "depthZ": 9850,
     "heightY": 3200
   },
-  "entranceSide": "left",
+  "entranceSide": "back",
   "tileGridMm": {
     "tileSizeMm": 600,
-    "tilesCountX": 16,
-    "tilesCountZ": 14,
+    "tilesCountX": 14,
+    "tilesCountZ": 16,
     "borderXMm": 250,
     "borderZMm": 250
   },
   "footprintPolygonMm": [
-    {
-      "x": 0,
-      "z": 0
-    },
-    {
-      "x": 9850,
-      "z": 0
-    },
-    {
-      "x": 9850,
-      "z": 7880
-    },
-    {
-      "x": 8850,
-      "z": 7880
-    },
-    {
-      "x": 8850,
-      "z": 8650
-    },
-    {
-      "x": 770,
-      "z": 8650
-    },
-    {
-      "x": 770,
-      "z": 6980
-    },
-    {
-      "x": 0,
-      "z": 6980
-    }
+    { "x": 0, "z": 0 },
+    { "x": 6980, "z": 0 },
+    { "x": 6980, "z": 770 },
+    { "x": 8650, "z": 770 },
+    { "x": 8650, "z": 8850 },
+    { "x": 7880, "z": 8850 },
+    { "x": 7880, "z": 9850 },
+    { "x": 0, "z": 9850 }
   ],
   "cutouts": [
     {
-      "id": "cutout-left",
-      "name": "Left Corner Cutout",
-      "corner": "front-left",
-      "sizeXMm": 770,
-      "sizeZMm": 1670,
-      "verificationStatus": "estimated",
-      "notes": "770 mm along X (0..770) x 1670 mm along Z (6980..8650)."
-    },
-    {
-      "id": "cutout-right",
-      "name": "Right Corner Cutout",
-      "corner": "front-right",
-      "sizeXMm": 1000,
+      "id": "cutout-top-right",
+      "name": "Upper-Right Cutout",
+      "corner": "back-right",
+      "sizeXMm": 1670,
       "sizeZMm": 770,
       "verificationStatus": "estimated",
-      "notes": "1000 mm along X (8850..9850) x 770 mm along Z (7880..8650)."
+      "notes": "1670 mm along X (6980..8650) x 770 mm along Y/Z (0..770)."
+    },
+    {
+      "id": "cutout-bottom-right",
+      "name": "Lower-Right Cutout",
+      "corner": "front-right",
+      "sizeXMm": 770,
+      "sizeZMm": 1000,
+      "verificationStatus": "estimated",
+      "notes": "770 mm along X (7880..8650) x 1000 mm along Y/Z (8850..9850)."
     }
   ],
   "doors": [
     {
-      "id": "door-main-temp",
-      "name": "Main Door (Temporary)",
-      "wall": "left",
-      "positionAlongWallMm": 3490,
-      "widthMm": 1000,
-      "verificationStatus": "unknown",
-      "notes": "Located on left wall (X = 0). Exact coordinates and opening width not yet verified."
+      "id": "D01",
+      "name": "Left Entrance Door",
+      "wall": "back",
+      "positionAlongWallMm": 1430,
+      "widthMm": 1500,
+      "heightMm": 2300,
+      "style": "double_wood_glass",
+      "color": "#7C4A2D",
+      "verificationStatus": "estimated",
+      "notes": "On top edge (Y=0). X = 680..2180 mm (600 mm nominal + 80 mm residual from top-left origin)."
+    },
+    {
+      "id": "D02",
+      "name": "Right Entrance Door",
+      "wall": "back",
+      "positionAlongWallMm": 6230,
+      "widthMm": 1500,
+      "heightMm": 2300,
+      "style": "double_wood_glass",
+      "color": "#7C4A2D",
+      "verificationStatus": "estimated",
+      "notes": "On top edge (Y=0). X = 5480..6980 mm, flush with upper-right wall corner."
     }
   ],
-  "windows": [
+  "wallFixtures": [
     {
-      "id": "win-back-temp",
-      "name": "Window Band (Reference)",
+      "id": "WB01",
+      "name": "Whiteboard",
+      "type": "whiteboard",
       "wall": "back",
-      "startAlongWallMm": 1400,
-      "widthMm": 6800,
-      "sillHeightMm": 1000,
-      "heightMm": 1400,
-      "verificationStatus": "unknown",
-      "notes": "Temporary light-blue translucent window reference along Z = 0 wall. Exact window spans not yet measured."
+      "positionAlongWallMm": 3930,
+      "widthMm": 2300,
+      "heightMm": 1650,
+      "bottomElevationMm": 1100,
+      "fixed": true,
+      "verificationStatus": "measured",
+      "notes": "Fixed whiteboard on top edge (Y=0). X = 2780..5080 mm (600 mm from D01, 400 mm from D02), elevation 1100..2750 mm."
     }
   ],
   "dimensionVerification": {
@@ -102,6 +95,6 @@
   "wallThicknessMm": 150,
   "gridSpacingMm": 600,
   "verificationStatus": "estimated",
-  "notes": "Update 01: 8-vertex polygon footprint. X (length from door inward) = 16 x 600 + 250 = 9850 mm; Z (width) = 14 x 600 + 250 = 8650 mm; Y = 3200 mm placeholder (unknown). 600x600 mm tile grid anchored at P0(0,0) with 250 mm border at X max and Z max. Door on left wall (X = 0, unverified).",
-  "updatedAt": "2026-11-26T07:04:26.811Z"
+  "notes": "Top View sketch orientation: Origin top-left (0,0), +X right (8650 mm = 14x600 + 250), +Y down (9850 mm = 16x600 + 250). Top edge = Entrance wall with D01, WB01, D02; left edge straight; right edge has 2 cutouts.",
+  "updatedAt": "2026-11-26T07:30:00.000Z"
 }

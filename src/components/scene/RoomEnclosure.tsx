@@ -200,7 +200,7 @@ export function RoomEnclosure({
 
   return (
     <group>
-      {/* Polygon Floor — warm lab tile (#F1EEE5) */}
+      {/* Polygon Floor — light cream lab tile (#F3EFE5) */}
       <mesh
         geometry={floorGeometry}
         receiveShadow
@@ -209,7 +209,7 @@ export function RoomEnclosure({
           onFloorClick();
         }}
       >
-        <meshStandardMaterial color="#F1EEE5" roughness={0.85} metalness={0.02} />
+        <meshStandardMaterial color="#F3EFE5" roughness={0.85} metalness={0.02} />
       </mesh>
 
       {/* Floor Perimeter Outline */}
@@ -280,52 +280,140 @@ export function RoomEnclosure({
         </group>
       )}
 
-      {/* XYZ Coordinate Axes at Origin P0(0,0,0) */}
+      {/* Coordinate Axes at Origin P0(0,0,0) */}
       {showAxes && (
-        <group position={[0, 0.008, 0]}>
+        <group position={[0, 0.012, 0]}>
+          {/* +X arrow (Right) */}
           <Line
             points={[
               [0, 0, 0],
               [axisLength, 0, 0],
             ]}
             color="#ef4444"
-            lineWidth={2.5}
+            lineWidth={2.8}
           />
           <Line
             points={[
-              [0, 0, 0],
-              [0, axisLength, 0],
+              [axisLength - 0.16, 0, -0.09],
+              [axisLength, 0, 0],
+              [axisLength - 0.16, 0, 0.09],
             ]}
-            color="#22c55e"
-            lineWidth={2.5}
+            color="#ef4444"
+            lineWidth={2.8}
           />
+
+          {/* +Y (3D vertical) — shown in 3D/Entrance view */}
+          {cameraMode !== 'top' && (
+            <Line
+              points={[
+                [0, 0, 0],
+                [0, axisLength, 0],
+              ]}
+              color="#22c55e"
+              lineWidth={2.5}
+            />
+          )}
+
+          {/* +Y (2D Top View, Down) / +Z (3D) arrow */}
           <Line
             points={[
               [0, 0, 0],
               [0, 0, axisLength],
             ]}
-            color="#3b82f6"
-            lineWidth={2.5}
+            color="#2563eb"
+            lineWidth={2.8}
           />
-          <Html position={[axisLength + 0.14, 0.04, 0]} style={{ pointerEvents: 'none' }}>
-            <span style={{ color: '#ef4444', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
-              +X
+          <Line
+            points={[
+              [-0.09, 0, axisLength - 0.16],
+              [0, 0, axisLength],
+              [0.09, 0, axisLength - 0.16],
+            ]}
+            color="#2563eb"
+            lineWidth={2.8}
+          />
+
+          <Html position={[axisLength + 0.18, 0.04, 0]} center style={{ pointerEvents: 'none' }}>
+            <span
+              style={{
+                color: '#dc2626',
+                fontFamily: 'monospace',
+                fontSize: 11,
+                fontWeight: 700,
+                background: 'rgba(255,255,255,0.88)',
+                padding: '0 3px',
+                borderRadius: 3,
+              }}
+            >
+              X
             </span>
           </Html>
-          <Html position={[0, axisLength + 0.14, 0]} style={{ pointerEvents: 'none' }}>
-            <span style={{ color: '#22c55e', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
-              +Y
-            </span>
-          </Html>
-          <Html position={[0, 0.04, axisLength + 0.14]} style={{ pointerEvents: 'none' }}>
-            <span style={{ color: '#3b82f6', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
-              +Z
+          {cameraMode !== 'top' && (
+            <Html position={[0, axisLength + 0.14, 0]} center style={{ pointerEvents: 'none' }}>
+              <span style={{ color: '#16a34a', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
+                +Y
+              </span>
+            </Html>
+          )}
+          <Html position={[0, 0.04, axisLength + 0.2]} center style={{ pointerEvents: 'none' }}>
+            <span
+              style={{
+                color: '#2563eb',
+                fontFamily: 'monospace',
+                fontSize: 11,
+                fontWeight: 700,
+                background: 'rgba(255,255,255,0.88)',
+                padding: '0 3px',
+                borderRadius: 3,
+              }}
+            >
+              {cameraMode === 'top' ? 'Y' : '+Z'}
             </span>
           </Html>
         </group>
       )}
 
-      {/* Polygon Walls (#F9F8F3 with crisp edges) */}
+      {/* Top View "view" direction arrow pointing UP from inside room toward top entrance wall */}
+      {cameraMode === 'top' && (
+        <group position={[w * 0.45, 0.015, d * 0.52]}>
+          <Line
+            points={[
+              [0, 0, 0.9],
+              [0, 0, -0.9],
+            ]}
+            color="#0284c7"
+            lineWidth={3}
+          />
+          <Line
+            points={[
+              [-0.22, 0, -0.58],
+              [0, 0, -0.9],
+              [0.22, 0, -0.58],
+            ]}
+            color="#0284c7"
+            lineWidth={3}
+          />
+          <Html position={[0, 0.04, 1.18]} center style={{ pointerEvents: 'none' }}>
+            <div
+              style={{
+                background: 'rgba(224, 242, 254, 0.95)',
+                border: '1px solid #0284c7',
+                color: '#0369a1',
+                padding: '2px 8px',
+                borderRadius: 4,
+                fontSize: 11,
+                fontFamily: 'monospace',
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              view ▲
+            </div>
+          </Html>
+        </group>
+      )}
+
+      {/* Polygon Walls — Pure White (#FFFFFF) with crisp edges */}
       {showWalls && (
         <group>
           {wallSegments.map((seg) => {
@@ -338,7 +426,7 @@ export function RoomEnclosure({
                   receiveShadow
                 >
                   <boxGeometry args={[seg.len, 0.18, t]} />
-                  <meshStandardMaterial color="#E5E4DC" roughness={0.88} />
+                  <meshStandardMaterial color="#F1F5F9" roughness={0.9} />
                   <Edges color="#94A3B8" threshold={15} />
                 </mesh>
               );
@@ -353,8 +441,8 @@ export function RoomEnclosure({
                 >
                   <boxGeometry args={[seg.len, h, t]} />
                   <meshStandardMaterial
-                    color="#F9F8F3"
-                    roughness={0.9}
+                    color="#FFFFFF"
+                    roughness={0.92}
                     transparent
                     opacity={0.28}
                     depthWrite={false}
@@ -372,7 +460,7 @@ export function RoomEnclosure({
                 receiveShadow
               >
                 <boxGeometry args={[seg.len, h, t]} />
-                <meshStandardMaterial color="#F9F8F3" roughness={0.9} />
+                <meshStandardMaterial color="#FFFFFF" roughness={0.92} />
                 <Edges color="#CBD5E1" threshold={15} />
               </mesh>
             );
@@ -402,28 +490,149 @@ export function RoomEnclosure({
         </group>
       )}
 
-      {/* Temporary Door Position Marker (from room.doors metadata, no wall cutout yet) */}
+      {/* Entrance Wall Doors (supports wall = 'back' on Z=0 and wall = 'left' on X=0) */}
       {room.doors?.map((door) => {
-        if (door.wall !== 'left') return null;
-        const zCenter = mmToM(door.positionAlongWallMm);
-        const halfW = mmToM(door.widthMm / 2);
+        if (door.wall !== 'left' && door.wall !== 'back') return null;
+        const alongM = mmToM(door.positionAlongWallMm);
+        const doorW = mmToM(door.widthMm);
+        const doorH = mmToM(door.heightMm || 2300);
+        const isBack = door.wall === 'back';
+        const groupPos: [number, number, number] = isBack ? [alongM, 0, 0.015] : [0.015, 0, alongM];
+        const groupRot: [number, number, number] = isBack ? [0, -Math.PI / 2, 0] : [0, 0, 0];
+
+        if (door.style === 'double_wood_glass') {
+          const woodColor = door.color || '#7C4A2D';
+          const frameColor = '#5B341E';
+          const leafW = doorW / 2 - 0.025;
+          const glassW = leafW * 0.34;
+          const glassH = doorH * 0.62;
+          const glassCenterY = doorH * 0.56;
+
+          return (
+            <group key={door.id} position={groupPos} rotation={groupRot}>
+              {/* Outer dark-wood door casing */}
+              <mesh position={[0, doorH / 2, 0]} receiveShadow>
+                <boxGeometry args={[0.032, doorH, doorW]} />
+                <meshStandardMaterial color={frameColor} roughness={0.72} />
+                <Edges color="#3E2213" threshold={15} />
+              </mesh>
+
+              {/* Left & Right Wooden Door Leaves */}
+              {[-1, 1].map((side) => {
+                const leafZ = side * (leafW / 2 + 0.01);
+                return (
+                  <group key={side} position={[0.012, 0, leafZ]}>
+                    {/* Wood leaf */}
+                    <mesh position={[0, doorH / 2 - 0.015, 0]} castShadow receiveShadow>
+                      <boxGeometry args={[0.024, doorH - 0.04, leafW - 0.01]} />
+                      <meshStandardMaterial color={woodColor} roughness={0.65} metalness={0.05} />
+                      <Edges color="#4A2917" threshold={15} />
+                    </mesh>
+                    {/* Vertical vision glass pane */}
+                    <mesh position={[0.014, glassCenterY, 0]}>
+                      <boxGeometry args={[0.008, glassH, glassW]} />
+                      <meshStandardMaterial
+                        color="#BFDBFE"
+                        transparent
+                        opacity={0.55}
+                        roughness={0.12}
+                        metalness={0.15}
+                      />
+                      <Edges color="#4A2917" threshold={15} />
+                    </mesh>
+                    {/* Vertical metallic door handle */}
+                    <mesh position={[0.024, 1.05, -side * (leafW * 0.34)]}>
+                      <boxGeometry args={[0.016, 0.24, 0.016]} />
+                      <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.2} />
+                    </mesh>
+                  </group>
+                );
+              })}
+
+              {/* Door ID label */}
+              <Html
+                position={[0.14, cameraMode === 'top' ? 0.1 : doorH + 0.14, 0]}
+                center
+                style={{ pointerEvents: 'none' }}
+              >
+                <div
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.94)',
+                    border: '1px solid #7C4A2D',
+                    color: '#5B341E',
+                    padding: '1px 6px',
+                    borderRadius: 4,
+                    fontSize: 9.5,
+                    fontFamily: 'monospace',
+                    fontWeight: 700,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {door.id} ({door.widthMm} mm)
+                </div>
+              </Html>
+            </group>
+          );
+        }
+
+        // Fallback temporary marker
+        const halfW = doorW / 2;
         return (
-          <group key={door.id}>
+          <group key={door.id} position={groupPos} rotation={groupRot}>
             <Line
               points={[
-                [0.015, 0.015, zCenter - halfW],
-                [0.015, 0.015, zCenter + halfW],
+                [0, 0.015, -halfW],
+                [0, 0.015, halfW],
               ]}
               color="#D97706"
               lineWidth={4}
             />
-            <Html position={[-0.65, 0.18, zCenter]} center style={{ pointerEvents: 'none' }}>
+          </group>
+        );
+      })}
+
+      {/* Fixed Wall Fixtures (e.g. Whiteboard WB01 on wall='back' or wall='left') */}
+      {room.wallFixtures?.map((fix) => {
+        if ((fix.wall !== 'left' && fix.wall !== 'back') || fix.type !== 'whiteboard') return null;
+        const alongM = mmToM(fix.positionAlongWallMm);
+        const boardW = mmToM(fix.widthMm);
+        const boardH = mmToM(fix.heightMm);
+        const centerY = mmToM(fix.bottomElevationMm + fix.heightMm / 2);
+        const bottomY = mmToM(fix.bottomElevationMm);
+        const isBack = fix.wall === 'back';
+        const groupPos: [number, number, number] = isBack ? [alongM, 0, 0.018] : [0.018, 0, alongM];
+        const groupRot: [number, number, number] = isBack ? [0, -Math.PI / 2, 0] : [0, 0, 0];
+
+        return (
+          <group key={fix.id} position={groupPos} rotation={groupRot}>
+            {/* Brushed Aluminum Perimeter Frame */}
+            <mesh position={[0, centerY, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.026, boardH, boardW]} />
+              <meshStandardMaterial color="#CBD5E1" metalness={0.65} roughness={0.35} />
+              <Edges color="#64748B" threshold={15} />
+            </mesh>
+            {/* Pure White Writing Surface */}
+            <mesh position={[0.015, centerY, 0]} receiveShadow>
+              <boxGeometry args={[0.008, boardH - 0.055, boardW - 0.055]} />
+              <meshStandardMaterial color="#FFFFFF" roughness={0.22} metalness={0.02} />
+            </mesh>
+            {/* Bottom Aluminum Marker Tray */}
+            <mesh position={[0.036, bottomY + 0.012, 0]} castShadow>
+              <boxGeometry args={[0.05, 0.022, boardW * 0.72]} />
+              <meshStandardMaterial color="#94A3B8" metalness={0.6} roughness={0.35} />
+            </mesh>
+            {/* Whiteboard ID label */}
+            <Html
+              position={[0.14, cameraMode === 'top' ? 0.1 : mmToM(fix.bottomElevationMm + fix.heightMm) + 0.12, 0]}
+              center
+              style={{ pointerEvents: 'none' }}
+            >
               <div
                 style={{
-                  background: 'rgba(255, 251, 235, 0.94)',
-                  border: '1px dashed #D97706',
-                  color: '#92400E',
-                  padding: '2px 7px',
+                  background: 'rgba(255, 255, 255, 0.94)',
+                  border: '1px solid #64748B',
+                  color: '#334155',
+                  padding: '1px 6px',
                   borderRadius: 4,
                   fontSize: 9.5,
                   fontFamily: 'monospace',
@@ -431,7 +640,7 @@ export function RoomEnclosure({
                   whiteSpace: 'nowrap',
                 }}
               >
-                ▶ DOOR (X=0, {door.verificationStatus})
+                {fix.id} ({fix.widthMm}×{fix.heightMm})
               </div>
             </Html>
           </group>
@@ -453,11 +662,11 @@ export function RoomEnclosure({
             whiteSpace: 'nowrap',
           }}
         >
-          Length X: {widthX} mm ({tilesCountX}×{tileSizeMm} + {room.tileGridMm?.borderXMm ?? 0})
+          X: {widthX} mm ({tilesCountX}×{tileSizeMm} + {room.tileGridMm?.borderXMm ?? 0})
         </div>
       </Html>
 
-      <Html position={[-0.95, 0.04, d / 2 - 1.2]} center style={{ pointerEvents: 'none' }}>
+      <Html position={[-0.95, 0.04, d / 2]} center style={{ pointerEvents: 'none' }}>
         <div
           style={{
             background: 'rgba(255, 255, 255, 0.92)',
@@ -471,7 +680,7 @@ export function RoomEnclosure({
             whiteSpace: 'nowrap',
           }}
         >
-          Width Z: {depthZ} mm ({tilesCountZ}×{tileSizeMm} + {room.tileGridMm?.borderZMm ?? 0})
+          {cameraMode === 'top' ? 'Y' : 'Z'}: {depthZ} mm ({tilesCountZ}×{tileSizeMm} + {room.tileGridMm?.borderZMm ?? 0})
         </div>
       </Html>
 

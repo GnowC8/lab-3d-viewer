@@ -204,6 +204,13 @@ export function TopToolbar() {
             <Compass size={14} />
             <span>Top</span>
           </button>
+          <button
+            className={`tb-btn ${cameraMode === 'entrance' ? 'active' : ''}`}
+            title="Interior View Facing Entrance Wall (-X)"
+            onClick={() => setCameraMode('entrance')}
+          >
+            <span>Door</span>
+          </button>
           <button className="tb-btn" title="Reset Camera" onClick={triggerCameraReset}>
             <RotateCcw size={14} />
           </button>
