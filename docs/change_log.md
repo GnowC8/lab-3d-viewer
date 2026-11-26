@@ -2,6 +2,13 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.16.0] - 2026-11-26 (Bowl Feeder Vision System, Double-Door Steel Cabinet & Group/Ungroup)
+### Added
+- Bổ sung hai Parametric Components vào `data/object_library.json`, `src/types/lab.ts` và `ParametricObject.tsx`:
+  - **`bowl_feeder_vision_system`** (**Bowl Feeder Vision System**): phễu rung tròn inox (`Ø330 × 300 mm`) có đường xoắn trong, đế rung đen, giá đỡ nhôm định hình (`Stand H 650 mm`, `Arm 300 mm`, `Offset 350 mm`), camera công nghiệp (tùy chỉnh Position X/Y/Z, Rotation X/Y/Z, preset `Top-down View` / `Oblique View`, ẩn/hiện) và khay phôi tùy chọn; hỗ trợ Surface Mounting.
+  - **`double_door_steel_cabinet`** (**Double-Door Steel Cabinet**): tủ thép đứng hai cánh (`450 + 450 × 450 × 1800 mm`, màu `#D4D3C8`), tay nắm & khóa cửa, chân đế thấp; hỗ trợ chỉnh độc lập độ rộng cánh trái/phải cho từng module và nhân module theo chiều ngang (`Module Count`).
+- Bổ sung cơ chế **Group / Ungroup** (`groupId`) trong `useLabStore.ts` và `PropertiesPanel.tsx` để nhóm và di chuyển/xoay đồng bộ nhiều object hoặc tách nhóm độc lập.
+
 ## [1.15.0] - 2026-11-26 (Denford Micromill 2000, Denford MIRAC PC & Surface Mounting Attach/Detach)
 ### Added
 - Bổ sung hai component CNC để bàn tham số vào `data/object_library.json` và `ParametricObject.tsx`:

@@ -15,6 +15,8 @@ export type GeometryType =
   | 'cnc'
   | 'cnc_micromill_2000'
   | 'cnc_mirac_pc'
+  | 'bowl_feeder_vision_system'
+  | 'double_door_steel_cabinet'
   | 'tv_stand'
   | 'chair'
   | 'glb_model'
@@ -81,6 +83,28 @@ export interface IntegratedBenchParams {
   benchHeightMm: number;
   benchDepthMm: number;
   woodThicknessMm: number;
+}
+
+export interface BowlFeederParams {
+  bowlDiameterMm: number;
+  bowlHeightMm: number;
+  standHeightMm: number;
+  armLengthMm: number;
+  standOffsetMm: number;
+  cameraPositionMm: Vector3Mm;
+  cameraRotationDeg: Rotation3Deg;
+  cameraPreset: 'top_down' | 'oblique' | 'custom';
+  cameraVisible: boolean;
+  trayVisible: boolean;
+}
+
+export interface DoubleDoorModuleConfig {
+  leftDoorWidthMm: number;
+  rightDoorWidthMm: number;
+}
+
+export interface DoubleDoorCabinetParams {
+  modules: DoubleDoorModuleConfig[];
 }
 
 export interface Point2DMm {
@@ -206,6 +230,8 @@ export interface ObjectTemplate {
   defaultBodyColor?: string;
   defaultDrawerCount?: number;
   defaultIntegratedBenchParams?: IntegratedBenchParams;
+  defaultBowlFeederParams?: BowlFeederParams;
+  defaultDoubleDoorCabinetParams?: DoubleDoorCabinetParams;
   mountingSurface?: MountingSurface;
   description: string;
 }
@@ -257,6 +283,9 @@ export interface LabObject {
   bodyColor?: string;
   drawerCount?: number;
   integratedBenchParams?: IntegratedBenchParams;
+  bowlFeederParams?: BowlFeederParams;
+  doubleDoorCabinetParams?: DoubleDoorCabinetParams;
+  groupId?: string | null;
   supportsSurfacePlacement?: boolean;
   visible: boolean;
   notes: string;

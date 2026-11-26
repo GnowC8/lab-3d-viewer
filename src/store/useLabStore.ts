@@ -460,6 +460,13 @@ export const useLabStore = create<LabStoreState>((set, get) => {
         integratedBenchParams: template.defaultIntegratedBenchParams
           ? { ...template.defaultIntegratedBenchParams }
           : undefined,
+        bowlFeederParams: template.defaultBowlFeederParams
+          ? structuredClone(template.defaultBowlFeederParams)
+          : undefined,
+        doubleDoorCabinetParams: template.defaultDoubleDoorCabinetParams
+          ? structuredClone(template.defaultDoubleDoorCabinetParams)
+          : undefined,
+        groupId: null,
         supportsSurfacePlacement: template.supportsSurfacePlacement,
         visible: true,
         notes: '',
@@ -532,6 +539,32 @@ export const useLabStore = create<LabStoreState>((set, get) => {
                 : target.dimensionsMm.depth,
               height: computedHeight,
             }
+          : patch.doubleDoorCabinetParams && !effectiveDimLock.width
+          ? {
+              ...target.dimensionsMm,
+              width: Math.max(
+                200,
+                patch.doubleDoorCabinetParams.modules.reduce(
+                  (sum, m) => sum + m.leftDoorWidthMm + m.rightDoorWidthMm,
+                  0
+                )
+              ),
+            }
+          : patch.bowlFeederParams
+          ? {
+              width: effectiveDimLock.width
+                ? target.dimensionsMm.width
+                : Math.max(
+                    patch.bowlFeederParams.bowlDiameterMm,
+                    patch.bowlFeederParams.standOffsetMm + patch.bowlFeederParams.bowlDiameterMm / 2 + 120
+                  ),
+              depth: effectiveDimLock.depth
+                ? target.dimensionsMm.depth
+                : Math.max(patch.bowlFeederParams.bowlDiameterMm, 450),
+              height: effectiveDimLock.height
+                ? target.dimensionsMm.height
+                : Math.max(patch.bowlFeederParams.bowlHeightMm, patch.bowlFeederParams.standHeightMm + 120),
+            }
           : target.dimensionsMm;
 
       // Compute delta for any attached children (parentObjectId === id)
@@ -559,7 +592,10 @@ export const useLabStore = create<LabStoreState>((set, get) => {
           };
         }
 
-        if (hasParentTransform && obj.parentObjectId === id) {
+        const isGroupPeer =
+          Boolean(target.groupId) && obj.groupId === target.groupId && (dx !== 0 || dy !== 0 || dz !== 0 || dYaw !== 0);
+
+        if ((hasParentTransform && obj.parentObjectId === id) || isGroupPeer) {
           const relX = obj.positionMm.x - target.positionMm.x;
           const relZ = obj.positionMm.z - target.positionMm.z;
           // Three.js Y-rotation maps (x, z) -> (x*cos + z*sin, -x*sin + z*cos)
@@ -570,7 +606,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
             ...obj,
             positionMm: {
               x: nextPositionMm.x + rotRelX,
-              y: obj.positionMm.y + dy + dHeight,
+              y: obj.positionMm.y + dy + (obj.parentObjectId === id ? dHeight : 0),
               z: nextPositionMm.z + rotRelZ,
             },
             rotationDeg: {

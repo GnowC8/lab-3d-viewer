@@ -108,6 +108,50 @@
       "description": "Parametric modular storage cabinet (#b7b9a5) stacking 330 mm drawer modules vertically (Height = Drawer Count × 330 mm), with free Width/Depth input and 470/570 mm width presets."
     },
     {
+      "templateId": "bowl_feeder_vision_system",
+      "name": "Bowl Feeder Vision System",
+      "category": "equipment",
+      "geometryType": "bowl_feeder_vision_system",
+      "supportsSurfacePlacement": true,
+      "defaultDimensionsMm": {
+        "width": 520,
+        "depth": 450,
+        "height": 770
+      },
+      "defaultColor": "#D1D5DB",
+      "defaultBowlFeederParams": {
+        "bowlDiameterMm": 330,
+        "bowlHeightMm": 300,
+        "standHeightMm": 650,
+        "armLengthMm": 300,
+        "standOffsetMm": 350,
+        "cameraPositionMm": { "x": 0, "y": 600, "z": 0 },
+        "cameraRotationDeg": { "x": -90, "y": 0, "z": 0 },
+        "cameraPreset": "top_down",
+        "cameraVisible": true,
+        "trayVisible": true
+      },
+      "description": "Stainless-steel vibratory bowl feeder (Ø330×300 mm) on black electromagnetic base, aluminum extrusion camera stand (650 mm), industrial camera (Top-down/Oblique), and optional parts tray. Supports Surface Mounting."
+    },
+    {
+      "templateId": "double_door_steel_cabinet",
+      "name": "Double-Door Steel Cabinet",
+      "category": "storage",
+      "geometryType": "double_door_steel_cabinet",
+      "defaultDimensionsMm": {
+        "width": 900,
+        "depth": 450,
+        "height": 1800
+      },
+      "defaultDoubleDoorCabinetParams": {
+        "modules": [
+          { "leftDoorWidthMm": 450, "rightDoorWidthMm": 450 }
+        ]
+      },
+      "defaultColor": "#D4D3C8",
+      "description": "Cream-grey standing double-door steel cabinet (450+450×450×1800 mm) with independent left/right door widths and horizontal multi-module replication."
+    },
+    {
       "templateId": "cnc_micromill_2000",
       "name": "Denford Micromill 2000",
       "category": "equipment",

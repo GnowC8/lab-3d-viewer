@@ -8,9 +8,11 @@ import {
 } from '../../utils/surfacePlacement';
 import type {
   AxisLockState,
+  BowlFeederParams,
   DeskMaterialConfig,
   DeskMaterialPresetId,
   DimensionLockState,
+  DoubleDoorCabinetParams,
   PositionVerificationStatus,
   VerificationStatus,
 } from '../../types/lab';
@@ -567,6 +569,294 @@ export function PropertiesPanel() {
                         </div>
                       );
                     })()}
+                    {selectedObject.type === 'bowl_feeder_vision_system' && (() => {
+                      const bf: BowlFeederParams = selectedObject.bowlFeederParams ?? {
+                        bowlDiameterMm: 330,
+                        bowlHeightMm: 300,
+                        standHeightMm: 650,
+                        armLengthMm: 300,
+                        standOffsetMm: 350,
+                        cameraPositionMm: { x: 0, y: 600, z: 0 },
+                        cameraRotationDeg: { x: -90, y: 0, z: 0 },
+                        cameraPreset: 'top_down',
+                        cameraVisible: true,
+                        trayVisible: true,
+                      };
+                      const updateBf = (patch: Partial<BowlFeederParams>) => {
+                        updateObject(selectedObject.id, {
+                          bowlFeederParams: { ...bf, ...patch },
+                        });
+                      };
+                      return (
+                        <div className="axis-lock-section" style={{ marginTop: 8 }}>
+                          <div className="axis-lock-header">
+                            <span className="prop-label" style={{ marginBottom: 0 }}>
+                              Bowl Feeder & Vision
+                            </span>
+                          </div>
+                          <div className="prop-grid-3 prop-row">
+                            <NumericField
+                              label="Bowl Ø"
+                              value={bf.bowlDiameterMm}
+                              min={120}
+                              step={10}
+                              disabled={selectedObject.locked}
+                              onChange={(bowlDiameterMm) => updateBf({ bowlDiameterMm })}
+                            />
+                            <NumericField
+                              label="Bowl H"
+                              value={bf.bowlHeightMm}
+                              min={120}
+                              step={10}
+                              disabled={selectedObject.locked}
+                              onChange={(bowlHeightMm) => updateBf({ bowlHeightMm })}
+                            />
+                            <NumericField
+                              label="Stand H"
+                              value={bf.standHeightMm}
+                              min={250}
+                              step={10}
+                              disabled={selectedObject.locked}
+                              onChange={(standHeightMm) => updateBf({ standHeightMm })}
+                            />
+                          </div>
+                          <div className="prop-grid-2 prop-row">
+                            <NumericField
+                              label="Arm Len"
+                              value={bf.armLengthMm}
+                              min={100}
+                              step={10}
+                              disabled={selectedObject.locked}
+                              onChange={(armLengthMm) => updateBf({ armLengthMm })}
+                            />
+                            <NumericField
+                              label="Stand Offset"
+                              value={bf.standOffsetMm}
+                              min={180}
+                              step={10}
+                              disabled={selectedObject.locked}
+                              onChange={(standOffsetMm) => updateBf({ standOffsetMm })}
+                            />
+                          </div>
+                          <div className="prop-grid-2 prop-row">
+                            <button
+                              type="button"
+                              className={`axis-quick-btn ${
+                                bf.cameraPreset === 'top_down' ? 'preset-active' : ''
+                              }`}
+                              disabled={selectedObject.locked}
+                              onClick={() =>
+                                updateBf({
+                                  cameraPreset: 'top_down',
+                                  cameraPositionMm: { x: 0, y: Math.max(400, bf.standHeightMm - 40), z: 0 },
+                                  cameraRotationDeg: { x: -90, y: 0, z: 0 },
+                                })
+                              }
+                            >
+                              Top-down View
+                            </button>
+                            <button
+                              type="button"
+                              className={`axis-quick-btn ${
+                                bf.cameraPreset === 'oblique' ? 'preset-active' : ''
+                              }`}
+                              disabled={selectedObject.locked}
+                              onClick={() =>
+                                updateBf({
+                                  cameraPreset: 'oblique',
+                                  cameraPositionMm: { x: 140, y: Math.max(380, bf.standHeightMm - 80), z: 180 },
+                                  cameraRotationDeg: { x: -55, y: 25, z: 0 },
+                                })
+                              }
+                            >
+                              Oblique View
+                            </button>
+                          </div>
+                          <div className="prop-grid-3 prop-row">
+                            <NumericField
+                              label="Cam X"
+                              value={bf.cameraPositionMm.x}
+                              min={-1000}
+                              step={10}
+                              disabled={selectedObject.locked}
+                              onChange={(x) =>
+                                updateBf({
+                                  cameraPreset: 'custom',
+                                  cameraPositionMm: { ...bf.cameraPositionMm, x },
+                                })
+                              }
+                            />
+                            <NumericField
+                              label="Cam Y"
+                              value={bf.cameraPositionMm.y}
+                              min={100}
+                              step={10}
+                              disabled={selectedObject.locked}
+                              onChange={(y) =>
+                                updateBf({
+                                  cameraPreset: 'custom',
+                                  cameraPositionMm: { ...bf.cameraPositionMm, y },
+                                })
+                              }
+                            />
+                            <NumericField
+                              label="Cam Z"
+                              value={bf.cameraPositionMm.z}
+                              min={-1000}
+                              step={10}
+                              disabled={selectedObject.locked}
+                              onChange={(z) =>
+                                updateBf({
+                                  cameraPreset: 'custom',
+                                  cameraPositionMm: { ...bf.cameraPositionMm, z },
+                                })
+                              }
+                            />
+                          </div>
+                          <div className="prop-grid-3 prop-row">
+                            <NumericField
+                              label="Cam RotX"
+                              value={bf.cameraRotationDeg.x}
+                              min={-180}
+                              step={5}
+                              disabled={selectedObject.locked}
+                              onChange={(x) =>
+                                updateBf({
+                                  cameraPreset: 'custom',
+                                  cameraRotationDeg: { ...bf.cameraRotationDeg, x },
+                                })
+                              }
+                            />
+                            <NumericField
+                              label="Cam RotY"
+                              value={bf.cameraRotationDeg.y}
+                              min={-180}
+                              step={5}
+                              disabled={selectedObject.locked}
+                              onChange={(y) =>
+                                updateBf({
+                                  cameraPreset: 'custom',
+                                  cameraRotationDeg: { ...bf.cameraRotationDeg, y },
+                                })
+                              }
+                            />
+                            <NumericField
+                              label="Cam RotZ"
+                              value={bf.cameraRotationDeg.z}
+                              min={-180}
+                              step={5}
+                              disabled={selectedObject.locked}
+                              onChange={(z) =>
+                                updateBf({
+                                  cameraPreset: 'custom',
+                                  cameraRotationDeg: { ...bf.cameraRotationDeg, z },
+                                })
+                              }
+                            />
+                          </div>
+                          <div className="prop-grid-2">
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11 }}>
+                              <input
+                                type="checkbox"
+                                checked={bf.cameraVisible}
+                                onChange={(e) => updateBf({ cameraVisible: e.target.checked })}
+                              />
+                              <span>Show Camera</span>
+                            </label>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11 }}>
+                              <input
+                                type="checkbox"
+                                checked={bf.trayVisible}
+                                onChange={(e) => updateBf({ trayVisible: e.target.checked })}
+                              />
+                              <span>Show Tray</span>
+                            </label>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    {selectedObject.type === 'double_door_steel_cabinet' && (() => {
+                      const ddc: DoubleDoorCabinetParams = selectedObject.doubleDoorCabinetParams ?? {
+                        modules: [{ leftDoorWidthMm: 450, rightDoorWidthMm: 450 }],
+                      };
+                      const count = ddc.modules.length;
+                      const setModules = (nextMods: DoubleDoorCabinetParams['modules']) => {
+                        updateObject(selectedObject.id, {
+                          doubleDoorCabinetParams: { modules: nextMods },
+                        });
+                      };
+                      return (
+                        <div className="axis-lock-section" style={{ marginTop: 8 }}>
+                          <div className="axis-lock-header">
+                            <span className="prop-label" style={{ marginBottom: 0 }}>
+                              Double-Door Modules ({count})
+                            </span>
+                            <span className="axis-lock-allowed">
+                              W: {selectedObject.dimensionsMm.width} mm
+                            </span>
+                          </div>
+                          <div className="prop-grid-3 prop-row" style={{ alignItems: 'center' }}>
+                            <button
+                              type="button"
+                              className="axis-quick-btn"
+                              aria-label="Remove Cabinet Module"
+                              disabled={selectedObject.locked || dimLock.width || count <= 1}
+                              onClick={() => setModules(ddc.modules.slice(0, -1))}
+                            >
+                              -
+                            </button>
+                            <div style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+                              {count}
+                            </div>
+                            <button
+                              type="button"
+                              className="axis-quick-btn"
+                              aria-label="Add Cabinet Module"
+                              disabled={selectedObject.locked || dimLock.width || count >= 8}
+                              onClick={() =>
+                                setModules([
+                                  ...ddc.modules,
+                                  { ...ddc.modules[ddc.modules.length - 1] },
+                                ])
+                              }
+                            >
+                              +
+                            </button>
+                          </div>
+                          {ddc.modules.map((mod, idx) => (
+                            <div key={idx} className="prop-grid-2" style={{ marginBottom: 4 }}>
+                              <NumericField
+                                label={`M${idx + 1} Left Door`}
+                                value={mod.leftDoorWidthMm}
+                                min={200}
+                                step={10}
+                                disabled={selectedObject.locked || dimLock.width}
+                                onChange={(leftDoorWidthMm) => {
+                                  const next = ddc.modules.map((m, i) =>
+                                    i === idx ? { ...m, leftDoorWidthMm } : m
+                                  );
+                                  setModules(next);
+                                }}
+                              />
+                              <NumericField
+                                label={`M${idx + 1} Right Door`}
+                                value={mod.rightDoorWidthMm}
+                                min={200}
+                                step={10}
+                                disabled={selectedObject.locked || dimLock.width}
+                                onChange={(rightDoorWidthMm) => {
+                                  const next = ddc.modules.map((m, i) =>
+                                    i === idx ? { ...m, rightDoorWidthMm } : m
+                                  );
+                                  setModules(next);
+                                }}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </>
                 );
               })()}
@@ -1004,7 +1294,44 @@ export function PropertiesPanel() {
             </div>
 
             <div className="prop-group">
-              <div className="prop-group-title">Notes & Actions</div>
+              <div className="prop-group-title">Notes, Group & Actions</div>
+              <div className="prop-row">
+                <label className="prop-label">
+                  Group {selectedObject.groupId ? `(${selectedObject.groupId})` : '(None)'}
+                </label>
+                <div className="prop-grid-2">
+                  <select
+                    className="prop-select"
+                    value=""
+                    disabled={selectedObject.locked}
+                    onChange={(e) => {
+                      const peerId = e.target.value;
+                      if (!peerId) return;
+                      const peer = layout?.objects.find((o) => o.id === peerId);
+                      const gid = selectedObject.groupId || peer?.groupId || `grp-${Date.now().toString(36).slice(-4)}`;
+                      updateObject(selectedObject.id, { groupId: gid });
+                      updateObject(peerId, { groupId: gid }, { pushHistory: false });
+                    }}
+                  >
+                    <option value="">Group with...</option>
+                    {layout?.objects
+                      .filter((o) => o.id !== selectedObject.id)
+                      .map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.name}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="axis-quick-btn"
+                    disabled={selectedObject.locked || !selectedObject.groupId}
+                    onClick={() => updateObject(selectedObject.id, { groupId: null })}
+                  >
+                    Ungroup
+                  </button>
+                </div>
+              </div>
               <div className="prop-row">
                 <textarea
                   className="prop-textarea"

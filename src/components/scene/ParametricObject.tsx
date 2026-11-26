@@ -2,7 +2,9 @@ import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Edges, Html, TransformControls, useGLTF } from '@react-three/drei';
 import type {
+  BowlFeederParams,
   DeskMaterialConfig,
+  DoubleDoorCabinetParams,
   IntegratedBenchParams,
   LabObject,
   TransformMode,
@@ -748,6 +750,242 @@ function ModularCabinetBody({
   );
 }
 
+function BowlFeederVisionBody({
+  params,
+  overrideColor,
+}: {
+  params?: BowlFeederParams;
+  overrideColor?: string;
+}) {
+  const p: BowlFeederParams = params ?? {
+    bowlDiameterMm: 330,
+    bowlHeightMm: 300,
+    standHeightMm: 650,
+    armLengthMm: 300,
+    standOffsetMm: 350,
+    cameraPositionMm: { x: 0, y: 600, z: 0 },
+    cameraRotationDeg: { x: -90, y: 0, z: 0 },
+    cameraPreset: 'top_down',
+    cameraVisible: true,
+    trayVisible: true,
+  };
+
+  const bowlR = Math.max(0.08, mmToM(p.bowlDiameterMm) / 2);
+  const bowlTotalH = Math.max(0.12, mmToM(p.bowlHeightMm));
+  const baseH = Math.min(0.11, bowlTotalH * 0.36);
+  const hopperH = Math.max(0.06, bowlTotalH - baseH);
+  const standH = Math.max(0.2, mmToM(p.standHeightMm));
+  const armLen = Math.max(0.1, mmToM(p.armLengthMm));
+  const standX = Math.max(bowlR + 0.08, mmToM(p.standOffsetMm));
+
+  const stainlessMat = useMemo(
+    () => getCachedDeskMaterial(overrideColor || '#D1D5DB', false, 0.28, 0.82),
+    [overrideColor]
+  );
+  const blackMat = useMemo(
+    () => getCachedDeskMaterial('#1E2226', false, 0.55, 0.25),
+    []
+  );
+  const aluMat = useMemo(
+    () => getCachedDeskMaterial('#CBD5E1', false, 0.35, 0.72),
+    []
+  );
+  const trayMat = useMemo(
+    () => getCachedDeskMaterial('#94A3B8', false, 0.45, 0.5),
+    []
+  );
+  const darkRecessMat = useMemo(
+    () => getCachedDeskMaterial('#334155', false, 0.7, 0.3),
+    []
+  );
+
+  const camPos: [number, number, number] = [
+    mmToM(p.cameraPositionMm.x),
+    mmToM(p.cameraPositionMm.y),
+    mmToM(p.cameraPositionMm.z),
+  ];
+  const camRot: [number, number, number] = [
+    degToRad(p.cameraRotationDeg.x),
+    degToRad(p.cameraRotationDeg.y),
+    degToRad(p.cameraRotationDeg.z),
+  ];
+
+  return (
+    <group>
+      {/* Black Cylindrical Electromagnetic Vibratory Base (Y = 0..baseH) */}
+      <mesh material={blackMat} position={[0, baseH / 2, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[bowlR * 0.9, bowlR * 0.96, baseH, 24]} />
+      </mesh>
+
+      {/* Stainless Steel Round Vibratory Bowl */}
+      <mesh material={stainlessMat} position={[0, baseH + hopperH / 2, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[bowlR, bowlR * 0.82, hopperH, 28]} />
+      </mesh>
+      {/* Recessed Bowl Interior & Simplified Spiral Track */}
+      <mesh material={darkRecessMat} position={[0, baseH + hopperH - 0.012, 0]}>
+        <cylinderGeometry args={[bowlR * 0.86, bowlR * 0.72, 0.026, 24]} />
+      </mesh>
+      <mesh
+        material={stainlessMat}
+        position={[0, baseH + hopperH - 0.008, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+      >
+        <torusGeometry args={[bowlR * 0.62, 0.012, 8, 24, Math.PI * 1.65]} />
+      </mesh>
+
+      {/* Aluminum Extrusion Camera Stand */}
+      <group position={[standX, 0, 0]}>
+        {/* Base Mounting Plate */}
+        <mesh material={aluMat} position={[0, 0.01, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.12, 0.02, 0.12]} />
+          <Edges color="#64748B" threshold={15} />
+        </mesh>
+        {/* Vertical Aluminum Extrusion Column (40 x 40 mm) */}
+        <mesh material={aluMat} position={[0, standH / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.04, standH, 0.04]} />
+          <Edges color="#64748B" threshold={15} />
+        </mesh>
+        {/* Horizontal Camera Arm extending toward Bowl (-X) */}
+        <mesh
+          material={aluMat}
+          position={[-armLen / 2, standH - 0.02, 0]}
+          castShadow
+        >
+          <boxGeometry args={[armLen, 0.036, 0.036]} />
+          <Edges color="#64748B" threshold={15} />
+        </mesh>
+      </group>
+
+      {/* Industrial Camera & Cylindrical Lens */}
+      {p.cameraVisible && (
+        <group position={camPos} rotation={camRot}>
+          <mesh material={blackMat} castShadow>
+            <boxGeometry args={[0.056, 0.056, 0.075]} />
+            <Edges color="#0F172A" threshold={15} />
+          </mesh>
+          <mesh material={darkRecessMat} position={[0, 0, 0.055]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.02, 0.022, 0.04, 16]} />
+          </mesh>
+        </group>
+      )}
+
+      {/* Optional Parts Tray */}
+      {p.trayVisible && (
+        <group position={[-bowlR - 0.11, 0, 0]}>
+          <mesh material={trayMat} position={[0, 0.022, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.16, 0.044, 0.2]} />
+            <Edges color="#475569" threshold={15} />
+          </mesh>
+          <mesh material={darkRecessMat} position={[0, 0.042, 0]}>
+            <boxGeometry args={[0.135, 0.008, 0.175]} />
+          </mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
+function DoubleDoorSteelCabinetBody({
+  w,
+  h,
+  d,
+  params,
+  baseColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  params?: DoubleDoorCabinetParams;
+  baseColor: string;
+}) {
+  const modules = params?.modules?.length
+    ? params.modules
+    : [{ leftDoorWidthMm: 450, rightDoorWidthMm: 450 }];
+
+  const totalRawMm = modules.reduce((sum, m) => sum + m.leftDoorWidthMm + m.rightDoorWidthMm, 0);
+  const scaleW = totalRawMm > 0 ? w / mmToM(totalRawMm) : 1;
+
+  const plinthH = Math.min(0.05, h * 0.04);
+  const bodyH = Math.max(0.1, h - plinthH);
+
+  const cabMat = useMemo(
+    () => getCachedDeskMaterial(baseColor || '#D4D3C8', false, 0.52, 0.24),
+    [baseColor]
+  );
+  const plinthMat = useMemo(
+    () => getCachedDeskMaterial('#64748B', false, 0.6, 0.4),
+    []
+  );
+  const handleMat = useMemo(
+    () => getCachedDeskMaterial('#334155', false, 0.3, 0.75),
+    []
+  );
+
+  let cursorX = -w / 2;
+
+  return (
+    <group>
+      {modules.map((mod, idx) => {
+        const lw = mmToM(mod.leftDoorWidthMm) * scaleW;
+        const rw = mmToM(mod.rightDoorWidthMm) * scaleW;
+        const modW = lw + rw;
+        const modCenterX = cursorX + modW / 2;
+        cursorX += modW;
+
+        const leftDoorCenterX = -modW / 2 + lw / 2;
+        const rightDoorCenterX = -modW / 2 + lw + rw / 2;
+        const seamX = -modW / 2 + lw;
+
+        return (
+          <group key={`dd-mod-${idx}`} position={[modCenterX, 0, 0]}>
+            {/* Low Base Plinth */}
+            <mesh material={plinthMat} position={[0, plinthH / 2, -0.01]} castShadow receiveShadow>
+              <boxGeometry args={[modW * 0.97, plinthH, d * 0.94]} />
+            </mesh>
+            {/* Standing Rectangular Steel Cabinet Body */}
+            <mesh material={cabMat} position={[0, plinthH + bodyH / 2, 0]} castShadow receiveShadow>
+              <boxGeometry args={[modW, bodyH, d]} />
+              <Edges color="#64748B" threshold={15} />
+            </mesh>
+            {/* Left Front Door */}
+            <mesh
+              material={cabMat}
+              position={[leftDoorCenterX, plinthH + bodyH / 2, d / 2 + 0.008]}
+              castShadow
+            >
+              <boxGeometry args={[Math.max(0.04, lw - 0.012), bodyH * 0.95, 0.014]} />
+              <Edges color="#78716C" threshold={15} />
+            </mesh>
+            {/* Right Front Door */}
+            <mesh
+              material={cabMat}
+              position={[rightDoorCenterX, plinthH + bodyH / 2, d / 2 + 0.008]}
+              castShadow
+            >
+              <boxGeometry args={[Math.max(0.04, rw - 0.012), bodyH * 0.95, 0.014]} />
+              <Edges color="#78716C" threshold={15} />
+            </mesh>
+            {/* Two Handles & Door Lock near Center Seam */}
+            <mesh material={handleMat} position={[seamX - 0.035, plinthH + bodyH * 0.52, d / 2 + 0.022]}>
+              <boxGeometry args={[0.014, Math.min(0.16, bodyH * 0.14), 0.018]} />
+            </mesh>
+            <mesh material={handleMat} position={[seamX + 0.035, plinthH + bodyH * 0.52, d / 2 + 0.022]}>
+              <boxGeometry args={[0.014, Math.min(0.16, bodyH * 0.14), 0.018]} />
+            </mesh>
+            <mesh
+              material={handleMat}
+              position={[seamX + 0.035, plinthH + bodyH * 0.52 - 0.11, d / 2 + 0.018]}
+              rotation={[Math.PI / 2, 0, 0]}
+            >
+              <cylinderGeometry args={[0.01, 0.01, 0.012, 10]} />
+            </mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
 function DenfordMicromill2000Body({
   w,
   h,
@@ -1329,6 +1567,27 @@ function ParametricGeometryBody({
         h={h}
         d={d}
         drawerCount={obj.drawerCount}
+        baseColor={baseColor}
+      />
+    );
+  }
+
+  if (obj.type === 'bowl_feeder_vision_system') {
+    return (
+      <BowlFeederVisionBody
+        params={obj.bowlFeederParams}
+        overrideColor={baseColor !== obj.color ? baseColor : undefined}
+      />
+    );
+  }
+
+  if (obj.type === 'double_door_steel_cabinet') {
+    return (
+      <DoubleDoorSteelCabinetBody
+        w={w}
+        h={h}
+        d={d}
+        params={obj.doubleDoorCabinetParams}
         baseColor={baseColor}
       />
     );
