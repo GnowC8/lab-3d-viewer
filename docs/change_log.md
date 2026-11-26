@@ -2,6 +2,12 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.13.0] - 2026-11-26 (Parametric Modular Cabinet — 330 mm Stackable Drawer Modules)
+### Changed
+- Nâng cấp `tpl-drawer-cabinet` (**Parametric Modular Cabinet**, `geometryType: "drawer_cabinet"`) thành tủ mô-đun xếp chồng theo chiều cao chuẩn `330 mm` mỗi ngăn (`Height = Drawer Count × 330 mm`):
+  - Tái sử dụng chung `BoxGeometry` và PBR `MeshStandardMaterial` giữa các ngăn xếp chồng (`ModularCabinetBody` trong `ParametricObject.tsx`), giữ đáy tủ cố định khi thay đổi số ngăn/chiều cao.
+  - Bổ sung nút tăng/giảm số ngăn `(+)` / `(-)`, nút chọn nhanh chiều rộng `470 mm` và `570 mm`, cho phép nhập tự do Width/Depth và tùy chỉnh màu sắc, hỗ trợ đầy đủ `Fix Dimensions`, `Axis Lock`, `Move`, `Rotate`, `Duplicate` độc lập và `Delete`.
+
 ## [1.12.0] - 2026-11-26 (Update Equipment Asset Library — Open-Frame CNC, Standing Fan, Desktop Monitor & Surface Placement)
 ### Added / Changed
 - **CNC Machine (`cnc`)**: Nâng cấp hình học trong `ParametricObject.tsx` thành máy phay CNC 3 trục khung hở giữ nguyên bounding box `1000 × 900 × 1800 mm` và toàn bộ vị trí/ID các instance hiện có: tủ đế kem vàng `#D4C997` 2 cánh + chân máy, khung cổng trục hở, 2 thanh trượt trụ & vít me `#BFC5C9`, trục chính & dao cắt, bàn máy rãnh chữ T `#41474D` + ê-tô kẹp phôi, động cơ bước + xích dẫn cáp + chụp bụi xếp nếp `#25292D`.

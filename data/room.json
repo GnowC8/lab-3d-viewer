@@ -120,5 +120,5 @@
   "gridSpacingMm": 600,
   "verificationStatus": "estimated",
   "notes": "Top View sketch orientation: Origin top-left (0,0), +X right (8650 mm = 14x600 + 250), +Y down (9850 mm = 16x600 + 250). Top edge = Entrance wall with D01, WB01, D02; left edge straight; right edge has 2 cutouts.",
-  "updatedAt": "2026-11-26T08:31:59.500Z"
+  "updatedAt": "2026-11-26T08:36:16.115Z"
 }

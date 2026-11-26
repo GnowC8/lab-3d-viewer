@@ -77,16 +77,17 @@
     },
     {
       "templateId": "tpl-drawer-cabinet",
-      "name": "Tủ đồ (600×800)",
+      "name": "Parametric Modular Cabinet",
       "category": "storage",
       "geometryType": "drawer_cabinet",
       "defaultDimensionsMm": {
-        "width": 600,
-        "depth": 800,
-        "height": 1400
+        "width": 570,
+        "depth": 600,
+        "height": 1320
       },
+      "defaultDrawerCount": 4,
       "defaultColor": "#b7b9a5",
-      "description": "Beige/gray metal storage cabinet (#b7b9a5) with simplified drawer details."
+      "description": "Parametric modular storage cabinet (#b7b9a5) stacking 330 mm drawer modules vertically (Height = Drawer Count × 330 mm), with free Width/Depth input and 470/570 mm width presets."
     },
     {
       "templateId": "tpl-cnc-machine",

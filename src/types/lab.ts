@@ -195,6 +195,7 @@ export interface ObjectTemplate {
   defaultMaterials?: DeskMaterialConfig;
   defaultBladeColor?: string;
   defaultBodyColor?: string;
+  defaultDrawerCount?: number;
   mountingSurface?: MountingSurface;
   description: string;
 }
@@ -244,6 +245,7 @@ export interface LabObject {
   materials?: DeskMaterialConfig;
   bladeColor?: string;
   bodyColor?: string;
+  drawerCount?: number;
   supportsSurfacePlacement?: boolean;
   visible: boolean;
   notes: string;

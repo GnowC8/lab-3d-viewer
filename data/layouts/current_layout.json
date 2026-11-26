@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T08:31:59.500Z",
+  "updatedAt": "2026-11-26T08:36:20.520Z",
   "zones": [],
   "objects": [
     {
@@ -572,6 +572,49 @@
       "visible": true,
       "notes": "",
       "updatedAt": "2026-11-26T08:16:25.944Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-t1tci9p3",
+      "name": "Bàn thí nghiệm khung thép xanh #1 (Copy)",
+      "type": "steel_workbench",
+      "templateId": "steel_workbench",
+      "category": "workbench",
+      "dimensionsMm": {
+        "width": 1550,
+        "depth": 850,
+        "height": 870
+      },
+      "positionMm": {
+        "x": 3300,
+        "y": 0,
+        "z": 9600
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#0869C8",
+      "mountingSurface": {
+        "id": "top",
+        "name": "Tabletop Mounting Surface",
+        "elevationMm": 870,
+        "boundsMm": {
+          "width": 1550,
+          "depth": 850
+        }
+      },
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:36:20.208Z",
       "axisLock": {
         "x": false,
         "y": true,

@@ -422,6 +422,92 @@ export function PropertiesPanel() {
                         Unlock Dimensions
                       </button>
                     </div>
+
+                    {selectedObject.type === 'drawer_cabinet' && (() => {
+                      const currentCount =
+                        selectedObject.drawerCount ??
+                        Math.max(1, Math.round(selectedObject.dimensionsMm.height / 330));
+                      return (
+                        <div className="axis-lock-section" style={{ marginTop: 8 }}>
+                          <div className="axis-lock-header">
+                            <span className="prop-label" style={{ marginBottom: 0 }}>
+                              Modular Drawers (330 mm/module)
+                            </span>
+                            <span className="axis-lock-allowed">
+                              {currentCount} × 330 = {currentCount * 330} mm
+                            </span>
+                          </div>
+                          <div className="prop-grid-3 prop-row" style={{ alignItems: 'center' }}>
+                            <button
+                              type="button"
+                              className="axis-quick-btn"
+                              aria-label="Decrease Drawers"
+                              disabled={selectedObject.locked || dimLock.height || currentCount <= 1}
+                              onClick={() =>
+                                updateObject(selectedObject.id, {
+                                  drawerCount: Math.max(1, currentCount - 1),
+                                })
+                              }
+                            >
+                              -
+                            </button>
+                            <div
+                              style={{
+                                textAlign: 'center',
+                                fontFamily: 'var(--font-mono)',
+                                fontWeight: 600,
+                                fontSize: 12,
+                              }}
+                            >
+                              {currentCount}
+                            </div>
+                            <button
+                              type="button"
+                              className="axis-quick-btn"
+                              aria-label="Increase Drawers"
+                              disabled={selectedObject.locked || dimLock.height || currentCount >= 12}
+                              onClick={() =>
+                                updateObject(selectedObject.id, {
+                                  drawerCount: Math.min(12, currentCount + 1),
+                                })
+                              }
+                            >
+                              +
+                            </button>
+                          </div>
+                          <div className="prop-grid-2">
+                            <button
+                              type="button"
+                              className={`axis-quick-btn ${
+                                selectedObject.dimensionsMm.width === 470 ? 'preset-active' : ''
+                              }`}
+                              disabled={selectedObject.locked || dimLock.width}
+                              onClick={() =>
+                                updateObject(selectedObject.id, {
+                                  dimensionsMm: { ...selectedObject.dimensionsMm, width: 470 },
+                                })
+                              }
+                            >
+                              Width 470 mm
+                            </button>
+                            <button
+                              type="button"
+                              className={`axis-quick-btn ${
+                                selectedObject.dimensionsMm.width === 570 ? 'preset-active' : ''
+                              }`}
+                              disabled={selectedObject.locked || dimLock.width}
+                              onClick={() =>
+                                updateObject(selectedObject.id, {
+                                  dimensionsMm: { ...selectedObject.dimensionsMm, width: 570 },
+                                })
+                              }
+                            >
+                              Width 570 mm
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </>
                 );
               })()}

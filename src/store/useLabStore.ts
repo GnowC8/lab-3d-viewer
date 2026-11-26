@@ -446,6 +446,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
         materials: template.defaultMaterials ? { ...template.defaultMaterials } : undefined,
         bladeColor: template.defaultBladeColor,
         bodyColor: template.defaultBodyColor,
+        drawerCount: template.defaultDrawerCount,
         supportsSurfacePlacement: template.supportsSurfacePlacement,
         visible: true,
         notes: '',
@@ -477,6 +478,13 @@ export const useLabStore = create<LabStoreState>((set, get) => {
           depth: false,
           height: false,
         };
+        const nextDrawerCount =
+          patch.drawerCount !== undefined
+            ? effectiveDimLock.height
+              ? obj.drawerCount
+              : Math.max(1, Math.min(12, Math.round(patch.drawerCount)))
+            : obj.drawerCount;
+
         const nextPositionMm = patch.positionMm
           ? {
               x: effectiveLock.x ? obj.positionMm.x : patch.positionMm.x,
@@ -485,23 +493,36 @@ export const useLabStore = create<LabStoreState>((set, get) => {
             }
           : obj.positionMm;
 
+        const computedHeight =
+          patch.drawerCount !== undefined && !effectiveDimLock.height && nextDrawerCount !== undefined
+            ? nextDrawerCount * 330
+            : patch.dimensionsMm
+            ? effectiveDimLock.height
+              ? obj.dimensionsMm.height
+              : Math.max(50, patch.dimensionsMm.height)
+            : obj.dimensionsMm.height;
+
         return {
           ...obj,
           ...patch,
+          drawerCount: nextDrawerCount,
           positionMm: nextPositionMm,
-          dimensionsMm: patch.dimensionsMm
-            ? {
-                width: effectiveDimLock.width
-                  ? obj.dimensionsMm.width
-                  : Math.max(50, patch.dimensionsMm.width),
-                depth: effectiveDimLock.depth
-                  ? obj.dimensionsMm.depth
-                  : Math.max(50, patch.dimensionsMm.depth),
-                height: effectiveDimLock.height
-                  ? obj.dimensionsMm.height
-                  : Math.max(50, patch.dimensionsMm.height),
-              }
-            : obj.dimensionsMm,
+          dimensionsMm:
+            patch.dimensionsMm || (patch.drawerCount !== undefined && !effectiveDimLock.height)
+              ? {
+                  width: patch.dimensionsMm
+                    ? effectiveDimLock.width
+                      ? obj.dimensionsMm.width
+                      : Math.max(50, patch.dimensionsMm.width)
+                    : obj.dimensionsMm.width,
+                  depth: patch.dimensionsMm
+                    ? effectiveDimLock.depth
+                      ? obj.dimensionsMm.depth
+                      : Math.max(50, patch.dimensionsMm.depth)
+                    : obj.dimensionsMm.depth,
+                  height: computedHeight,
+                }
+              : obj.dimensionsMm,
           updatedAt: new Date().toISOString(),
         };
       });

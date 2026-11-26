@@ -542,6 +542,74 @@ function ParametricDeskBody({
   );
 }
 
+function ModularCabinetBody({
+  w,
+  h,
+  d,
+  drawerCount,
+  baseColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  drawerCount?: number;
+  baseColor: string;
+}) {
+  const count = Math.max(1, drawerCount ?? Math.max(1, Math.round(h / 0.33)));
+  const moduleH = drawerCount ? 0.33 : h / count;
+
+  const { shellGeo, drawerGeo, handleGeo } = useMemo(() => {
+    const sGeo = new THREE.BoxGeometry(w, moduleH, d);
+    const dGeo = new THREE.BoxGeometry(w * 0.9, moduleH * 0.86, 0.014);
+    const hGeo = new THREE.BoxGeometry(Math.max(0.06, w * 0.34), 0.016, 0.016);
+    return { shellGeo: sGeo, drawerGeo: dGeo, handleGeo: hGeo };
+  }, [w, moduleH, d]);
+
+  const shellMat = useMemo(
+    () => getCachedDeskMaterial(baseColor, false, 0.55, 0.22),
+    [baseColor]
+  );
+  const drawerMat = useMemo(
+    () => getCachedDeskMaterial(baseColor, false, 0.5, 0.25),
+    [baseColor]
+  );
+  const handleMat = useMemo(
+    () => getCachedDeskMaterial('#475569', false, 0.25, 0.75),
+    []
+  );
+
+  return (
+    <group>
+      {Array.from({ length: count }, (_, i) => {
+        const cy = moduleH * (i + 0.5);
+        return (
+          <group key={i} position={[0, cy, 0]}>
+            {/* 330 mm Modular Cabinet Shell */}
+            <mesh geometry={shellGeo} material={shellMat} castShadow receiveShadow>
+              <Edges color="#64748B" threshold={15} />
+            </mesh>
+            {/* Front Drawer Face */}
+            <mesh
+              geometry={drawerGeo}
+              material={drawerMat}
+              position={[0, 0, d / 2 + 0.008]}
+              castShadow
+            >
+              <Edges color="#78716C" threshold={15} />
+            </mesh>
+            {/* Metallic Handle */}
+            <mesh
+              geometry={handleGeo}
+              material={handleMat}
+              position={[0, moduleH * 0.12, d / 2 + 0.022]}
+            />
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
 function OpenFrameCncBody({
   w,
   h,
@@ -877,42 +945,14 @@ function ParametricGeometryBody({
   }
 
   if (obj.type === 'drawer_cabinet') {
-    const baseKickH = Math.min(0.08, h * 0.07);
-    const bodyH = h - baseKickH;
-    const drawerCount = 5;
-    const drawerH = (bodyH - 0.08) / drawerCount;
-
     return (
-      <group>
-        {/* Toe-kick base */}
-        <mesh position={[0, baseKickH / 2, -0.015]} castShadow receiveShadow>
-          <boxGeometry args={[w * 0.96, baseKickH, d * 0.94]} />
-          <meshStandardMaterial color="#64748B" roughness={0.6} metalness={0.4} />
-        </mesh>
-        {/* Main beige metal cabinet body */}
-        <mesh position={[0, baseKickH + bodyH / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[w, bodyH, d]} />
-          <meshStandardMaterial color={baseColor} roughness={0.55} metalness={0.22} />
-          <Edges color="#64748B" threshold={15} />
-        </mesh>
-        {/* Simplified drawer fronts & handles */}
-        {Array.from({ length: drawerCount }, (_, i) => {
-          const cy = baseKickH + 0.04 + drawerH * (i + 0.5);
-          return (
-            <group key={i}>
-              <mesh position={[0, cy, d / 2 + 0.008]} castShadow>
-                <boxGeometry args={[w * 0.9, drawerH * 0.86, 0.014]} />
-                <meshStandardMaterial color={baseColor} roughness={0.5} metalness={0.25} />
-                <Edges color="#78716C" threshold={15} />
-              </mesh>
-              <mesh position={[0, cy + drawerH * 0.12, d / 2 + 0.022]}>
-                <boxGeometry args={[w * 0.34, 0.016, 0.016]} />
-                <meshStandardMaterial color="#475569" metalness={0.75} roughness={0.25} />
-              </mesh>
-            </group>
-          );
-        })}
-      </group>
+      <ModularCabinetBody
+        w={w}
+        h={h}
+        d={d}
+        drawerCount={obj.drawerCount}
+        baseColor={baseColor}
+      />
     );
   }
 
