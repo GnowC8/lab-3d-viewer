@@ -406,14 +406,14 @@ export function PropertiesPanel() {
               <div className="prop-group-title">Interior Dimensions (mm)</div>
               <div className="prop-grid-3 prop-row">
                 <NumericField
-                  label="Width (X)"
+                  label="Length (X)"
                   value={room.dimensionsMm.widthX}
                   min={1000}
                   step={100}
                   onChange={(widthX) => updateRoomDimensions({ widthX })}
                 />
                 <NumericField
-                  label="Depth (Z)"
+                  label="Width (Z)"
                   value={room.dimensionsMm.depthZ}
                   min={1000}
                   step={100}
@@ -436,14 +436,59 @@ export function PropertiesPanel() {
                   onChange={(wallThicknessMm) => updateRoom({ wallThicknessMm })}
                 />
                 <NumericField
-                  label="Grid Step (mm)"
-                  value={room.gridSpacingMm}
+                  label="Tile Grid (mm)"
+                  value={room.tileGridMm?.tileSizeMm ?? room.gridSpacingMm}
                   min={100}
-                  step={100}
-                  onChange={(gridSpacingMm) => updateRoom({ gridSpacingMm })}
+                  step={50}
+                  onChange={(tileSizeMm) =>
+                    updateRoom({
+                      gridSpacingMm: tileSizeMm,
+                      tileGridMm: {
+                        ...(room.tileGridMm || {}),
+                        tileSizeMm,
+                      },
+                    })
+                  }
                 />
               </div>
             </div>
+
+            {room.cutouts && room.cutouts.length > 0 && (
+              <div className="prop-group">
+                <div className="prop-group-title">
+                  Polygon Footprint & Cutouts ({room.cutouts.length})
+                </div>
+                {room.cutouts.map((c) => (
+                  <div
+                    key={c.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '5px 7px',
+                      marginBottom: 4,
+                      borderRadius: 4,
+                      background: 'var(--bg-input)',
+                      border: '1px solid var(--border)',
+                      fontSize: 11,
+                    }}
+                  >
+                    <div>
+                      <div style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{c.name}</div>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-muted)' }}>
+                        X: {c.sizeXMm} × Z: {c.sizeZMm} mm ({c.corner})
+                      </div>
+                    </div>
+                    <span className={`status-dot ${c.verificationStatus}`} title={c.verificationStatus} />
+                  </div>
+                ))}
+                {room.dimensionVerification && (
+                  <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 6, fontFamily: 'var(--font-mono)' }}>
+                    X: {room.dimensionVerification.widthX} • Z: {room.dimensionVerification.depthZ} • Y: {room.dimensionVerification.heightY}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="prop-group">
               <div className="prop-group-title">Notes</div>

@@ -1,108 +1,229 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { Html, Line } from '@react-three/drei';
-import type { RoomConfig } from '../../types/lab';
+import type { CameraMode, Point2DMm, RoomConfig } from '../../types/lab';
 import { mmToM } from '../../utils/units';
 
 interface RoomEnclosureProps {
   room: RoomConfig;
+  cameraMode: CameraMode;
   showGrid: boolean;
   showAxes: boolean;
   showWalls: boolean;
   onFloorClick: () => void;
 }
 
+/**
+ * Intersect vertical line x = x0 with a simple closed polygon in XZ (mm),
+ * returning sorted [zStart, zEnd] interior intervals.
+ */
+function clipVerticalLineToPolygon(poly: Point2DMm[], x0: number): [number, number][] {
+  const zs: number[] = [];
+  const n = poly.length;
+  for (let i = 0; i < n; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % n];
+    if (a.x === b.x) continue;
+    const minX = Math.min(a.x, b.x);
+    const maxX = Math.max(a.x, b.x);
+    if (x0 >= minX && x0 < maxX) {
+      const t = (x0 - a.x) / (b.x - a.x);
+      zs.push(a.z + t * (b.z - a.z));
+    }
+  }
+  zs.sort((u, v) => u - v);
+  const segments: [number, number][] = [];
+  for (let i = 0; i + 1 < zs.length; i += 2) {
+    if (zs[i + 1] - zs[i] > 1) {
+      segments.push([zs[i], zs[i + 1]]);
+    }
+  }
+  return segments;
+}
+
+/**
+ * Intersect horizontal line z = z0 with a simple closed polygon in XZ (mm),
+ * returning sorted [xStart, xEnd] interior intervals.
+ */
+function clipHorizontalLineToPolygon(poly: Point2DMm[], z0: number): [number, number][] {
+  const xs: number[] = [];
+  const n = poly.length;
+  for (let i = 0; i < n; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % n];
+    if (a.z === b.z) continue;
+    const minZ = Math.min(a.z, b.z);
+    const maxZ = Math.max(a.z, b.z);
+    if (z0 >= minZ && z0 < maxZ) {
+      const t = (z0 - a.z) / (b.z - a.z);
+      xs.push(a.x + t * (b.x - a.x));
+    }
+  }
+  xs.sort((u, v) => u - v);
+  const segments: [number, number][] = [];
+  for (let i = 0; i + 1 < xs.length; i += 2) {
+    if (xs[i + 1] - xs[i] > 1) {
+      segments.push([xs[i], xs[i + 1]]);
+    }
+  }
+  return segments;
+}
+
 export function RoomEnclosure({
   room,
+  cameraMode,
   showGrid,
   showAxes,
   showWalls,
   onFloorClick,
 }: RoomEnclosureProps) {
-  const w = mmToM(room.dimensionsMm.widthX);
-  const d = mmToM(room.dimensionsMm.depthZ);
+  const widthX = room.dimensionsMm.widthX;
+  const depthZ = room.dimensionsMm.depthZ;
+  const w = mmToM(widthX);
+  const d = mmToM(depthZ);
   const h = mmToM(room.dimensionsMm.heightY);
   const t = mmToM(room.wallThicknessMm || 150);
-  const step = Math.max(0.1, mmToM(room.gridSpacingMm || 500));
 
-  const gridLines = useMemo(() => {
-    const minor: [number, number, number][][] = [];
-    const major: [number, number, number][][] = [];
-    const y = 0.002;
+  // Active polygon footprint in mm (falls back to rectangle for backward compatibility)
+  const polygonMm: Point2DMm[] = useMemo(() => {
+    if (room.shapeType === 'polygon' && room.footprintPolygonMm && room.footprintPolygonMm.length >= 3) {
+      return room.footprintPolygonMm;
+    }
+    return [
+      { x: 0, z: 0 },
+      { x: widthX, z: 0 },
+      { x: widthX, z: depthZ },
+      { x: 0, z: depthZ },
+    ];
+  }, [room.shapeType, room.footprintPolygonMm, widthX, depthZ]);
 
-    for (let x = 0; x <= w + 0.0001; x += step) {
-      const clampedX = Math.min(x, w);
-      const isMajor = Math.abs(Math.round(clampedX) - clampedX) < 0.01;
-      const seg: [number, number, number][] = [
-        [clampedX, y, 0],
-        [clampedX, y, d],
-      ];
-      (isMajor ? major : minor).push(seg);
+  // Extruded polygon floor geometry (top surface sits cleanly at Y = 0)
+  const floorGeometry = useMemo(() => {
+    const shape = new THREE.Shape();
+    polygonMm.forEach((pt, idx) => {
+      // Shape XY -> rotateX(-PI/2) maps (x, y) to world (x, 0, -y)
+      const sx = mmToM(pt.x);
+      const sy = -mmToM(pt.z);
+      if (idx === 0) shape.moveTo(sx, sy);
+      else shape.lineTo(sx, sy);
+    });
+    shape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.05,
+      bevelEnabled: false,
+    });
+    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, -0.05, 0);
+    return geo;
+  }, [polygonMm]);
+
+  // Closed perimeter outline in meters
+  const floorOutline = useMemo<[number, number, number][]>(() => {
+    const pts = polygonMm.map((p): [number, number, number] => [mmToM(p.x), 0.004, mmToM(p.z)]);
+    if (pts.length > 0) pts.push(pts[0]);
+    return pts;
+  }, [polygonMm]);
+
+  // 600 x 600 mm tile grid anchored at P0(0,0), strictly clipped to room polygon
+  const tileSizeMm = room.tileGridMm?.tileSizeMm || room.gridSpacingMm || 600;
+  const tilesCountX = room.tileGridMm?.tilesCountX ?? Math.floor(widthX / tileSizeMm);
+  const tilesCountZ = room.tileGridMm?.tilesCountZ ?? Math.floor(depthZ / tileSizeMm);
+
+  const tileGroutLines = useMemo(() => {
+    const lines: [number, number, number][][] = [];
+    const y = 0.0025;
+
+    for (let xMm = tileSizeMm; xMm < widthX; xMm += tileSizeMm) {
+      const segs = clipVerticalLineToPolygon(polygonMm, xMm);
+      for (const [z1, z2] of segs) {
+        lines.push([
+          [mmToM(xMm), y, mmToM(z1)],
+          [mmToM(xMm), y, mmToM(z2)],
+        ]);
+      }
     }
 
-    for (let z = 0; z <= d + 0.0001; z += step) {
-      const clampedZ = Math.min(z, d);
-      const isMajor = Math.abs(Math.round(clampedZ) - clampedZ) < 0.01;
-      const seg: [number, number, number][] = [
-        [0, y, clampedZ],
-        [w, y, clampedZ],
-      ];
-      (isMajor ? major : minor).push(seg);
+    for (let zMm = tileSizeMm; zMm < depthZ; zMm += tileSizeMm) {
+      const segs = clipHorizontalLineToPolygon(polygonMm, zMm);
+      for (const [x1, x2] of segs) {
+        lines.push([
+          [mmToM(x1), y, mmToM(zMm)],
+          [mmToM(x2), y, mmToM(zMm)],
+        ]);
+      }
     }
 
-    return { minor, major };
-  }, [w, d, step]);
+    return lines;
+  }, [polygonMm, widthX, depthZ, tileSizeMm]);
 
-  const floorOutline = useMemo<[number, number, number][]>(
-    () => [
-      [0, 0.003, 0],
-      [w, 0.003, 0],
-      [w, 0.003, d],
-      [0, 0.003, d],
-      [0, 0.003, 0],
-    ],
-    [w, d]
-  );
+  // Compute walls strictly along the polygon edges (outward offset by wallThickness / 2)
+  const wallSegments = useMemo(() => {
+    let area2 = 0;
+    for (let i = 0; i < polygonMm.length; i++) {
+      const a = polygonMm[i];
+      const b = polygonMm[(i + 1) % polygonMm.length];
+      area2 += a.x * b.z - b.x * a.z;
+    }
+    const isClockwiseXZ = area2 > 0;
 
-  const axisLength = Math.min(1.6, Math.max(0.8, Math.min(w, d) * 0.25));
+    return polygonMm.map((a, idx) => {
+      const b = polygonMm[(idx + 1) % polygonMm.length];
+      const dx = mmToM(b.x - a.x);
+      const dz = mmToM(b.z - a.z);
+      const len = Math.hypot(dx, dz);
+      const angle = Math.atan2(dz, dx);
+
+      // Outward unit normal in XZ
+      const nx = isClockwiseXZ ? dz / len : -dz / len;
+      const nz = isClockwiseXZ ? -dx / len : dx / len;
+
+      const midX = mmToM((a.x + b.x) / 2) + nx * (t / 2);
+      const midZ = mmToM((a.z + b.z) / 2) + nz * (t / 2);
+
+      const isFrontOuter = Math.abs(a.z - depthZ) < 1 && Math.abs(b.z - depthZ) < 1;
+      const isRightOuter = Math.abs(a.x - widthX) < 1 && Math.abs(b.x - widthX) < 1;
+
+      return {
+        key: `wall-${idx}`,
+        midX,
+        midZ,
+        len: len + t * 0.4,
+        angle,
+        isFrontOuter,
+        isRightOuter,
+      };
+    });
+  }, [polygonMm, t, widthX, depthZ]);
+
+  const axisLength = Math.min(1.6, Math.max(0.9, Math.min(w, d) * 0.16));
 
   return (
     <group>
-      {/* Floor */}
+      {/* Polygon Floor — light neutral ceramic tile finish */}
       <mesh
-        position={[w / 2, -0.025, d / 2]}
+        geometry={floorGeometry}
         receiveShadow
         onClick={(e) => {
           e.stopPropagation();
           onFloorClick();
         }}
       >
-        <boxGeometry args={[w, 0.05, d]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.88} metalness={0.05} />
+        <meshStandardMaterial color="#d4dbe4" roughness={0.82} metalness={0.04} />
       </mesh>
 
       {/* Floor Perimeter Outline */}
-      <Line points={floorOutline} color="#38bdf8" lineWidth={1.5} />
+      <Line points={floorOutline} color="#0284c7" lineWidth={2} />
 
-      {/* Millimeter / Meter Coordinate Grid */}
+      {/* 600 x 600 mm Floor Tile Grout Grid (clipped strictly to polygon) */}
       {showGrid && (
         <group>
-          {gridLines.minor.map((pts, i) => (
+          {tileGroutLines.map((pts, i) => (
             <Line
-              key={`minor-${i}`}
+              key={`grout-${i}`}
               points={pts}
-              color="#2b3a50"
-              lineWidth={0.75}
-              transparent
-              opacity={0.55}
-            />
-          ))}
-          {gridLines.major.map((pts, i) => (
-            <Line
-              key={`major-${i}`}
-              points={pts}
-              color="#475d7a"
-              lineWidth={1.1}
+              color="#7b8798"
+              lineWidth={1.15}
               transparent
               opacity={0.85}
             />
@@ -110,7 +231,56 @@ export function RoomEnclosure({
         </group>
       )}
 
-      {/* XYZ Coordinate Axes at Origin (0,0,0) */}
+      {/* Top View Tile Module Numbers (1..16 along X, 1..14 along Z) */}
+      {showGrid && cameraMode === 'top' && (
+        <group>
+          {Array.from({ length: tilesCountX }, (_, idx) => {
+            const num = idx + 1;
+            const xM = mmToM((idx + 0.5) * tileSizeMm);
+            return (
+              <Html key={`tx-${num}`} position={[xM, 0.02, -0.3]} center style={{ pointerEvents: 'none' }}>
+                <span
+                  style={{
+                    color: '#94a3b8',
+                    fontFamily: 'monospace',
+                    fontSize: 9.5,
+                    fontWeight: 600,
+                    background: 'rgba(11, 17, 27, 0.72)',
+                    padding: '0 3px',
+                    borderRadius: 2,
+                  }}
+                >
+                  {num}
+                </span>
+              </Html>
+            );
+          })}
+
+          {Array.from({ length: tilesCountZ }, (_, idx) => {
+            const num = idx + 1;
+            const zM = mmToM((idx + 0.5) * tileSizeMm);
+            return (
+              <Html key={`tz-${num}`} position={[-0.32, 0.02, zM]} center style={{ pointerEvents: 'none' }}>
+                <span
+                  style={{
+                    color: '#94a3b8',
+                    fontFamily: 'monospace',
+                    fontSize: 9.5,
+                    fontWeight: 600,
+                    background: 'rgba(11, 17, 27, 0.72)',
+                    padding: '0 3px',
+                    borderRadius: 2,
+                  }}
+                >
+                  {num}
+                </span>
+              </Html>
+            );
+          })}
+        </group>
+      )}
+
+      {/* XYZ Coordinate Axes at Origin P0(0,0,0) */}
       {showAxes && (
         <group position={[0, 0.008, 0]}>
           <Line
@@ -137,93 +307,176 @@ export function RoomEnclosure({
             color="#3b82f6"
             lineWidth={2.5}
           />
-          <Html position={[axisLength + 0.12, 0.04, 0]} style={{ pointerEvents: 'none' }}>
-            <span style={{ color: '#f87171', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
+          <Html position={[axisLength + 0.14, 0.04, 0]} style={{ pointerEvents: 'none' }}>
+            <span style={{ color: '#ef4444', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
               +X
             </span>
           </Html>
-          <Html position={[0, axisLength + 0.12, 0]} style={{ pointerEvents: 'none' }}>
-            <span style={{ color: '#4ade80', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
+          <Html position={[0, axisLength + 0.14, 0]} style={{ pointerEvents: 'none' }}>
+            <span style={{ color: '#22c55e', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
               +Y
             </span>
           </Html>
-          <Html position={[0, 0.04, axisLength + 0.12]} style={{ pointerEvents: 'none' }}>
-            <span style={{ color: '#60a5fa', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
+          <Html position={[0, 0.04, axisLength + 0.14]} style={{ pointerEvents: 'none' }}>
+            <span style={{ color: '#3b82f6', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
               +Z
             </span>
           </Html>
         </group>
       )}
 
-      {/* Room Walls */}
+      {/* Polygon Walls */}
       {showWalls && (
         <group>
-          {/* Back Wall (Z = 0) */}
-          <mesh position={[w / 2, h / 2, -t / 2]} receiveShadow castShadow>
-            <boxGeometry args={[w + t * 2, h, t]} />
-            <meshStandardMaterial color="#334155" roughness={0.9} transparent opacity={0.85} />
-          </mesh>
-
-          {/* Left Wall (X = 0) */}
-          <mesh position={[-t / 2, h / 2, d / 2]} receiveShadow castShadow>
-            <boxGeometry args={[t, h, d]} />
-            <meshStandardMaterial color="#2c3a4f" roughness={0.9} transparent opacity={0.82} />
-          </mesh>
-
-          {/* Right Wall (X = w) — semi-transparent cutaway */}
-          <mesh position={[w + t / 2, h / 2, d / 2]} receiveShadow>
-            <boxGeometry args={[t, h, d]} />
-            <meshStandardMaterial
-              color="#334155"
-              roughness={0.9}
-              transparent
-              opacity={0.22}
-              depthWrite={false}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
-
-          {/* Front Wall (Z = d) — low curb so interior stays unobstructed */}
-          <mesh position={[w / 2, 0.075, d + t / 2]} receiveShadow>
-            <boxGeometry args={[w + t * 2, 0.15, t]} />
-            <meshStandardMaterial color="#475569" roughness={0.85} />
-          </mesh>
+          {wallSegments.map((seg) => {
+            if (seg.isFrontOuter && cameraMode === 'perspective') {
+              return (
+                <mesh
+                  key={seg.key}
+                  position={[seg.midX, 0.09, seg.midZ]}
+                  rotation={[0, -seg.angle, 0]}
+                  receiveShadow
+                >
+                  <boxGeometry args={[seg.len, 0.18, t]} />
+                  <meshStandardMaterial color="#475569" roughness={0.85} />
+                </mesh>
+              );
+            }
+            if (seg.isRightOuter && cameraMode === 'perspective') {
+              return (
+                <mesh
+                  key={seg.key}
+                  position={[seg.midX, h / 2, seg.midZ]}
+                  rotation={[0, -seg.angle, 0]}
+                  receiveShadow
+                >
+                  <boxGeometry args={[seg.len, h, t]} />
+                  <meshStandardMaterial
+                    color="#334155"
+                    roughness={0.9}
+                    transparent
+                    opacity={0.22}
+                    depthWrite={false}
+                    side={THREE.DoubleSide}
+                  />
+                </mesh>
+              );
+            }
+            return (
+              <mesh
+                key={seg.key}
+                position={[seg.midX, h / 2, seg.midZ]}
+                rotation={[0, -seg.angle, 0]}
+                receiveShadow
+              >
+                <boxGeometry args={[seg.len, h, t]} />
+                <meshStandardMaterial color="#334155" roughness={0.9} transparent opacity={0.88} />
+              </mesh>
+            );
+          })}
         </group>
       )}
 
-      {/* Dimension Labels */}
-      <Html position={[w / 2, 0.04, -0.35]} center style={{ pointerEvents: 'none' }}>
+      {/* Temporary Door Position Marker (from room.doors metadata, no wall cutout yet) */}
+      {room.doors?.map((door) => {
+        if (door.wall !== 'left') return null;
+        const zCenter = mmToM(door.positionAlongWallMm);
+        const halfW = mmToM(door.widthMm / 2);
+        return (
+          <group key={door.id}>
+            <Line
+              points={[
+                [0.015, 0.015, zCenter - halfW],
+                [0.015, 0.015, zCenter + halfW],
+              ]}
+              color="#f59e0b"
+              lineWidth={4}
+            />
+            <Html position={[-0.65, 0.18, zCenter]} center style={{ pointerEvents: 'none' }}>
+              <div
+                style={{
+                  background: 'rgba(245, 158, 11, 0.2)',
+                  border: '1px dashed #f59e0b',
+                  color: '#fde68a',
+                  padding: '2px 7px',
+                  borderRadius: 4,
+                  fontSize: 9.5,
+                  fontFamily: 'monospace',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                ▶ DOOR (X=0, {door.verificationStatus})
+              </div>
+            </Html>
+          </group>
+        );
+      })}
+
+      {/* Overall Dimension Labels */}
+      <Html position={[w / 2, 0.04, -0.78]} center style={{ pointerEvents: 'none' }}>
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.85)',
+            background: 'rgba(15, 23, 42, 0.9)',
             border: '1px solid #334155',
-            color: '#cbd5e1',
-            padding: '2px 6px',
+            color: '#e2e8f0',
+            padding: '2px 7px',
             borderRadius: 4,
             fontSize: 10,
             fontFamily: 'monospace',
             whiteSpace: 'nowrap',
           }}
         >
-          X: {room.dimensionsMm.widthX} mm
+          Length X: {widthX} mm ({tilesCountX}×{tileSizeMm} + {room.tileGridMm?.borderXMm ?? 0})
         </div>
       </Html>
-      <Html position={[-0.45, 0.04, d / 2]} center style={{ pointerEvents: 'none' }}>
+
+      <Html position={[-0.95, 0.04, d / 2 - 1.2]} center style={{ pointerEvents: 'none' }}>
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.85)',
+            background: 'rgba(15, 23, 42, 0.9)',
             border: '1px solid #334155',
-            color: '#cbd5e1',
-            padding: '2px 6px',
+            color: '#e2e8f0',
+            padding: '2px 7px',
             borderRadius: 4,
             fontSize: 10,
             fontFamily: 'monospace',
             whiteSpace: 'nowrap',
           }}
         >
-          Z: {room.dimensionsMm.depthZ} mm
+          Width Z: {depthZ} mm ({tilesCountZ}×{tileSizeMm} + {room.tileGridMm?.borderZMm ?? 0})
         </div>
       </Html>
+
+      {/* Cutout Labels (placed inside the empty cutout zone, outside the floor polygon) */}
+      {room.cutouts?.map((cutout) => {
+        const cx =
+          cutout.corner === 'front-left' || cutout.corner === 'back-left'
+            ? mmToM(cutout.sizeXMm / 2)
+            : mmToM(widthX - cutout.sizeXMm / 2);
+        const cz =
+          cutout.corner === 'front-left' || cutout.corner === 'front-right'
+            ? mmToM(depthZ - cutout.sizeZMm / 2)
+            : mmToM(cutout.sizeZMm / 2);
+
+        return (
+          <Html key={cutout.id} position={[cx, 0.06, cz]} center style={{ pointerEvents: 'none' }}>
+            <div
+              style={{
+                background: 'rgba(245, 158, 11, 0.16)',
+                border: '1px dashed #f59e0b',
+                color: '#fde68a',
+                padding: '2px 6px',
+                borderRadius: 4,
+                fontSize: 9.5,
+                fontFamily: 'monospace',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Cutout {cutout.sizeXMm}×{cutout.sizeZMm} mm ({cutout.verificationStatus})
+            </div>
+          </Html>
+        );
+      })}
     </group>
   );
 }

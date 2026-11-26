@@ -10,20 +10,74 @@ Tất cả kích thước và tọa độ được lưu theo đơn vị **milim�
 ---
 
 ## 1. `data/room.json`
+Hỗ trợ cả hình chữ nhật (`shapeType: "rectangle"`) và đa giác (`shapeType: "polygon"`) thông qua `footprintPolygonMm`, `cutouts`, `doors`, `tileGridMm`, `dimensionVerification`:
 ```json
 {
   "id": "lab-room-main",
-  "name": "Phòng Lab Cơ Điện Tử (Placeholder)",
+  "name": "Mechatronics Lab (Survey Update 01)",
+  "shapeType": "polygon",
   "dimensionsMm": {
-    "widthX": 8000,
-    "depthZ": 6000,
+    "widthX": 9850,
+    "depthZ": 8650,
     "heightY": 3200
   },
+  "entranceSide": "left",
+  "tileGridMm": {
+    "tileSizeMm": 600,
+    "tilesCountX": 16,
+    "tilesCountZ": 14,
+    "borderXMm": 250,
+    "borderZMm": 250
+  },
+  "footprintPolygonMm": [
+    { "x": 0, "z": 0 },
+    { "x": 9850, "z": 0 },
+    { "x": 9850, "z": 7880 },
+    { "x": 8850, "z": 7880 },
+    { "x": 8850, "z": 8650 },
+    { "x": 770, "z": 8650 },
+    { "x": 770, "z": 6980 },
+    { "x": 0, "z": 6980 }
+  ],
+  "cutouts": [
+    {
+      "id": "cutout-left",
+      "name": "Left Corner Cutout",
+      "corner": "front-left",
+      "sizeXMm": 770,
+      "sizeZMm": 1670,
+      "verificationStatus": "estimated"
+    },
+    {
+      "id": "cutout-right",
+      "name": "Right Corner Cutout",
+      "corner": "front-right",
+      "sizeXMm": 1000,
+      "sizeZMm": 770,
+      "verificationStatus": "estimated"
+    }
+  ],
+  "doors": [
+    {
+      "id": "door-main-temp",
+      "name": "Main Door (Temporary)",
+      "wall": "left",
+      "positionAlongWallMm": 3490,
+      "widthMm": 1000,
+      "verificationStatus": "unknown"
+    }
+  ],
+  "dimensionVerification": {
+    "widthX": "estimated",
+    "depthZ": "estimated",
+    "heightY": "unknown",
+    "cutouts": "estimated"
+  },
   "wallThicknessMm": 150,
-  "gridSpacingMm": 500,
-  "verificationStatus": "unknown",
-  "notes": "Kích thước placeholder ban đầu, có thể chỉnh sửa trực tiếp.",
-  "updatedAt": "2026-01-01T00:00:00.000Z"
+  "gridSpacingMm": 600,
+  "verificationStatus": "estimated",
+  "notes": "",
+  "updatedAt": "2026-11-26T06:49:00.000Z"
 }
 ```
 

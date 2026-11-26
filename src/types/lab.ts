@@ -36,14 +36,62 @@ export interface Rotation3Deg {
   z: number;
 }
 
+export interface Point2DMm {
+  x: number;
+  z: number;
+}
+
+export interface RoomCutout {
+  id: string;
+  name: string;
+  corner: 'front-left' | 'front-right' | 'back-left' | 'back-right';
+  sizeXMm: number;
+  sizeZMm: number;
+  verificationStatus: VerificationStatus;
+  notes?: string;
+}
+
+export interface RoomTileGridConfig {
+  tileSizeMm: number;
+  subGridMm?: number;
+  tilesCountX?: number;
+  tilesCountZ?: number;
+  borderXMm?: number;
+  borderZMm?: number;
+}
+
+export interface RoomDimensionVerification {
+  widthX: VerificationStatus;
+  depthZ: VerificationStatus;
+  heightY: VerificationStatus;
+  cutouts: VerificationStatus;
+}
+
+export interface RoomDoorMetadata {
+  id: string;
+  name: string;
+  wall: 'left' | 'right' | 'front' | 'back';
+  positionAlongWallMm: number;
+  widthMm: number;
+  verificationStatus: VerificationStatus;
+  notes?: string;
+}
+
 export interface RoomConfig {
   id: string;
   name: string;
+  shapeType?: 'rectangle' | 'polygon';
   dimensionsMm: {
     widthX: number;
     depthZ: number;
     heightY: number;
   };
+  footprintPolygonMm?: Point2DMm[];
+  cutouts?: RoomCutout[];
+  doors?: RoomDoorMetadata[];
+  tileGridMm?: RoomTileGridConfig;
+  dimensionVerification?: RoomDimensionVerification;
+  entranceSide?: 'front' | 'back' | 'left' | 'right';
   wallThicknessMm: number;
   gridSpacingMm: number;
   verificationStatus: VerificationStatus;

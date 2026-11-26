@@ -182,6 +182,7 @@ export function TopToolbar() {
             <option value={100}>100 mm</option>
             <option value={250}>250 mm</option>
             <option value={500}>500 mm</option>
+            <option value={600}>600 mm</option>
           </select>
         </div>
 

@@ -1,14 +1,70 @@
 {
   "id": "lab-room-main",
-  "name": "Mechatronics Lab (Placeholder)",
+  "name": "Mechatronics Lab (Survey Update 01)",
+  "shapeType": "polygon",
   "dimensionsMm": {
-    "widthX": 8000,
-    "depthZ": 6000,
+    "widthX": 9850,
+    "depthZ": 8650,
     "heightY": 3200
   },
+  "entranceSide": "left",
+  "tileGridMm": {
+    "tileSizeMm": 600,
+    "tilesCountX": 16,
+    "tilesCountZ": 14,
+    "borderXMm": 250,
+    "borderZMm": 250
+  },
+  "footprintPolygonMm": [
+    { "x": 0, "z": 0 },
+    { "x": 9850, "z": 0 },
+    { "x": 9850, "z": 7880 },
+    { "x": 8850, "z": 7880 },
+    { "x": 8850, "z": 8650 },
+    { "x": 770, "z": 8650 },
+    { "x": 770, "z": 6980 },
+    { "x": 0, "z": 6980 }
+  ],
+  "cutouts": [
+    {
+      "id": "cutout-left",
+      "name": "Left Corner Cutout",
+      "corner": "front-left",
+      "sizeXMm": 770,
+      "sizeZMm": 1670,
+      "verificationStatus": "estimated",
+      "notes": "770 mm along X (0..770) x 1670 mm along Z (6980..8650)."
+    },
+    {
+      "id": "cutout-right",
+      "name": "Right Corner Cutout",
+      "corner": "front-right",
+      "sizeXMm": 1000,
+      "sizeZMm": 770,
+      "verificationStatus": "estimated",
+      "notes": "1000 mm along X (8850..9850) x 770 mm along Z (7880..8650)."
+    }
+  ],
+  "doors": [
+    {
+      "id": "door-main-temp",
+      "name": "Main Door (Temporary)",
+      "wall": "left",
+      "positionAlongWallMm": 3490,
+      "widthMm": 1000,
+      "verificationStatus": "unknown",
+      "notes": "Located on left wall (X = 0). Exact coordinates and opening width not yet verified."
+    }
+  ],
+  "dimensionVerification": {
+    "widthX": "estimated",
+    "depthZ": "estimated",
+    "heightY": "unknown",
+    "cutouts": "estimated"
+  },
   "wallThicknessMm": 150,
-  "gridSpacingMm": 500,
-  "verificationStatus": "unknown",
-  "notes": "Placeholder rectangular room. Edit dimensions directly in Properties Panel once real measurements are available.",
-  "updatedAt": "2026-11-26T06:29:51.471Z"
+  "gridSpacingMm": 600,
+  "verificationStatus": "estimated",
+  "notes": "Update 01: 8-vertex polygon footprint. X (length from door inward) = 16 x 600 + 250 = 9850 mm; Z (width) = 14 x 600 + 250 = 8650 mm; Y = 3200 mm placeholder (unknown). 600x600 mm tile grid anchored at P0(0,0) with 250 mm border at X max and Z max. Door on left wall (X = 0, unverified).",
+  "updatedAt": "2026-11-26T06:49:00.000Z"
 }

@@ -25,7 +25,7 @@ function CameraRig() {
     const cz = d / 2;
 
     if (cameraMode === 'top') {
-      camera.position.set(cx, maxSpan * 1.45, cz + 0.01);
+      camera.position.set(cx, maxSpan * 1.75, cz + 0.01);
       controlsRef.current.target.set(cx, 0, cz);
       controlsRef.current.enableRotate = false;
       controlsRef.current.update();
@@ -130,6 +130,7 @@ export function Viewport3D() {
 
         <RoomEnclosure
           room={room}
+          cameraMode={cameraMode}
           showGrid={showGrid}
           showAxes={showAxes}
           showWalls={showWalls}

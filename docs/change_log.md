@@ -2,6 +2,20 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.1.0] - 2026-11-26 (Update 01 — Lab Room Geometry & Floor Grid)
+### Changed
+- Mở rộng schema `RoomConfig` (`src/types/lab.ts`, `docs/data_schema.md`) và `RoomEnclosure.tsx` hỗ trợ mặt bằng đa giác 8 đỉnh (`shapeType: "polygon"`, `footprintPolygonMm`, `cutouts`, `doors`, `tileGridMm`, `dimensionVerification`).
+- Cập nhật `data/room.json` theo khảo sát thực tế:
+  - Length `X = 9850 mm` (`16 × 600 + 250 mm`, hướng từ cửa đi vào, `estimated`).
+  - Width `Z = 8650 mm` (`14 × 600 + 250 mm`, `estimated`).
+  - Height `Y = 3200 mm` (placeholder, `unknown`).
+  - Polygon 8 đỉnh `P0(0,0) → P1(9850,0) → P2(9850,7880) → P3(8850,7880) → P4(8850,8650) → P5(770,8650) → P6(770,6980) → P7(0,6980)` khép về `P0`.
+  - Hai góc khuyết: góc trái `770 × 1670 mm (X × Z)` và góc phải `1000 × 770 mm (X × Z)` (`estimated`).
+  - Sàn lát gạch màu sáng trung tính với đường ron xám `600 × 600 mm` neo từ `P0`, cắt theo đúng polygon; hiển thị số module gạch `1–16` (X) và `1–14` (Z) trong Top View.
+  - Giữ Snap Grid độc lập với các mức `25, 50, 100, 250, 500, 600 mm`.
+  - Lưu metadata & ký hiệu tạm thời cho cửa ra vào trên tường trái (`X = 0`, `verificationStatus: "unknown"`), chưa khoét lỗ tường cố định.
+- Giữ nguyên phòng trống (`0 objects`, `0 zones`) và cơ chế Local API + SSE Live Update.
+
 ## [1.0.0] - 2026-11-26
 ### Added
 - Khởi tạo dự án **Lab 3D Layout Planner** (React, TypeScript, Vite, Three.js, React Three Fiber, Drei, Zustand, Local Node.js API).
