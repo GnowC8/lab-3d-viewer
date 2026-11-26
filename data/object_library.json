@@ -4,7 +4,7 @@
   "templates": [
     {
       "templateId": "tpl-square-workbench",
-      "name": "Square Workbench (1200×1200)",
+      "name": "Bàn vuông (1200×1200)",
       "category": "workstation",
       "geometryType": "workbench",
       "defaultDimensionsMm": {
@@ -12,34 +12,34 @@
         "depth": 1200,
         "height": 750
       },
-      "defaultColor": "#D9B477",
-      "description": "Square lab workbench with wooden tabletop (#D9B477) and metal frame. Supports future upper guard frame."
+      "defaultColor": "#d9b477",
+      "description": "Square lab workbench with light wooden tabletop (#d9b477) and simple metal frame."
     },
     {
       "templateId": "tpl-drawer-cabinet",
-      "name": "Beige Metal Storage Cabinet",
+      "name": "Tủ đồ (600×800)",
       "category": "storage",
       "geometryType": "drawer_cabinet",
       "defaultDimensionsMm": {
-        "width": 800,
-        "depth": 600,
+        "width": 600,
+        "depth": 800,
         "height": 1400
       },
-      "defaultColor": "#BCBFB0",
-      "description": "Beige metal storage cabinet (#BCBFB0) with simplified multi-drawer front."
+      "defaultColor": "#b7b9a5",
+      "description": "Beige/gray metal storage cabinet (#b7b9a5) with simplified drawer details."
     },
     {
       "templateId": "tpl-cnc-machine",
-      "name": "Industrial CNC Machine",
+      "name": "CNC Machine (1000×900)",
       "category": "equipment",
       "geometryType": "cnc",
       "defaultDimensionsMm": {
-        "width": 900,
-        "depth": 1000,
+        "width": 1000,
+        "depth": 900,
         "height": 1800
       },
-      "defaultColor": "#2563EB",
-      "description": "Simplified industrial CNC machine with blue/gray frame, translucent viewport window, and side control panel."
+      "defaultColor": "#a6b8c5",
+      "description": "Simplified industrial CNC machine (#a6b8c5) with translucent viewing window and control panel."
     },
     {
       "templateId": "tpl-workbench-std",

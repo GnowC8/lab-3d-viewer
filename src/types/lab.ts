@@ -1,4 +1,5 @@
 export type VerificationStatus = 'measured' | 'estimated' | 'unknown';
+export type PositionVerificationStatus = 'confirmed' | 'measured' | 'estimated' | 'unknown';
 
 export type GeometryType =
   | 'workbench'
@@ -157,7 +158,7 @@ export interface LabObject {
   positionMm: Vector3Mm;
   rotationDeg: Rotation3Deg;
   verificationStatus: VerificationStatus;
-  positionVerificationStatus?: VerificationStatus;
+  positionVerificationStatus?: PositionVerificationStatus;
   color: string;
   zoneId: string | null;
   locked: boolean;

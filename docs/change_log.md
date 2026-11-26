@@ -2,6 +2,14 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.3.0] - 2026-11-26 (Update 03 — Apply Confirmed Object Positions)
+### Changed
+- Cập nhật tọa độ đã xác nhận (quy đổi từ góc top-left footprint `(x, z)` sang tâm đáy `positionMm = (x + l/2, 0, z + w/2)`) cho 3 vật thể hiện có trong `data/layouts/current_layout.json` (không tạo trùng ID):
+  - `T01` (`Bàn vuông`): `1200 × 1200 × 750 mm`, top-left `(900, 6200)` → center `(1500, 0, 6800)`, `#d9b477`, `verificationStatus: "measured"`, `positionVerificationStatus: "confirmed"`.
+  - `C01` (`Tủ đồ`): `600 × 800 × 1400 mm`, top-left `(1000, 7500)` → center `(1300, 0, 7900)`, `#b7b9a5`, `verificationStatus: "estimated"`, `positionVerificationStatus: "confirmed"`.
+  - `M01` (`CNC`): `1000 × 900 × 1800 mm`, top-left `(2550, 7400)` → center `(3050, 0, 7850)`, `#a6b8c5`, `verificationStatus: "estimated"`, `positionVerificationStatus: "confirmed"`.
+- Đồng bộ `data/object_library.json`, `data/inventory.json` và bổ sung giá trị `confirmed` cho `positionVerificationStatus` trong `src/types/lab.ts` và `PropertiesPanel.tsx`.
+
 ## [1.2.0] - 2026-11-26 (Update 02 — Light Theme & Initial Equipment)
 ### Changed
 - Chuyển toàn bộ UI (`src/styles/app.css`) và môi trường 3D (`Viewport3D.tsx`, `RoomEnclosure.tsx`, `ParametricObject.tsx`) sang **Light Theme** mô phỏng phòng lab thực tế:

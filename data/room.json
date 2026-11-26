@@ -16,14 +16,38 @@
     "borderZMm": 250
   },
   "footprintPolygonMm": [
-    { "x": 0, "z": 0 },
-    { "x": 9850, "z": 0 },
-    { "x": 9850, "z": 7880 },
-    { "x": 8850, "z": 7880 },
-    { "x": 8850, "z": 8650 },
-    { "x": 770, "z": 8650 },
-    { "x": 770, "z": 6980 },
-    { "x": 0, "z": 6980 }
+    {
+      "x": 0,
+      "z": 0
+    },
+    {
+      "x": 9850,
+      "z": 0
+    },
+    {
+      "x": 9850,
+      "z": 7880
+    },
+    {
+      "x": 8850,
+      "z": 7880
+    },
+    {
+      "x": 8850,
+      "z": 8650
+    },
+    {
+      "x": 770,
+      "z": 8650
+    },
+    {
+      "x": 770,
+      "z": 6980
+    },
+    {
+      "x": 0,
+      "z": 6980
+    }
   ],
   "cutouts": [
     {
@@ -79,5 +103,5 @@
   "gridSpacingMm": 600,
   "verificationStatus": "estimated",
   "notes": "Update 01: 8-vertex polygon footprint. X (length from door inward) = 16 x 600 + 250 = 9850 mm; Z (width) = 14 x 600 + 250 = 8650 mm; Y = 3200 mm placeholder (unknown). 600x600 mm tile grid anchored at P0(0,0) with 250 mm border at X max and Z max. Door on left wall (X = 0, unverified).",
-  "updatedAt": "2026-11-26T06:49:00.000Z"
+  "updatedAt": "2026-11-26T07:04:26.811Z"
 }

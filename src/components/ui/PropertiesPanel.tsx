@@ -1,6 +1,6 @@
 import { Copy, RotateCcw, RotateCw, Trash2 } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
-import type { VerificationStatus } from '../../types/lab';
+import type { PositionVerificationStatus, VerificationStatus } from '../../types/lab';
 
 function NumericField({
   label,
@@ -111,10 +111,11 @@ export function PropertiesPanel() {
                   value={selectedObject.positionVerificationStatus || 'estimated'}
                   onChange={(e) =>
                     updateObject(selectedObject.id, {
-                      positionVerificationStatus: e.target.value as VerificationStatus,
+                      positionVerificationStatus: e.target.value as PositionVerificationStatus,
                     })
                   }
                 >
+                  <option value="confirmed">confirmed</option>
                   <option value="measured">measured (verified)</option>
                   <option value="estimated">estimated (preliminary)</option>
                   <option value="unknown">unknown</option>

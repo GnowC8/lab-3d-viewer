@@ -1,10 +1,10 @@
 {
-  "version": "1.1.0",
-  "updatedAt": "2026-11-26T07:00:00.000Z",
+  "version": "1.2.0",
+  "updatedAt": "2026-11-26T07:03:00.000Z",
   "items": [
     {
       "itemId": "T01",
-      "name": "T01 — Square Workbench",
+      "name": "Bàn vuông",
       "category": "workstation",
       "templateId": "tpl-square-workbench",
       "dimensionsMm": {
@@ -14,35 +14,35 @@
       },
       "verificationStatus": "measured",
       "quantity": 1,
-      "notes": "Wooden tabletop (#D9B477) with metal frame. Optional upper guard frame to be added once measured."
+      "notes": "Light wooden top (#d9b477) with simple metal frame. Position confirmed in current_layout."
     },
     {
       "itemId": "C01",
-      "name": "C01 — Storage Cabinet",
+      "name": "Tủ đồ",
       "category": "storage",
       "templateId": "tpl-drawer-cabinet",
       "dimensionsMm": {
-        "width": 800,
-        "depth": 600,
+        "width": 600,
+        "depth": 800,
         "height": 1400
       },
-      "verificationStatus": "measured",
+      "verificationStatus": "estimated",
       "quantity": 1,
-      "notes": "Beige metal cabinet (#BCBFB0) with simplified drawer details."
+      "notes": "Beige/gray storage cabinet (#b7b9a5). Dimensions estimated; position confirmed in current_layout."
     },
     {
       "itemId": "M01",
-      "name": "M01 — CNC Machine",
+      "name": "CNC",
       "category": "equipment",
       "templateId": "tpl-cnc-machine",
       "dimensionsMm": {
-        "width": 900,
-        "depth": 1000,
+        "width": 1000,
+        "depth": 900,
         "height": 1800
       },
-      "verificationStatus": "measured",
+      "verificationStatus": "estimated",
       "quantity": 1,
-      "notes": "Simplified industrial CNC machine with blue/gray frame and translucent polycarbonate viewing window."
+      "notes": "Simplified industrial CNC machine (#a6b8c5). Dimensions estimated; position confirmed in current_layout."
     }
   ]
 }
