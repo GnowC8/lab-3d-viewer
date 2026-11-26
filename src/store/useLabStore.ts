@@ -84,7 +84,7 @@ interface LabStoreState {
   updateRoomDimensions: (patch: Partial<RoomConfig['dimensionsMm']>) => void;
 
   // Object mutations
-  addObjectFromTemplate: (template: ObjectTemplate) => void;
+  addObjectFromTemplate: (template: ObjectTemplate, positionMm?: { x: number; z: number }) => void;
   updateObject: (id: string, patch: Partial<LabObject>, options?: { pushHistory?: boolean; persist?: boolean }) => void;
   duplicateObject: (id: string) => void;
   deleteObject: (id: string) => void;
@@ -404,21 +404,31 @@ export const useLabStore = create<LabStoreState>((set, get) => {
       );
     },
 
-    addObjectFromTemplate: (template) => {
+    addObjectFromTemplate: (template, overridePos) => {
       const { room, layout } = get();
       if (!room || !layout) return;
       get().pushHistorySnapshot();
 
       const countSame = layout.objects.filter((o) => o.templateId === template.templateId).length;
       const offset = (countSame % 6) * 200;
-      const cx = Math.min(
-        Math.max(template.defaultDimensionsMm.width / 2 + 200, Math.round(room.dimensionsMm.widthX / 2) + offset),
-        room.dimensionsMm.widthX - template.defaultDimensionsMm.width / 2
-      );
-      const cz = Math.min(
-        Math.max(template.defaultDimensionsMm.depth / 2 + 200, Math.round(room.dimensionsMm.depthZ / 2) + offset),
-        room.dimensionsMm.depthZ - template.defaultDimensionsMm.depth / 2
-      );
+      const cx =
+        overridePos?.x ??
+        Math.min(
+          Math.max(
+            template.defaultDimensionsMm.width / 2 + 200,
+            Math.round(room.dimensionsMm.widthX / 2) + offset
+          ),
+          room.dimensionsMm.widthX - template.defaultDimensionsMm.width / 2
+        );
+      const cz =
+        overridePos?.z ??
+        Math.min(
+          Math.max(
+            template.defaultDimensionsMm.depth / 2 + 200,
+            Math.round(room.dimensionsMm.depthZ / 2) + offset
+          ),
+          room.dimensionsMm.depthZ - template.defaultDimensionsMm.depth / 2
+        );
 
       const newObj: LabObject = {
         id: generateId('obj'),
@@ -447,6 +457,9 @@ export const useLabStore = create<LabStoreState>((set, get) => {
         bladeColor: template.defaultBladeColor,
         bodyColor: template.defaultBodyColor,
         drawerCount: template.defaultDrawerCount,
+        integratedBenchParams: template.defaultIntegratedBenchParams
+          ? { ...template.defaultIntegratedBenchParams }
+          : undefined,
         supportsSurfacePlacement: template.supportsSurfacePlacement,
         visible: true,
         notes: '',

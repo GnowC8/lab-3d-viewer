@@ -508,6 +508,60 @@ export function PropertiesPanel() {
                         </div>
                       );
                     })()}
+                    {selectedObject.type === 'integrated_desk_bench' && (() => {
+                      const benchParams = selectedObject.integratedBenchParams ?? {
+                        benchHeightMm: 450,
+                        benchDepthMm: 250,
+                        woodThicknessMm: 25,
+                      };
+                      return (
+                        <div className="axis-lock-section" style={{ marginTop: 8 }}>
+                          <div className="axis-lock-header">
+                            <span className="prop-label" style={{ marginBottom: 0 }}>
+                              Integrated Bench & Wood (mm)
+                            </span>
+                          </div>
+                          <div className="prop-grid-3">
+                            <NumericField
+                              label="Bench H"
+                              value={benchParams.benchHeightMm}
+                              min={200}
+                              step={10}
+                              disabled={selectedObject.locked || dimLock.height}
+                              onChange={(benchHeightMm) =>
+                                updateObject(selectedObject.id, {
+                                  integratedBenchParams: { ...benchParams, benchHeightMm },
+                                })
+                              }
+                            />
+                            <NumericField
+                              label="Bench D"
+                              value={benchParams.benchDepthMm}
+                              min={160}
+                              step={10}
+                              disabled={selectedObject.locked || dimLock.depth}
+                              onChange={(benchDepthMm) =>
+                                updateObject(selectedObject.id, {
+                                  integratedBenchParams: { ...benchParams, benchDepthMm },
+                                })
+                              }
+                            />
+                            <NumericField
+                              label="Wood Thick"
+                              value={benchParams.woodThicknessMm}
+                              min={15}
+                              step={5}
+                              disabled={selectedObject.locked}
+                              onChange={(woodThicknessMm) =>
+                                updateObject(selectedObject.id, {
+                                  integratedBenchParams: { ...benchParams, woodThicknessMm },
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </>
                 );
               })()}

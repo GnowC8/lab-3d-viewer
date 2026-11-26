@@ -7,6 +7,7 @@ export type GeometryType =
   | 'table'
   | 'table_wooden_large'
   | 'desk_parametric'
+  | 'integrated_desk_bench'
   | 'cabinet'
   | 'drawer_cabinet'
   | 'rack'
@@ -72,6 +73,12 @@ export interface DeskMaterialConfig {
   sidePanelColor: string;
   modestyPanelColor: string;
   linkPanelColors?: boolean;
+}
+
+export interface IntegratedBenchParams {
+  benchHeightMm: number;
+  benchDepthMm: number;
+  woodThicknessMm: number;
 }
 
 export interface Point2DMm {
@@ -196,6 +203,7 @@ export interface ObjectTemplate {
   defaultBladeColor?: string;
   defaultBodyColor?: string;
   defaultDrawerCount?: number;
+  defaultIntegratedBenchParams?: IntegratedBenchParams;
   mountingSurface?: MountingSurface;
   description: string;
 }
@@ -246,6 +254,7 @@ export interface LabObject {
   bladeColor?: string;
   bodyColor?: string;
   drawerCount?: number;
+  integratedBenchParams?: IntegratedBenchParams;
   supportsSurfacePlacement?: boolean;
   visible: boolean;
   notes: string;

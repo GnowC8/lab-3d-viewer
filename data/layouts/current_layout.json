@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T08:36:20.520Z",
+  "updatedAt": "2026-11-26T08:55:02.952Z",
   "zones": [],
   "objects": [
     {
@@ -17,9 +17,9 @@
         "height": 750
       },
       "positionMm": {
-        "x": 2800,
-        "y": 200,
-        "z": 6600
+        "x": 900,
+        "y": 0,
+        "z": 8600
       },
       "rotationDeg": {
         "x": 0,
@@ -33,42 +33,7 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=900, z=6200, l=1200, w=1200) -> center (1500, 0, 6800).",
-      "updatedAt": "2026-11-26T07:51:02.638Z"
-    },
-    {
-      "id": "C01",
-      "name": "Tủ đồ",
-      "type": "drawer_cabinet",
-      "templateId": "tpl-drawer-cabinet",
-      "category": "storage",
-      "dimensionsMm": {
-        "width": 600,
-        "depth": 800,
-        "height": 1400
-      },
-      "positionMm": {
-        "x": 8100,
-        "y": 0,
-        "z": 1300
-      },
-      "rotationDeg": {
-        "x": 0,
-        "y": 0,
-        "z": 0
-      },
-      "verificationStatus": "estimated",
-      "positionVerificationStatus": "confirmed",
-      "color": "#b7b9a5",
-      "zoneId": null,
-      "locked": false,
-      "visible": true,
-      "notes": "Confirmed footprint top-left (x=1000, z=7500, l=600, w=800) -> center (1300, 0, 7900).",
-      "updatedAt": "2026-11-26T07:56:56.928Z",
-      "axisLock": {
-        "x": false,
-        "y": true,
-        "z": false
-      }
+      "updatedAt": "2026-11-26T08:36:44.431Z"
     },
     {
       "id": "M01",
@@ -147,12 +112,12 @@
       "templateId": "tpl-square-workbench",
       "category": "workstation",
       "dimensionsMm": {
-        "width": 1200,
-        "depth": 1200,
+        "width": 1000,
+        "depth": 1000,
         "height": 750
       },
       "positionMm": {
-        "x": 7100,
+        "x": 7400,
         "y": 0,
         "z": 1500
       },
@@ -168,7 +133,7 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=900, z=6200, l=1200, w=1200) -> center (1500, 0, 6800).",
-      "updatedAt": "2026-11-26T07:56:48.718Z",
+      "updatedAt": "2026-11-26T08:44:53.079Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -350,41 +315,6 @@
       }
     },
     {
-      "id": "obj-i24nbabe",
-      "name": "Tủ đồ (Copy)",
-      "type": "drawer_cabinet",
-      "templateId": "tpl-drawer-cabinet",
-      "category": "storage",
-      "dimensionsMm": {
-        "width": 600,
-        "depth": 800,
-        "height": 700
-      },
-      "positionMm": {
-        "x": 543,
-        "y": 0,
-        "z": 551
-      },
-      "rotationDeg": {
-        "x": 0,
-        "y": 90,
-        "z": 0
-      },
-      "verificationStatus": "estimated",
-      "positionVerificationStatus": "confirmed",
-      "color": "#b7b9a5",
-      "zoneId": null,
-      "locked": false,
-      "visible": true,
-      "notes": "Confirmed footprint top-left (x=1000, z=7500, l=600, w=800) -> center (1300, 0, 7900).",
-      "updatedAt": "2026-11-26T08:01:01.736Z",
-      "axisLock": {
-        "x": false,
-        "y": true,
-        "z": false
-      }
-    },
-    {
       "id": "obj-p21b03vm",
       "name": "Bàn thí nghiệm khung thép xanh #1",
       "type": "steel_workbench",
@@ -396,9 +326,9 @@
         "height": 870
       },
       "positionMm": {
-        "x": 3000,
+        "x": 6000,
         "y": 0,
-        "z": 9300
+        "z": 9400
       },
       "rotationDeg": {
         "x": 0,
@@ -420,7 +350,7 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:05:34.847Z",
+      "updatedAt": "2026-11-26T08:53:25.425Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -615,6 +545,321 @@
       "visible": true,
       "notes": "",
       "updatedAt": "2026-11-26T08:36:20.208Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-u0pj0k5f",
+      "name": "Parametric Modular Cabinet #3",
+      "type": "drawer_cabinet",
+      "templateId": "tpl-drawer-cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 570,
+        "depth": 600,
+        "height": 1650
+      },
+      "positionMm": {
+        "x": 8200,
+        "y": 0,
+        "z": 1300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#b7b9a5",
+      "zoneId": null,
+      "locked": false,
+      "drawerCount": 5,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:42:55.544Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-6vzbtscb",
+      "name": "Component Shelf Rack #1",
+      "type": "rack",
+      "templateId": "tpl-component-rack",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 1650,
+        "depth": 500,
+        "height": 1900
+      },
+      "positionMm": {
+        "x": 400,
+        "y": 0,
+        "z": 1600
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#94A3B8",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:50:27.896Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-8fncx7nj",
+      "name": "Desktop Monitor #1",
+      "type": "glb_model",
+      "templateId": "monitor_desktop",
+      "modelPath": "/assets/equipment/monitor_desktop.glb",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 540,
+        "depth": 220,
+        "height": 450
+      },
+      "positionMm": {
+        "x": 1200,
+        "y": 750,
+        "z": 4900
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1B1F24",
+      "zoneId": null,
+      "locked": false,
+      "supportsSurfacePlacement": true,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:48:26.946Z",
+      "parentObjectId": "obj-tp5y8bf3"
+    },
+    {
+      "id": "obj-8ulzp706",
+      "name": "Standing Fan #1",
+      "type": "glb_model",
+      "templateId": "fan_standing",
+      "modelPath": "/assets/equipment/fan_standing.glb",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 500,
+        "depth": 300,
+        "height": 1150
+      },
+      "positionMm": {
+        "x": 8400,
+        "y": 200,
+        "z": 4900
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#E87924",
+      "zoneId": null,
+      "locked": false,
+      "bladeColor": "#E87924",
+      "bodyColor": "#1E2226",
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:53:28.320Z"
+    },
+    {
+      "id": "obj-9t2fiik7",
+      "name": "Parametric Modular Cabinet #2",
+      "type": "drawer_cabinet",
+      "templateId": "tpl-drawer-cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 470,
+        "depth": 600,
+        "height": 1320
+      },
+      "positionMm": {
+        "x": 400,
+        "y": 0,
+        "z": 400
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#b7b9a5",
+      "zoneId": null,
+      "locked": false,
+      "drawerCount": 4,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:49:56.271Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-bi1t7tyb",
+      "name": "Parametric Modular Cabinet #2 (Copy)",
+      "type": "drawer_cabinet",
+      "templateId": "tpl-drawer-cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 470,
+        "depth": 600,
+        "height": 660
+      },
+      "positionMm": {
+        "x": 400,
+        "y": 0,
+        "z": 2800
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#b7b9a5",
+      "zoneId": null,
+      "locked": false,
+      "drawerCount": 2,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:51:02.583Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-erp4y0md",
+      "name": "IntegratedDeskBench #1",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 4300,
+        "y": 0,
+        "z": 7700
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:55:02.640Z"
+    },
+    {
+      "id": "obj-fe8xnvt7",
+      "name": "IntegratedDeskBench #1 (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 5800,
+        "y": 0,
+        "z": 7100
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:54:36.975Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-fxqn5xhj",
+      "name": "IntegratedDeskBench #1 (Copy) (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 5800,
+        "y": 0,
+        "z": 5000
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:54:33.990Z",
       "axisLock": {
         "x": false,
         "y": true,

@@ -3,6 +3,24 @@
   "updatedAt": "2026-11-26T08:03:00.000Z",
   "templates": [
     {
+      "templateId": "IntegratedDeskBench",
+      "name": "IntegratedDeskBench",
+      "category": "furniture",
+      "geometryType": "integrated_desk_bench",
+      "defaultDimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "defaultColor": "#D9B477",
+      "defaultIntegratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "description": "Integrated wooden desk & bench (2100×770×750 mm) linked by a silver-grey steel frame with under-desk storage shelf, horizontal braces, and floor-level tie bars."
+    },
+    {
       "templateId": "desk_parametric",
       "name": "Parametric Office Desk",
       "category": "furniture",

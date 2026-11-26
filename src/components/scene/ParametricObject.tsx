@@ -1,7 +1,13 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Edges, Html, TransformControls, useGLTF } from '@react-three/drei';
-import type { DeskMaterialConfig, LabObject, TransformMode, VerificationStatus } from '../../types/lab';
+import type {
+  DeskMaterialConfig,
+  IntegratedBenchParams,
+  LabObject,
+  TransformMode,
+  VerificationStatus,
+} from '../../types/lab';
 import { degToRad, mToMm, mmToM, radToDeg, snapMm } from '../../utils/units';
 
 interface ParametricObjectProps {
@@ -542,6 +548,138 @@ function ParametricDeskBody({
   );
 }
 
+function IntegratedDeskBenchBody({
+  w,
+  h,
+  d,
+  params,
+  woodColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  params?: IntegratedBenchParams;
+  woodColor: string;
+}) {
+  const woodT = Math.max(0.012, Math.min(0.05, mmToM(params?.woodThicknessMm ?? 25)));
+  const benchH = Math.max(0.18, Math.min(h - woodT - 0.08, mmToM(params?.benchHeightMm ?? 450)));
+  const benchD = Math.max(0.14, Math.min(d * 0.48, mmToM(params?.benchDepthMm ?? 250)));
+
+  const gapZ = Math.min(0.12, Math.max(0.05, d * 0.14));
+  const deskD = Math.max(0.22, d - benchD - gapZ);
+  const deskZ = -d / 2 + deskD / 2;
+  const benchZ = d / 2 - benchD / 2;
+
+  const tube = 0.036; // 36 x 36 mm constant steel section
+  const xInset = Math.min(0.08, w * 0.1);
+  const xEnd = Math.max(tube, w / 2 - xInset);
+  const frameStations = w >= 1.5 ? [-xEnd, 0, xEnd] : [-xEnd, xEnd];
+
+  const deskLegH = Math.max(0.08, h - woodT);
+  const benchLegH = Math.max(0.08, benchH - woodT);
+  const deskRearZ = deskZ - deskD / 2 + tube / 2 + 0.015;
+  const deskFrontZ = deskZ + deskD / 2 - tube / 2 - 0.015;
+  const runnerLen = Math.max(0.1, benchZ + tube / 2 - (deskRearZ - tube / 2));
+  const runnerCenterZ = (deskRearZ + benchZ) / 2;
+
+  const shelfDrop = Math.min(0.14, Math.max(0.07, deskLegH * 0.22));
+  const shelfY = h - woodT - shelfDrop;
+  const shelfThick = woodT * 0.8;
+
+  const woodMat = useMemo(
+    () => getCachedDeskMaterial(woodColor || '#D9B477', false, 0.55, 0),
+    [woodColor]
+  );
+  const steelMat = useMemo(
+    () => getCachedDeskMaterial('#94A3B8', false, 0.36, 0.65),
+    []
+  );
+
+  const spanX = Math.max(0.05, xEnd * 2 - tube);
+  const deskCrossLen = Math.max(0.05, deskFrontZ - deskRearZ - tube);
+
+  return (
+    <group>
+      {/* Wooden Desk Tabletop (top at exact Y = h) */}
+      <mesh
+        material={woodMat}
+        position={[0, h - woodT / 2, deskZ]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[w, woodT, deskD]} />
+        <Edges color="#8C6D3F" threshold={15} />
+      </mesh>
+
+      {/* Under-Desk Storage Shelf */}
+      <mesh
+        material={woodMat}
+        position={[0, shelfY, deskZ]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[Math.max(0.1, w - xInset * 1.4), shelfThick, Math.max(0.1, deskD * 0.84)]} />
+        <Edges color="#8C6D3F" threshold={15} />
+      </mesh>
+
+      {/* Wooden Bench Seat (top at exact Y = benchH) */}
+      <mesh
+        material={woodMat}
+        position={[0, benchH - woodT / 2, benchZ]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[w, woodT, benchD]} />
+        <Edges color="#8C6D3F" threshold={15} />
+      </mesh>
+
+      {/* Silver-Grey Steel Frame Stations (desk legs + bench leg + floor runner + cross braces) */}
+      {frameStations.map((sx, idx) => (
+        <group key={`station-${idx}`} position={[sx, 0, 0]}>
+          {/* Desk Rear Leg */}
+          <mesh material={steelMat} position={[0, deskLegH / 2, deskRearZ]} castShadow receiveShadow>
+            <boxGeometry args={[tube, deskLegH, tube]} />
+            <Edges color="#64748B" threshold={15} />
+          </mesh>
+          {/* Desk Front Leg */}
+          <mesh material={steelMat} position={[0, deskLegH / 2, deskFrontZ]} castShadow receiveShadow>
+            <boxGeometry args={[tube, deskLegH, tube]} />
+            <Edges color="#64748B" threshold={15} />
+          </mesh>
+          {/* Bench Leg */}
+          <mesh material={steelMat} position={[0, benchLegH / 2, benchZ]} castShadow receiveShadow>
+            <boxGeometry args={[tube, benchLegH, tube]} />
+            <Edges color="#64748B" threshold={15} />
+          </mesh>
+          {/* Floor-level Connecting Steel Bar (links desk & bench at Y = 0) */}
+          <mesh material={steelMat} position={[0, tube / 2, runnerCenterZ]} castShadow receiveShadow>
+            <boxGeometry args={[tube, tube, runnerLen]} />
+            <Edges color="#64748B" threshold={15} />
+          </mesh>
+          {/* Cross-braces under desk tabletop & under bench */}
+          <mesh material={steelMat} position={[0, h - woodT - tube / 2, deskZ]} castShadow>
+            <boxGeometry args={[tube, tube, deskCrossLen]} />
+          </mesh>
+          <mesh material={steelMat} position={[0, benchH - woodT - tube / 2, benchZ]} castShadow>
+            <boxGeometry args={[tube, tube, Math.max(0.06, benchD * 0.8)]} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Longitudinal Horizontal Steel Stretcher Bars along X */}
+      <mesh material={steelMat} position={[0, h - woodT - tube / 2, deskRearZ]} castShadow>
+        <boxGeometry args={[spanX, tube, tube]} />
+      </mesh>
+      <mesh material={steelMat} position={[0, shelfY - shelfThick / 2 - tube / 2, deskZ]} castShadow>
+        <boxGeometry args={[spanX, tube, tube]} />
+      </mesh>
+      <mesh material={steelMat} position={[0, benchH - woodT - tube / 2, benchZ]} castShadow>
+        <boxGeometry args={[spanX, tube, tube]} />
+      </mesh>
+    </group>
+  );
+}
+
 function ModularCabinetBody({
   w,
   h,
@@ -883,6 +1021,18 @@ function ParametricGeometryBody({
           bodyColor={obj.bodyColor}
         />
       </Suspense>
+    );
+  }
+
+  if (obj.type === 'integrated_desk_bench') {
+    return (
+      <IntegratedDeskBenchBody
+        w={w}
+        h={h}
+        d={d}
+        params={obj.integratedBenchParams}
+        woodColor={baseColor}
+      />
     );
   }
 

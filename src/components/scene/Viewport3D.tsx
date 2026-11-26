@@ -119,6 +119,9 @@ export function Viewport3D() {
   const updateObject = useLabStore((s) => s.updateObject);
   const setIsDraggingTransform = useLabStore((s) => s.setIsDraggingTransform);
 
+  const library = useLabStore((s) => s.library);
+  const addObjectFromTemplate = useLabStore((s) => s.addObjectFromTemplate);
+
   if (!room || !layout) {
     return (
       <div className="viewport-container" style={{ display: 'grid', placeItems: 'center', color: '#94a3b8' }}>
@@ -128,7 +131,24 @@ export function Viewport3D() {
   }
 
   return (
-    <div className="viewport-container">
+    <div
+      className="viewport-container"
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes('application/lab-template-id')) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+        }
+      }}
+      onDrop={(e) => {
+        const templateId = e.dataTransfer.getData('application/lab-template-id');
+        if (!templateId || !library) return;
+        e.preventDefault();
+        const tpl = library.templates.find((t) => t.templateId === templateId);
+        if (tpl) {
+          addObjectFromTemplate(tpl);
+        }
+      }}
+    >
       <div className="viewport-overlay-top">
         <div className="viewport-pill">
           <span>View:</span>

@@ -245,7 +245,15 @@ export function ObjectExplorer() {
         ) : (
           <div>
             {filteredTemplates.map((tpl) => (
-              <div key={tpl.templateId} className="library-card">
+              <div
+                key={tpl.templateId}
+                className="library-card"
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('application/lab-template-id', tpl.templateId);
+                  e.dataTransfer.effectAllowed = 'copy';
+                }}
+              >
                 <div className="library-card-top">
                   <div className="library-card-title">{tpl.name}</div>
                   <button

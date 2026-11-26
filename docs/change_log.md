@@ -2,6 +2,13 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.14.0] - 2026-11-26 (IntegratedDeskBench Component)
+### Added
+- Bổ sung component **`IntegratedDeskBench`** (`geometryType: "integrated_desk_bench"`) vào `data/object_library.json`, `src/types/lab.ts` và `ParametricObject.tsx`:
+  - Kích thước mặc định: Length `2100 mm`, Overall Depth `770 mm` (gồm cả bàn và ghế), Desk Height `750 mm`, Bench Height `450 mm`, Bench Depth `250 mm`, Wood Thickness `25 mm`.
+  - Mặt bàn gỗ vàng nâu (`#D9B477`), ngăn để đồ dưới mặt bàn, ghế băng gỗ, liên kết thống nhất qua khung thép hộp xám bạc (`36 × 36 mm`) có thanh giằng ngang và thanh liên kết dưới sàn, không bị biến dạng tiết diện thép khi thay đổi kích thước.
+  - Quản lý như một object thống nhất: hỗ trợ kéo trực tiếp từ Object Library vào 3D Viewport, chỉnh sửa toàn bộ thông số trong Properties Panel, Move, Rotate, Duplicate độc lập, Delete, Lock và lưu JSON.
+
 ## [1.13.0] - 2026-11-26 (Parametric Modular Cabinet — 330 mm Stackable Drawer Modules)
 ### Changed
 - Nâng cấp `tpl-drawer-cabinet` (**Parametric Modular Cabinet**, `geometryType: "drawer_cabinet"`) thành tủ mô-đun xếp chồng theo chiều cao chuẩn `330 mm` mỗi ngăn (`Height = Drawer Count × 330 mm`):
