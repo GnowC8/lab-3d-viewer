@@ -12,7 +12,7 @@
         "depth": 700,
         "height": 750
       },
-      "defaultColor": "#DFC18A",
+      "defaultColor": "#D9B477",
       "defaultDimensionLock": {
         "width": false,
         "depth": false,
@@ -20,7 +20,7 @@
       },
       "defaultMaterials": {
         "preset": "wooden_desk",
-        "tabletopColor": "#DFC18A",
+        "tabletopColor": "#D9B477",
         "sidePanelColor": "#CBA66D",
         "modestyPanelColor": "#CBA66D",
         "linkPanelColors": true

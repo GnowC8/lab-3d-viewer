@@ -20,7 +20,7 @@ const DESK_MATERIAL_PRESETS: Record<
     label: 'Wooden Desk',
     config: {
       preset: 'wooden_desk',
-      tabletopColor: '#DFC18A',
+      tabletopColor: '#D9B477',
       sidePanelColor: '#CBA66D',
       modestyPanelColor: '#CBA66D',
       linkPanelColors: true,
@@ -30,7 +30,7 @@ const DESK_MATERIAL_PRESETS: Record<
     label: 'Green Desk',
     config: {
       preset: 'green_desk',
-      tabletopColor: '#D9B67B',
+      tabletopColor: '#D9B477',
       sidePanelColor: '#709B90',
       modestyPanelColor: '#709B90',
       linkPanelColors: true,

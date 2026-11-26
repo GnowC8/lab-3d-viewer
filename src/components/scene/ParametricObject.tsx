@@ -428,24 +428,21 @@ function ParametricDeskBody({
   const modestyH = Math.min(0.45, Math.max(0.05, sideH - 0.05)); // ~450 mm
   const modestyZ = -(d / 2 - 0.05);
 
-  const tabletopColor = overrideColor || materials?.tabletopColor || '#DFC18A';
+  const tabletopColor = overrideColor || materials?.tabletopColor || '#D9B477';
   const sideColor = overrideColor || materials?.sidePanelColor || '#CBA66D';
   const modestyColor = overrideColor || materials?.modestyPanelColor || sideColor;
-  const preset = materials?.preset;
-  const isGreyPreset = !overrideColor && (preset === 'grey_desk' || preset === 'grey_panel');
-  const isWoodenPreset = !overrideColor && (preset === 'wooden_desk' || preset === 'natural_wood');
 
   const tabletopMat = useMemo(
-    () => getCachedDeskMaterial(tabletopColor, !isGreyPreset, 0.55, 0.04),
-    [tabletopColor, isGreyPreset]
+    () => getCachedDeskMaterial(tabletopColor, false, 0.55, 0),
+    [tabletopColor]
   );
   const sideMat = useMemo(
-    () => getCachedDeskMaterial(sideColor, isWoodenPreset, 0.6, 0.05),
-    [sideColor, isWoodenPreset]
+    () => getCachedDeskMaterial(sideColor, false, 0.58, 0),
+    [sideColor]
   );
   const modestyMat = useMemo(
-    () => getCachedDeskMaterial(modestyColor, isWoodenPreset, 0.62, 0.05),
-    [modestyColor, isWoodenPreset]
+    () => getCachedDeskMaterial(modestyColor, false, 0.58, 0),
+    [modestyColor]
   );
 
   const tabletopGeo = useMemo(() => {
@@ -608,14 +605,6 @@ function ParametricGeometryBody({
             <Edges color="#334155" threshold={15} />
           </mesh>
         ))}
-        {/* Lower utility shelf / cross-frame for workbench */}
-        {obj.type === 'workbench' && (
-          <mesh position={[0, Math.min(0.2, h * 0.24), 0]} castShadow receiveShadow>
-            <boxGeometry args={[Math.max(0.1, w - 0.09), 0.025, Math.max(0.1, d - 0.09)]} />
-            <meshStandardMaterial color="#64748B" roughness={0.6} metalness={0.4} />
-            <Edges color="#475569" threshold={15} />
-          </mesh>
-        )}
       </group>
     );
   }

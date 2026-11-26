@@ -2,6 +2,11 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.11.1] - 2026-11-26 (Fix Desk Tabletop Material & Square Workbench Open Under-Frame)
+### Fixed
+- **Parametric Office Desk (`desk_parametric`)**: Loại bỏ toàn bộ texture vân gỗ/checker khỏi mặt bàn và các tấm vách; chuyển sang vật liệu PBR màu đặc đồng nhất (`metalness: 0`, `roughness: 0.55`), màu mặt bàn mặc định `#D9B477` đồng bộ với Square Workbench, giữ nguyên tùy chỉnh màu độc lập và toàn bộ khóa kích thước/trục.
+- **Square Workbench (`workbench`, `1200 × 1200 × 750 mm`)**: Loại bỏ hoàn toàn tấm kệ dưới màu xám đậm, giữ nguyên 4 chân thép vuông, khung đỡ trực tiếp dưới mặt bàn và không gian rỗng bên dưới mặt bàn.
+
 ## [1.11.0] - 2026-11-26 (Parametric Desk — Custom Materials, Link Panel Colors & Material Caching)
 ### Changed
 - Nâng cấp mục **Materials** trong `PropertiesPanel.tsx` cho `desk_parametric`:

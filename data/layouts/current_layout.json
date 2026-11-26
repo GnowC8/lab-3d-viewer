@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T08:07:54.407Z",
+  "updatedAt": "2026-11-26T08:15:38.761Z",
   "zones": [],
   "objects": [
     {
@@ -421,6 +421,82 @@
       "visible": true,
       "notes": "",
       "updatedAt": "2026-11-26T08:05:34.847Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-tp5y8bf3",
+      "name": "Parametric Office Desk #1",
+      "type": "desk_parametric",
+      "templateId": "desk_parametric",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1400,
+        "depth": 700,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 4325,
+        "y": 0,
+        "z": 4925
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D79D37",
+      "zoneId": null,
+      "locked": false,
+      "dimensionLock": {
+        "width": false,
+        "depth": false,
+        "height": true
+      },
+      "materials": {
+        "preset": "custom",
+        "tabletopColor": "#D79D37",
+        "sidePanelColor": "#709B90",
+        "modestyPanelColor": "#709B90",
+        "linkPanelColors": true
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:10:08.929Z"
+    },
+    {
+      "id": "obj-2bvze337",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 2800,
+        "y": 0,
+        "z": 2800
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:15:38.454Z",
       "axisLock": {
         "x": false,
         "y": true,
