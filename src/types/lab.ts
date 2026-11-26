@@ -317,6 +317,7 @@ export interface LayoutData {
   updatedAt: string;
   zones: WorkspaceZone[];
   objects: LabObject[];
+  dimensions?: PersistentDimension[];
 }
 
 export interface LayoutSummary {
@@ -330,6 +331,26 @@ export interface LayoutSummary {
 
 export type CameraMode = 'perspective' | 'top' | 'entrance';
 export type TransformMode = 'select' | 'translate' | 'rotate';
+export type DimensionMode = 'linear' | 'aligned' | 'object' | 'clearance' | 'wall';
+export type SnapPointKind = 'corner' | 'edge' | 'midpoint' | 'center' | 'wall';
+
+export interface DimensionAnchor {
+  kind: 'point' | 'object' | 'wall';
+  objectId?: string;
+  snapKind?: SnapPointKind;
+  /** Local offset relative to object center (mm) when kind === 'object', or world point when 'point'/'wall' */
+  pointMm: Vector3Mm;
+}
+
+export interface PersistentDimension {
+  id: string;
+  mode: DimensionMode;
+  anchorA: DimensionAnchor;
+  anchorB: DimensionAnchor;
+  persistent: boolean;
+  label?: string;
+  createdAt: string;
+}
 
 export type SelectionTarget =
   | { kind: 'room' }

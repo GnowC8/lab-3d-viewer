@@ -2,6 +2,20 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.17.0] - 2026-11-26 (Dimension Tool, Smart Distance, Smart Alignment & Editable Distance)
+### Added
+- **Dimension Tool (`DIM`)** (`TopToolbar.tsx`, `Viewport3D.tsx`, `DimensionOverlays.tsx`):
+  - Hỗ trợ 5 chế độ: `Linear`, `Aligned`, `Object`, `Clearance`, `Wall`.
+  - Hỗ trợ snap vào Corner, Edge, Midpoint, Center và Wall boundary.
+  - Lưu persistent dimensions trong `layout.dimensions` (`data/layouts/*.json`), tự động cập nhật khi object liên kết thay đổi vị trí, góc xoay hoặc kích thước.
+- **Smart Distance & Editable Distance** (`src/utils/geometryMath.ts`, `DimensionOverlays.tsx`):
+  - Tính khoảng hở theo 4 hướng từ biên vật thể (OBB cho vật thể xoay) đến vật thể gần nhất hoặc biên tường polygon thực tế (bao gồm vùng cutout).
+  - Cập nhật realtime ở 60fps trong quá trình kéo (`liveDragPreview`) mà không rebuild geometry.
+  - Click trực tiếp vào giá trị khoảng cách (`mm`) để nhập giá trị mong muốn; kiểm tra collision và giới hạn polygon phòng trước khi xác nhận, giữ nguyên vật thể tham chiếu, rotation, kích thước và tích hợp Undo/Redo.
+- **Smart Alignment & Object Snap**:
+  - Đường căn chỉnh động (Edge, Center, Wall alignment) và Object Snap độc lập với Grid Snap trên Top Toolbar (`DIM`, `Smart Dist`, `Align`, `Obj Snap`, `Dims`).
+  - Màu sắc chuẩn: động xanh dương (`#0284C7`), cố định trung tính (`#334155`), vi phạm collision đỏ (`#DC2626`).
+
 ## [1.16.0] - 2026-11-26 (Bowl Feeder Vision System, Double-Door Steel Cabinet & Group/Ungroup)
 ### Added
 - Bổ sung hai Parametric Components vào `data/object_library.json`, `src/types/lab.ts` và `ParametricObject.tsx`:

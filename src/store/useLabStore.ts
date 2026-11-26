@@ -1,17 +1,23 @@
 import { create } from 'zustand';
 import type {
   CameraMode,
+  DimensionAnchor,
+  DimensionMode,
   InventoryFile,
   LabObject,
   LayoutData,
   LayoutSummary,
   ObjectLibraryFile,
   ObjectTemplate,
+  PersistentDimension,
   RoomConfig,
+  Rotation3Deg,
   SelectionTarget,
   TransformMode,
+  Vector3Mm,
   WorkspaceZone,
 } from '../types/lab';
+import type { AlignmentGuide } from '../utils/geometryMath';
 import {
   fetchInventory,
   fetchLayout,
@@ -52,7 +58,22 @@ interface LabStoreState {
   showWalls: boolean;
   showZones: boolean;
   showStatusColors: boolean;
+  showLabels: boolean;
   isDraggingTransform: boolean;
+
+  smartDistanceEnabled: boolean;
+  smartAlignmentEnabled: boolean;
+  objectSnapEnabled: boolean;
+  showDimensions: boolean;
+  dimToolActive: boolean;
+  dimToolMode: DimensionMode;
+  dimPendingAnchor: DimensionAnchor | null;
+  liveDragPreview: {
+    id: string;
+    positionMm: Vector3Mm;
+    rotationDeg: Rotation3Deg;
+    guides: AlignmentGuide[];
+  } | null;
 
   syncStatus: SyncStatus;
   lastSyncMessage: string;
@@ -76,8 +97,34 @@ interface LabStoreState {
   setTransformMode: (mode: TransformMode) => void;
   setSnapEnabled: (enabled: boolean) => void;
   setSnapStepMm: (step: number) => void;
-  toggleViewOption: (key: 'showGrid' | 'showAxes' | 'showWalls' | 'showZones' | 'showStatusColors') => void;
+  toggleViewOption: (
+    key:
+      | 'showGrid'
+      | 'showAxes'
+      | 'showWalls'
+      | 'showZones'
+      | 'showStatusColors'
+      | 'showLabels'
+      | 'smartDistanceEnabled'
+      | 'smartAlignmentEnabled'
+      | 'objectSnapEnabled'
+      | 'showDimensions'
+  ) => void;
   setIsDraggingTransform: (dragging: boolean) => void;
+  setDimToolActive: (active: boolean) => void;
+  setDimToolMode: (mode: DimensionMode) => void;
+  setDimPendingAnchor: (anchor: DimensionAnchor | null) => void;
+  setLiveDragPreview: (
+    preview: {
+      id: string;
+      positionMm: Vector3Mm;
+      rotationDeg: Rotation3Deg;
+      guides: AlignmentGuide[];
+    } | null
+  ) => void;
+  addDimension: (dim: Omit<PersistentDimension, 'id' | 'createdAt'>) => void;
+  deleteDimension: (id: string) => void;
+  clearDimensions: (onlyTemporary?: boolean) => void;
 
   // Room mutations
   updateRoom: (patch: Partial<RoomConfig>, pushHistory?: boolean) => void;
@@ -181,7 +228,17 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     showWalls: true,
     showZones: true,
     showStatusColors: false,
+    showLabels: true,
     isDraggingTransform: false,
+
+    smartDistanceEnabled: true,
+    smartAlignmentEnabled: true,
+    objectSnapEnabled: true,
+    showDimensions: true,
+    dimToolActive: false,
+    dimToolMode: 'linear',
+    dimPendingAnchor: null,
+    liveDragPreview: null,
 
     syncStatus: 'connecting',
     lastSyncMessage: 'Loading project data...',
@@ -367,6 +424,61 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     setSnapStepMm: (snapStepMm) => set({ snapStepMm }),
     toggleViewOption: (key) => set((s) => ({ [key]: !s[key] })),
     setIsDraggingTransform: (isDraggingTransform) => set({ isDraggingTransform }),
+    setDimToolActive: (dimToolActive) =>
+      set({ dimToolActive, dimPendingAnchor: null }),
+    setDimToolMode: (dimToolMode) =>
+      set({ dimToolMode, dimPendingAnchor: null }),
+    setDimPendingAnchor: (dimPendingAnchor) => set({ dimPendingAnchor }),
+    setLiveDragPreview: (liveDragPreview) => set({ liveDragPreview }),
+
+    addDimension: (dim) => {
+      const { layout } = get();
+      if (!layout) return;
+      if (dim.persistent) get().pushHistorySnapshot();
+      const nextDim: PersistentDimension = {
+        ...dim,
+        id: generateId('dim'),
+        createdAt: new Date().toISOString(),
+      };
+      set({
+        layout: {
+          ...layout,
+          dimensions: [...(layout.dimensions || []), nextDim],
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      if (dim.persistent) scheduleLayoutSave();
+    },
+
+    deleteDimension: (id) => {
+      const { layout } = get();
+      if (!layout) return;
+      get().pushHistorySnapshot();
+      set({
+        layout: {
+          ...layout,
+          dimensions: (layout.dimensions || []).filter((d) => d.id !== id),
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      scheduleLayoutSave();
+    },
+
+    clearDimensions: (onlyTemporary = false) => {
+      const { layout } = get();
+      if (!layout) return;
+      if (!onlyTemporary) get().pushHistorySnapshot();
+      set({
+        layout: {
+          ...layout,
+          dimensions: onlyTemporary
+            ? (layout.dimensions || []).filter((d) => d.persistent)
+            : [],
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      if (!onlyTemporary) scheduleLayoutSave();
+    },
 
     pushHistorySnapshot: () => {
       const { room, layout, past } = get();

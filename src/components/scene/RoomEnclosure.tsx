@@ -10,7 +10,8 @@ interface RoomEnclosureProps {
   showGrid: boolean;
   showAxes: boolean;
   showWalls: boolean;
-  onFloorClick: () => void;
+  showLabels: boolean;
+  onFloorClick: (pointM?: { x: number; y: number; z: number }) => void;
 }
 
 /**
@@ -75,6 +76,7 @@ export function RoomEnclosure({
   showGrid,
   showAxes,
   showWalls,
+  showLabels,
   onFloorClick,
 }: RoomEnclosureProps) {
   const widthX = room.dimensionsMm.widthX;
@@ -206,7 +208,7 @@ export function RoomEnclosure({
         receiveShadow
         onClick={(e) => {
           e.stopPropagation();
-          onFloorClick();
+          onFloorClick({ x: e.point.x, y: e.point.y, z: e.point.z });
         }}
       >
         <meshStandardMaterial color="#F3EFE5" roughness={0.85} metalness={0.02} />
@@ -230,7 +232,7 @@ export function RoomEnclosure({
       )}
 
       {/* Top View Tile Module Numbers (1..16 along X, 1..14 along Z) */}
-      {showGrid && cameraMode === 'top' && (
+      {showGrid && showLabels && cameraMode === 'top' && (
         <group>
           {Array.from({ length: tilesCountX }, (_, idx) => {
             const num = idx + 1;
@@ -333,43 +335,47 @@ export function RoomEnclosure({
             lineWidth={2.8}
           />
 
-          <Html position={[axisLength + 0.18, 0.04, 0]} center style={{ pointerEvents: 'none' }}>
-            <span
-              style={{
-                color: '#dc2626',
-                fontFamily: 'monospace',
-                fontSize: 11,
-                fontWeight: 700,
-                background: 'rgba(255,255,255,0.88)',
-                padding: '0 3px',
-                borderRadius: 3,
-              }}
-            >
-              X
-            </span>
-          </Html>
-          {cameraMode !== 'top' && (
-            <Html position={[0, axisLength + 0.14, 0]} center style={{ pointerEvents: 'none' }}>
-              <span style={{ color: '#16a34a', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
-                +Y
-              </span>
-            </Html>
+          {showLabels && (
+            <>
+              <Html position={[axisLength + 0.18, 0.04, 0]} center style={{ pointerEvents: 'none' }}>
+                <span
+                  style={{
+                    color: '#dc2626',
+                    fontFamily: 'monospace',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    background: 'rgba(255,255,255,0.88)',
+                    padding: '0 3px',
+                    borderRadius: 3,
+                  }}
+                >
+                  X
+                </span>
+              </Html>
+              {cameraMode !== 'top' && (
+                <Html position={[0, axisLength + 0.14, 0]} center style={{ pointerEvents: 'none' }}>
+                  <span style={{ color: '#16a34a', fontFamily: 'monospace', fontSize: 10, fontWeight: 700 }}>
+                    +Y
+                  </span>
+                </Html>
+              )}
+              <Html position={[0, 0.04, axisLength + 0.2]} center style={{ pointerEvents: 'none' }}>
+                <span
+                  style={{
+                    color: '#2563eb',
+                    fontFamily: 'monospace',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    background: 'rgba(255,255,255,0.88)',
+                    padding: '0 3px',
+                    borderRadius: 3,
+                  }}
+                >
+                  {cameraMode === 'top' ? 'Y' : '+Z'}
+                </span>
+              </Html>
+            </>
           )}
-          <Html position={[0, 0.04, axisLength + 0.2]} center style={{ pointerEvents: 'none' }}>
-            <span
-              style={{
-                color: '#2563eb',
-                fontFamily: 'monospace',
-                fontSize: 11,
-                fontWeight: 700,
-                background: 'rgba(255,255,255,0.88)',
-                padding: '0 3px',
-                borderRadius: 3,
-              }}
-            >
-              {cameraMode === 'top' ? 'Y' : '+Z'}
-            </span>
-          </Html>
         </group>
       )}
 
@@ -550,27 +556,29 @@ export function RoomEnclosure({
               })}
 
               {/* Door ID label */}
-              <Html
-                position={[0.14, cameraMode === 'top' ? 0.1 : doorH + 0.14, 0]}
-                center
-                style={{ pointerEvents: 'none' }}
-              >
-                <div
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.94)',
-                    border: '1px solid #7C4A2D',
-                    color: '#5B341E',
-                    padding: '1px 6px',
-                    borderRadius: 4,
-                    fontSize: 9.5,
-                    fontFamily: 'monospace',
-                    fontWeight: 700,
-                    whiteSpace: 'nowrap',
-                  }}
+              {showLabels && (
+                <Html
+                  position={[0.14, cameraMode === 'top' ? 0.1 : doorH + 0.14, 0]}
+                  center
+                  style={{ pointerEvents: 'none' }}
                 >
-                  {door.id} ({door.widthMm} mm)
-                </div>
-              </Html>
+                  <div
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.94)',
+                      border: '1px solid #7C4A2D',
+                      color: '#5B341E',
+                      padding: '1px 6px',
+                      borderRadius: 4,
+                      fontSize: 9.5,
+                      fontFamily: 'monospace',
+                      fontWeight: 700,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {door.id} ({door.widthMm} mm)
+                  </div>
+                </Html>
+              )}
             </group>
           );
         }
@@ -622,70 +630,77 @@ export function RoomEnclosure({
               <meshStandardMaterial color="#94A3B8" metalness={0.6} roughness={0.35} />
             </mesh>
             {/* Whiteboard ID label */}
-            <Html
-              position={[0.14, cameraMode === 'top' ? 0.1 : mmToM(fix.bottomElevationMm + fix.heightMm) + 0.12, 0]}
-              center
-              style={{ pointerEvents: 'none' }}
-            >
-              <div
-                style={{
-                  background: 'rgba(255, 255, 255, 0.94)',
-                  border: '1px solid #64748B',
-                  color: '#334155',
-                  padding: '1px 6px',
-                  borderRadius: 4,
-                  fontSize: 9.5,
-                  fontFamily: 'monospace',
-                  fontWeight: 600,
-                  whiteSpace: 'nowrap',
-                }}
+            {showLabels && (
+              <Html
+                position={[0.14, cameraMode === 'top' ? 0.1 : mmToM(fix.bottomElevationMm + fix.heightMm) + 0.12, 0]}
+                center
+                style={{ pointerEvents: 'none' }}
               >
-                {fix.id} ({fix.widthMm}×{fix.heightMm})
-              </div>
-            </Html>
+                <div
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.94)',
+                    border: '1px solid #64748B',
+                    color: '#334155',
+                    padding: '1px 6px',
+                    borderRadius: 4,
+                    fontSize: 9.5,
+                    fontFamily: 'monospace',
+                    fontWeight: 600,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {fix.id} ({fix.widthMm}×{fix.heightMm})
+                </div>
+              </Html>
+            )}
           </group>
         );
       })}
 
       {/* Overall Dimension Labels */}
-      <Html position={[w / 2, 0.04, -0.78]} center style={{ pointerEvents: 'none' }}>
-        <div
-          style={{
-            background: 'rgba(255, 255, 255, 0.92)',
-            border: '1px solid #CBD5E1',
-            color: '#334155',
-            padding: '2px 7px',
-            borderRadius: 4,
-            fontSize: 10,
-            fontFamily: 'monospace',
-            fontWeight: 600,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          X: {widthX} mm ({tilesCountX}×{tileSizeMm} + {room.tileGridMm?.borderXMm ?? 0})
-        </div>
-      </Html>
+      {showLabels && (
+        <>
+          <Html position={[w / 2, 0.04, -0.78]} center style={{ pointerEvents: 'none' }}>
+            <div
+              style={{
+                background: 'rgba(255, 255, 255, 0.92)',
+                border: '1px solid #CBD5E1',
+                color: '#334155',
+                padding: '2px 7px',
+                borderRadius: 4,
+                fontSize: 10,
+                fontFamily: 'monospace',
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              X: {widthX} mm ({tilesCountX}×{tileSizeMm} + {room.tileGridMm?.borderXMm ?? 0})
+            </div>
+          </Html>
 
-      <Html position={[-0.95, 0.04, d / 2]} center style={{ pointerEvents: 'none' }}>
-        <div
-          style={{
-            background: 'rgba(255, 255, 255, 0.92)',
-            border: '1px solid #CBD5E1',
-            color: '#334155',
-            padding: '2px 7px',
-            borderRadius: 4,
-            fontSize: 10,
-            fontFamily: 'monospace',
-            fontWeight: 600,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {cameraMode === 'top' ? 'Y' : 'Z'}: {depthZ} mm ({tilesCountZ}×{tileSizeMm} + {room.tileGridMm?.borderZMm ?? 0})
-        </div>
-      </Html>
+          <Html position={[-0.95, 0.04, d / 2]} center style={{ pointerEvents: 'none' }}>
+            <div
+              style={{
+                background: 'rgba(255, 255, 255, 0.92)',
+                border: '1px solid #CBD5E1',
+                color: '#334155',
+                padding: '2px 7px',
+                borderRadius: 4,
+                fontSize: 10,
+                fontFamily: 'monospace',
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {cameraMode === 'top' ? 'Y' : 'Z'}: {depthZ} mm ({tilesCountZ}×{tileSizeMm} + {room.tileGridMm?.borderZMm ?? 0})
+            </div>
+          </Html>
+        </>
+      )}
 
       {/* Cutout Labels (placed inside the empty cutout zone, outside the floor polygon) */}
-      {room.cutouts?.map((cutout) => {
+      {showLabels &&
+        room.cutouts?.map((cutout) => {
         const cx =
           cutout.corner === 'front-left' || cutout.corner === 'back-left'
             ? mmToM(cutout.sizeXMm / 2)

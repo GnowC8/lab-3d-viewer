@@ -11,6 +11,8 @@ import type {
   VerificationStatus,
 } from '../../types/lab';
 import { degToRad, mToMm, mmToM, radToDeg, snapMm } from '../../utils/units';
+import { useLabStore } from '../../store/useLabStore';
+import { computeSmartAlignmentAndSnap } from '../../utils/geometryMath';
 
 interface ParametricObjectProps {
   obj: LabObject;
@@ -19,6 +21,7 @@ interface ParametricObjectProps {
   snapEnabled: boolean;
   snapStepMm: number;
   showStatusColors: boolean;
+  showLabels: boolean;
   onSelect: (id: string) => void;
   onTransformStart: () => void;
   onTransformCommit: (
@@ -1785,6 +1788,7 @@ export function ParametricObject({
   snapEnabled,
   snapStepMm,
   showStatusColors,
+  showLabels,
   onSelect,
   onTransformStart,
   onTransformCommit,
@@ -1840,14 +1844,51 @@ export function ParametricObject({
   };
 
   const handleObjectChange = () => {
-    if (!groupRef.current || transformMode !== 'translate') return;
-    if (axisLock.x) groupRef.current.position.x = mmToM(obj.positionMm.x);
-    if (axisLock.y) groupRef.current.position.y = mmToM(obj.positionMm.y);
-    if (axisLock.z) groupRef.current.position.z = mmToM(obj.positionMm.z);
+    if (!groupRef.current) return;
+    const pos = groupRef.current.position;
+    const rot = groupRef.current.rotation;
+
+    if (transformMode === 'translate') {
+      let candX = axisLock.x ? obj.positionMm.x : mToMm(pos.x);
+      let candZ = axisLock.z ? obj.positionMm.z : mToMm(pos.z);
+      const candY = axisLock.y ? obj.positionMm.y : Math.max(0, mToMm(pos.y));
+
+      const state = useLabStore.getState();
+      let guides = [] as ReturnType<typeof computeSmartAlignmentAndSnap>['guides'];
+      if (state.room && state.layout && (state.objectSnapEnabled || state.smartAlignmentEnabled)) {
+        const res = computeSmartAlignmentAndSnap(obj, candX, candZ, state.layout.objects, state.room, {
+          objectSnap: state.objectSnapEnabled,
+          smartAlign: state.smartAlignmentEnabled,
+        });
+        if (!axisLock.x) candX = res.x;
+        if (!axisLock.z) candZ = res.z;
+        guides = res.guides;
+      }
+
+      groupRef.current.position.set(mmToM(candX), mmToM(candY), mmToM(candZ));
+      state.setLiveDragPreview({
+        id: obj.id,
+        positionMm: { x: candX, y: candY, z: candZ },
+        rotationDeg: obj.rotationDeg,
+        guides,
+      });
+    } else if (transformMode === 'rotate') {
+      useLabStore.getState().setLiveDragPreview({
+        id: obj.id,
+        positionMm: obj.positionMm,
+        rotationDeg: {
+          x: 0,
+          y: ((Math.round(radToDeg(rot.y)) % 360) + 360) % 360,
+          z: 0,
+        },
+        guides: [],
+      });
+    }
   };
 
   const handleMouseUp = () => {
     onDraggingChange(false);
+    useLabStore.getState().setLiveDragPreview(null);
     if (!groupRef.current) return;
     const pos = groupRef.current.position;
     const rot = groupRef.current.rotation;
@@ -1888,7 +1929,7 @@ export function ParametricObject({
         )}
 
         {/* Selected floating label */}
-        {selected && (
+        {selected && showLabels && (
           <Html position={[0, h + 0.18, 0]} center style={{ pointerEvents: 'none' }}>
             <div
               style={{

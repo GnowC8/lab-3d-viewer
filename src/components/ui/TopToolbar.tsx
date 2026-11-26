@@ -13,12 +13,14 @@ import {
   Redo2,
   RotateCcw,
   RotateCw,
+  Ruler,
   Save,
   Tag,
   Undo2,
   Upload,
 } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
+import type { DimensionMode } from '../../types/lab';
 
 export function TopToolbar() {
   const layout = useLabStore((s) => s.layout);
@@ -31,6 +33,15 @@ export function TopToolbar() {
   const showWalls = useLabStore((s) => s.showWalls);
   const showZones = useLabStore((s) => s.showZones);
   const showStatusColors = useLabStore((s) => s.showStatusColors);
+  const showLabels = useLabStore((s) => s.showLabels);
+  const smartDistanceEnabled = useLabStore((s) => s.smartDistanceEnabled);
+  const smartAlignmentEnabled = useLabStore((s) => s.smartAlignmentEnabled);
+  const objectSnapEnabled = useLabStore((s) => s.objectSnapEnabled);
+  const showDimensions = useLabStore((s) => s.showDimensions);
+  const dimToolActive = useLabStore((s) => s.dimToolActive);
+  const dimToolMode = useLabStore((s) => s.dimToolMode);
+  const setDimToolActive = useLabStore((s) => s.setDimToolActive);
+  const setDimToolMode = useLabStore((s) => s.setDimToolMode);
   const pastCount = useLabStore((s) => s.past.length);
   const futureCount = useLabStore((s) => s.future.length);
 
@@ -184,6 +195,59 @@ export function TopToolbar() {
             <option value={500}>500 mm</option>
             <option value={600}>600 mm</option>
           </select>
+
+          <div className="toolbar-divider" />
+
+          <button
+            className={`tb-btn ${dimToolActive ? 'active' : ''}`}
+            title="Dimension Tool (DIM)"
+            onClick={() => setDimToolActive(!dimToolActive)}
+          >
+            <Ruler size={14} />
+            <span>DIM</span>
+          </button>
+          {dimToolActive && (
+            <select
+              className="tb-select"
+              aria-label="Dimension mode"
+              value={dimToolMode}
+              onChange={(e) => setDimToolMode(e.target.value as DimensionMode)}
+            >
+              <option value="linear">Linear</option>
+              <option value="aligned">Aligned</option>
+              <option value="object">Object</option>
+              <option value="clearance">Clearance</option>
+              <option value="wall">Wall</option>
+            </select>
+          )}
+          <button
+            className={`tb-btn ${smartDistanceEnabled ? 'active' : ''}`}
+            title="Toggle Smart Distance"
+            onClick={() => toggleViewOption('smartDistanceEnabled')}
+          >
+            <span>Smart Dist</span>
+          </button>
+          <button
+            className={`tb-btn ${smartAlignmentEnabled ? 'active' : ''}`}
+            title="Toggle Smart Alignment"
+            onClick={() => toggleViewOption('smartAlignmentEnabled')}
+          >
+            <span>Align</span>
+          </button>
+          <button
+            className={`tb-btn ${objectSnapEnabled ? 'active' : ''}`}
+            title="Toggle Object Snap"
+            onClick={() => toggleViewOption('objectSnapEnabled')}
+          >
+            <span>Obj Snap</span>
+          </button>
+          <button
+            className={`tb-btn ${showDimensions ? 'active' : ''}`}
+            title="Show/Hide Dimensions"
+            onClick={() => toggleViewOption('showDimensions')}
+          >
+            <span>Dims</span>
+          </button>
         </div>
 
         {/* Right: Camera, Overlays & Import/Export */}
@@ -244,6 +308,13 @@ export function TopToolbar() {
             onClick={() => toggleViewOption('showStatusColors')}
           >
             <Tag size={14} />
+          </button>
+          <button
+            className={`tb-btn ${showLabels ? 'active' : ''}`}
+            title="Show/Hide 3D Labels (names, dimensions, cutouts)"
+            onClick={() => toggleViewOption('showLabels')}
+          >
+            <span>Labels</span>
           </button>
 
           <div className="toolbar-divider" />

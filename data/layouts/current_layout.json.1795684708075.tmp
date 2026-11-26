@@ -1,0 +1,1257 @@
+{
+  "layoutId": "current_layout",
+  "name": "Current Layout",
+  "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
+  "updatedAt": "2026-11-26T09:18:28.074Z",
+  "zones": [],
+  "objects": [
+    {
+      "id": "T01",
+      "name": "Bàn vuông",
+      "type": "workbench",
+      "templateId": "tpl-square-workbench",
+      "category": "workstation",
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 1200,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 900,
+        "y": 0,
+        "z": 8600
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "measured",
+      "positionVerificationStatus": "confirmed",
+      "color": "#d9b477",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "Confirmed footprint top-left (x=900, z=6200, l=1200, w=1200) -> center (1500, 0, 6800).",
+      "updatedAt": "2026-11-26T08:36:44.431Z"
+    },
+    {
+      "id": "M01",
+      "name": "CNC",
+      "type": "cnc",
+      "templateId": "tpl-cnc-machine",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 1250,
+        "depth": 900,
+        "height": 1800
+      },
+      "positionMm": {
+        "x": 8100,
+        "y": 0,
+        "z": 3200
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "positionVerificationStatus": "confirmed",
+      "color": "#a6b8c5",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "Confirmed footprint top-left (x=2550, z=7400, l=1000, w=900) -> center (3050, 0, 7850).",
+      "updatedAt": "2026-11-26T08:59:07.847Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "TV01",
+      "name": "TV01 — TV & Stand",
+      "type": "tv_stand",
+      "templateId": "tpl-tv-stand",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 550,
+        "height": 2050
+      },
+      "positionMm": {
+        "x": 3900,
+        "y": 0,
+        "z": 500
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "measured",
+      "positionVerificationStatus": "estimated",
+      "color": "#1E293B",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "TV 1200x800 mm (center Y=1650 mm) on movable floor stand, centered in front of WB01 (z=3050 mm), facing +X into the lab.",
+      "updatedAt": "2026-11-26T08:24:01.440Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-7egh0w36",
+      "name": "Bàn vuông (Copy)",
+      "type": "workbench",
+      "templateId": "tpl-square-workbench",
+      "category": "workstation",
+      "dimensionsMm": {
+        "width": 1000,
+        "depth": 1000,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 7400,
+        "y": 0,
+        "z": 1500
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "measured",
+      "positionVerificationStatus": "confirmed",
+      "color": "#d9b477",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "Confirmed footprint top-left (x=900, z=6200, l=1200, w=1200) -> center (1500, 0, 6800).",
+      "updatedAt": "2026-11-26T08:44:53.079Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-pj9qxp4q",
+      "name": "Blue Folding Chair (GLB) #1",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 4900,
+        "y": 0,
+        "z": 1400
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T07:58:17.192Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-1b1i0cf6",
+      "name": "Grey Office Desk #1",
+      "type": "glb_model",
+      "templateId": "desk_grey_panel",
+      "modelPath": "/assets/furniture/desk_grey_panel.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1250,
+        "depth": 760,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 1600,
+        "y": 0,
+        "z": 2100
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D5D8DC",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T07:54:27.904Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-2ww7k729",
+      "name": "Large Wooden Worktable #1",
+      "type": "table_wooden_large",
+      "templateId": "table_wooden_large",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1250,
+        "depth": 2450,
+        "height": 760
+      },
+      "positionMm": {
+        "x": 3900,
+        "y": 0,
+        "z": 2300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#FFFFFF",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T07:57:44.383Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-g72vzguq",
+      "name": "Blue Folding Chair (GLB) #1 (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 4887,
+        "y": 0,
+        "z": 2154
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T07:58:56.495Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-h1uv56fx",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 4864,
+        "y": 0,
+        "z": 2959
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T07:59:04.735Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-p21b03vm",
+      "name": "Bàn thí nghiệm khung thép xanh #1",
+      "type": "steel_workbench",
+      "templateId": "steel_workbench",
+      "category": "workbench",
+      "dimensionsMm": {
+        "width": 1550,
+        "depth": 850,
+        "height": 870
+      },
+      "positionMm": {
+        "x": 5900,
+        "y": 0,
+        "z": 9300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#0869C8",
+      "mountingSurface": {
+        "id": "top",
+        "name": "Tabletop Mounting Surface",
+        "elevationMm": 870,
+        "boundsMm": {
+          "width": 1550,
+          "depth": 850
+        }
+      },
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:07:00.273Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-tp5y8bf3",
+      "name": "Parametric Office Desk #1",
+      "type": "desk_parametric",
+      "templateId": "desk_parametric",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1400,
+        "depth": 700,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 1100,
+        "y": 0,
+        "z": 4700
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D79D37",
+      "zoneId": null,
+      "locked": false,
+      "dimensionLock": {
+        "width": false,
+        "depth": false,
+        "height": true
+      },
+      "materials": {
+        "preset": "custom",
+        "tabletopColor": "#D79D37",
+        "sidePanelColor": "#709B90",
+        "modestyPanelColor": "#709B90",
+        "linkPanelColors": true
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:23:34.782Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-2bvze337",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 2900,
+        "y": 0,
+        "z": 3000
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:16:36.112Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-2qcauw5r",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy) (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 2900,
+        "y": 0,
+        "z": 2200
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:16:29.135Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-2vwfz1p1",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy) (Copy) (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 2900,
+        "y": 0,
+        "z": 1400
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:16:25.944Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-t1tci9p3",
+      "name": "Bàn thí nghiệm khung thép xanh #1 (Copy)",
+      "type": "steel_workbench",
+      "templateId": "steel_workbench",
+      "category": "workbench",
+      "dimensionsMm": {
+        "width": 1550,
+        "depth": 850,
+        "height": 870
+      },
+      "positionMm": {
+        "x": 3300,
+        "y": 0,
+        "z": 9300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#0869C8",
+      "mountingSurface": {
+        "id": "top",
+        "name": "Tabletop Mounting Surface",
+        "elevationMm": 870,
+        "boundsMm": {
+          "width": 1550,
+          "depth": 850
+        }
+      },
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:07:07.429Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-u0pj0k5f",
+      "name": "Parametric Modular Cabinet #3",
+      "type": "drawer_cabinet",
+      "templateId": "tpl-drawer-cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 570,
+        "depth": 600,
+        "height": 1650
+      },
+      "positionMm": {
+        "x": 8200,
+        "y": 0,
+        "z": 1300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#b7b9a5",
+      "zoneId": null,
+      "locked": false,
+      "drawerCount": 5,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:42:55.544Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-6vzbtscb",
+      "name": "Component Shelf Rack #1",
+      "type": "rack",
+      "templateId": "tpl-component-rack",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 1650,
+        "depth": 500,
+        "height": 1900
+      },
+      "positionMm": {
+        "x": 400,
+        "y": 0,
+        "z": 1600
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#94A3B8",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:50:27.896Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-8fncx7nj",
+      "name": "Desktop Monitor #1",
+      "type": "glb_model",
+      "templateId": "monitor_desktop",
+      "modelPath": "/assets/equipment/monitor_desktop.glb",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 540,
+        "depth": 220,
+        "height": 450
+      },
+      "positionMm": {
+        "x": 1200,
+        "y": 750,
+        "z": 4900
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1B1F24",
+      "zoneId": null,
+      "locked": false,
+      "supportsSurfacePlacement": true,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:48:26.946Z",
+      "parentObjectId": "obj-tp5y8bf3"
+    },
+    {
+      "id": "obj-8ulzp706",
+      "name": "Standing Fan #1",
+      "type": "glb_model",
+      "templateId": "fan_standing",
+      "modelPath": "/assets/equipment/fan_standing.glb",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 500,
+        "depth": 300,
+        "height": 1150
+      },
+      "positionMm": {
+        "x": 3900,
+        "y": 0,
+        "z": 6700
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#E87924",
+      "zoneId": null,
+      "locked": false,
+      "bladeColor": "#E87924",
+      "bodyColor": "#1E2226",
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:59:16.568Z"
+    },
+    {
+      "id": "obj-9t2fiik7",
+      "name": "Parametric Modular Cabinet #2",
+      "type": "drawer_cabinet",
+      "templateId": "tpl-drawer-cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 470,
+        "depth": 600,
+        "height": 1320
+      },
+      "positionMm": {
+        "x": 400,
+        "y": 0,
+        "z": 400
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#b7b9a5",
+      "zoneId": null,
+      "locked": false,
+      "drawerCount": 4,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:49:56.271Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-bi1t7tyb",
+      "name": "Parametric Modular Cabinet #2 (Copy)",
+      "type": "drawer_cabinet",
+      "templateId": "tpl-drawer-cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 470,
+        "depth": 600,
+        "height": 660
+      },
+      "positionMm": {
+        "x": 400,
+        "y": 0,
+        "z": 2800
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#b7b9a5",
+      "zoneId": null,
+      "locked": false,
+      "drawerCount": 2,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:51:02.583Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-erp4y0md",
+      "name": "IntegratedDeskBench #1",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 4300,
+        "y": 0,
+        "z": 7800
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:55:51.759Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-fe8xnvt7",
+      "name": "IntegratedDeskBench #1 (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 5800,
+        "y": 0,
+        "z": 7100
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:54:36.975Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-fxqn5xhj",
+      "name": "IntegratedDeskBench #1 (Copy) (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 5800,
+        "y": 0,
+        "z": 5000
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:54:33.990Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-ia34ni5u",
+      "name": "IntegratedDeskBench #1 (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 2200,
+        "y": 0,
+        "z": 7800
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T08:56:00.018Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-ldu91w2n",
+      "name": "Parametric Office Desk #1 (Copy)",
+      "type": "desk_parametric",
+      "templateId": "desk_parametric",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1400,
+        "depth": 700,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 6900,
+        "y": 0,
+        "z": 4800
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D79D37",
+      "zoneId": null,
+      "locked": false,
+      "dimensionLock": {
+        "width": false,
+        "depth": false,
+        "height": true
+      },
+      "materials": {
+        "preset": "custom",
+        "tabletopColor": "#D79D37",
+        "sidePanelColor": "#D79D37",
+        "modestyPanelColor": "#D79D37",
+        "linkPanelColors": true
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:13:29.640Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-spo0pv4q",
+      "name": "Denford MIRAC PC #1",
+      "type": "cnc_mirac_pc",
+      "templateId": "cnc_mirac_pc",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 1000,
+        "depth": 600,
+        "height": 650
+      },
+      "positionMm": {
+        "x": 5900,
+        "y": 870,
+        "z": 9300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#F4F1E8",
+      "zoneId": null,
+      "locked": false,
+      "supportsSurfacePlacement": true,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:07:00.273Z",
+      "parentObjectId": "obj-p21b03vm"
+    },
+    {
+      "id": "obj-vlwwecqv",
+      "name": "Denford MIRAC PC #1 (Copy)",
+      "type": "cnc_mirac_pc",
+      "templateId": "cnc_mirac_pc",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 1000,
+        "depth": 600,
+        "height": 650
+      },
+      "positionMm": {
+        "x": 3400,
+        "y": 870,
+        "z": 9300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#F4F1E8",
+      "zoneId": null,
+      "locked": false,
+      "supportsSurfacePlacement": true,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:07:04.960Z",
+      "parentObjectId": "obj-t1tci9p3"
+    },
+    {
+      "id": "obj-4efk52ok",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 7700,
+        "y": 0,
+        "z": 4900
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:13:32.928Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-4yy0z0oo",
+      "name": "Parametric Office Desk #1 (Copy) (Copy)",
+      "type": "desk_parametric",
+      "templateId": "desk_parametric",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1400,
+        "depth": 700,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 6900,
+        "y": 0,
+        "z": 6200
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D79D37",
+      "zoneId": null,
+      "locked": false,
+      "dimensionLock": {
+        "width": false,
+        "depth": false,
+        "height": true
+      },
+      "materials": {
+        "preset": "custom",
+        "tabletopColor": "#D79D37",
+        "sidePanelColor": "#D79D37",
+        "modestyPanelColor": "#D79D37",
+        "linkPanelColors": true
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:13:42.400Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-5xq0sw2l",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy) (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 7700,
+        "y": 0,
+        "z": 6300
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:14:25.104Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-6oy17ydp",
+      "name": "Desktop Monitor #2",
+      "type": "glb_model",
+      "templateId": "monitor_desktop",
+      "modelPath": "/assets/equipment/monitor_desktop.glb",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 540,
+        "depth": 220,
+        "height": 450
+      },
+      "positionMm": {
+        "x": 6800,
+        "y": 750,
+        "z": 5700
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1B1F24",
+      "zoneId": null,
+      "locked": false,
+      "groupId": null,
+      "supportsSurfacePlacement": true,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:15:11.978Z",
+      "parentObjectId": "obj-4yy0z0oo"
+    },
+    {
+      "id": "obj-7mgwa2h9",
+      "name": "Double-Door Steel Cabinet #1",
+      "type": "double_door_steel_cabinet",
+      "templateId": "double_door_steel_cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 530,
+        "height": 2300
+      },
+      "positionMm": {
+        "x": 8300,
+        "y": 0,
+        "z": 4700
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D4D3C8",
+      "zoneId": null,
+      "locked": false,
+      "doubleDoorCabinetParams": {
+        "modules": [
+          {
+            "leftDoorWidthMm": 600,
+            "rightDoorWidthMm": 600
+          }
+        ]
+      },
+      "groupId": null,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:17:44.944Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-azoo16r4",
+      "name": "Double-Door Steel Cabinet #1 (Copy)",
+      "type": "double_door_steel_cabinet",
+      "templateId": "double_door_steel_cabinet",
+      "category": "storage",
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 530,
+        "height": 2300
+      },
+      "positionMm": {
+        "x": 8300,
+        "y": 0,
+        "z": 5900
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D4D3C8",
+      "zoneId": null,
+      "locked": false,
+      "doubleDoorCabinetParams": {
+        "modules": [
+          {
+            "leftDoorWidthMm": 600,
+            "rightDoorWidthMm": 600
+          }
+        ]
+      },
+      "groupId": null,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:18:27.754Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    }
+  ]
+}

@@ -3,11 +3,20 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useLabStore } from '../../store/useLabStore';
-import { mmToM } from '../../utils/units';
+import { mToMm, mmToM } from '../../utils/units';
 import { findSupportingTableSurface } from '../../utils/surfacePlacement';
+import {
+  computeSmartDistances,
+  getObjectObb2D,
+  getObjectSnapCandidates,
+  getRoomPolygonMm,
+  raycastRoomWallMm,
+} from '../../utils/geometryMath';
 import { RoomEnclosure } from './RoomEnclosure';
 import { WorkspaceZoneMesh } from './WorkspaceZoneMesh';
 import { ParametricObject } from './ParametricObject';
+import { DimensionOverlays } from './DimensionOverlays';
+import type { DimensionAnchor } from '../../types/lab';
 
 function CameraRig() {
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -72,6 +81,7 @@ export function Viewport3D() {
   const showWalls = useLabStore((s) => s.showWalls);
   const showZones = useLabStore((s) => s.showZones);
   const showStatusColors = useLabStore((s) => s.showStatusColors);
+  const showLabels = useLabStore((s) => s.showLabels);
 
   const setSelection = useLabStore((s) => s.setSelection);
   const pushHistorySnapshot = useLabStore((s) => s.pushHistorySnapshot);
@@ -80,6 +90,151 @@ export function Viewport3D() {
 
   const library = useLabStore((s) => s.library);
   const addObjectFromTemplate = useLabStore((s) => s.addObjectFromTemplate);
+  const dimToolActive = useLabStore((s) => s.dimToolActive);
+  const dimToolMode = useLabStore((s) => s.dimToolMode);
+  const dimPendingAnchor = useLabStore((s) => s.dimPendingAnchor);
+  const setDimPendingAnchor = useLabStore((s) => s.setDimPendingAnchor);
+  const addDimension = useLabStore((s) => s.addDimension);
+
+  const handleDimObjectPick = (objectId: string) => {
+    if (!room || !layout) return;
+    const obj = layout.objects.find((o) => o.id === objectId);
+    if (!obj) return;
+
+    if (dimToolMode === 'object') {
+      const hw = obj.dimensionsMm.width / 2;
+      const hd = obj.dimensionsMm.depth / 2;
+      addDimension({
+        mode: 'linear',
+        label: 'W',
+        persistent: true,
+        anchorA: { kind: 'object', objectId: obj.id, pointMm: { x: -hw, y: obj.dimensionsMm.height, z: hd + 80 } },
+        anchorB: { kind: 'object', objectId: obj.id, pointMm: { x: hw, y: obj.dimensionsMm.height, z: hd + 80 } },
+      });
+      addDimension({
+        mode: 'linear',
+        label: 'D',
+        persistent: true,
+        anchorA: { kind: 'object', objectId: obj.id, pointMm: { x: hw + 80, y: obj.dimensionsMm.height, z: -hd } },
+        anchorB: { kind: 'object', objectId: obj.id, pointMm: { x: hw + 80, y: obj.dimensionsMm.height, z: hd } },
+      });
+      return;
+    }
+
+    if (dimToolMode === 'wall') {
+      const dists = computeSmartDistances(obj, layout.objects, room).filter((d) => d.targetKind === 'wall');
+      const nearest = dists.sort((a, b) => a.distanceMm - b.distanceMm)[0];
+      if (nearest) {
+        addDimension({
+          mode: 'wall',
+          label: 'Wall',
+          persistent: true,
+          anchorA: { kind: 'point', pointMm: nearest.startMm },
+          anchorB: { kind: 'wall', pointMm: nearest.endMm },
+        });
+      }
+      return;
+    }
+
+    const anchor: DimensionAnchor = {
+      kind: 'object',
+      objectId: obj.id,
+      snapKind: 'center',
+      pointMm: { x: 0, y: 20, z: 0 },
+    };
+
+    if (!dimPendingAnchor) {
+      setDimPendingAnchor(anchor);
+    } else {
+      if (dimToolMode === 'clearance' && dimPendingAnchor.objectId && dimPendingAnchor.objectId !== obj.id) {
+        const objA = layout.objects.find((o) => o.id === dimPendingAnchor.objectId);
+        if (objA) {
+          const obbA = getObjectObb2D(objA);
+          const obbB = getObjectObb2D(obj);
+          const dx = obbB.centerX - obbA.centerX;
+          const dz = obbB.centerZ - obbA.centerZ;
+          const useX = Math.abs(dx) >= Math.abs(dz);
+          const sign = (useX ? dx : dz) >= 0 ? 1 : -1;
+          const aLocal = useX ? { x: sign * obbA.halfW, y: 25, z: 0 } : { x: 0, y: 25, z: sign * obbA.halfD };
+          const bLocal = useX ? { x: -sign * obbB.halfW, y: 25, z: 0 } : { x: 0, y: 25, z: -sign * obbB.halfD };
+          addDimension({
+            mode: 'clearance',
+            label: 'Clear',
+            persistent: true,
+            anchorA: { kind: 'object', objectId: objA.id, pointMm: aLocal },
+            anchorB: { kind: 'object', objectId: obj.id, pointMm: bLocal },
+          });
+          setDimPendingAnchor(null);
+          return;
+        }
+      }
+
+      addDimension({
+        mode: dimToolMode,
+        persistent: true,
+        anchorA: dimPendingAnchor,
+        anchorB: anchor,
+      });
+      setDimPendingAnchor(null);
+    }
+  };
+
+  const handleDimFloorPick = (worldPtM?: { x: number; y: number; z: number }) => {
+    if (!dimToolActive || !worldPtM || !room || !layout) {
+      setSelection({ kind: 'room' });
+      return;
+    }
+    const rawX = mToMm(worldPtM.x);
+    const rawZ = mToMm(worldPtM.z);
+    let snappedPt = { x: Math.round(rawX), y: 20, z: Math.round(rawZ) };
+    let anchor: DimensionAnchor = { kind: 'point', pointMm: snappedPt };
+
+    // Snap to nearest object corner/midpoint/center within 220 mm
+    let bestD = 220;
+    for (const o of layout.objects) {
+      for (const c of getObjectSnapCandidates(o)) {
+        const dist = Math.hypot(c.pointMm.x - rawX, c.pointMm.z - rawZ);
+        if (dist < bestD) {
+          bestD = dist;
+          snappedPt = c.pointMm;
+          anchor = {
+            kind: 'object',
+            objectId: o.id,
+            snapKind: c.kind,
+            pointMm: c.localOffsetMm || { x: 0, y: 20, z: 0 },
+          };
+        }
+      }
+    }
+
+    // Or snap to nearest wall boundary if closer
+    const poly = getRoomPolygonMm(room);
+    for (const [dx, dz] of [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ]) {
+      const wd = raycastRoomWallMm(rawX, rawZ, dx, dz, poly);
+      if (wd !== null && wd < bestD) {
+        bestD = wd;
+        snappedPt = { x: Math.round(rawX + dx * wd), y: 20, z: Math.round(rawZ + dz * wd) };
+        anchor = { kind: 'wall', snapKind: 'wall', pointMm: snappedPt };
+      }
+    }
+
+    if (!dimPendingAnchor) {
+      setDimPendingAnchor({ ...anchor, pointMm: snappedPt });
+    } else {
+      addDimension({
+        mode: dimToolMode,
+        persistent: true,
+        anchorA: dimPendingAnchor,
+        anchorB: anchor,
+      });
+      setDimPendingAnchor(null);
+    }
+  };
 
   if (!room || !layout) {
     return (
@@ -175,7 +330,8 @@ export function Viewport3D() {
           showGrid={showGrid}
           showAxes={showAxes}
           showWalls={showWalls}
-          onFloorClick={() => setSelection({ kind: 'room' })}
+          showLabels={showLabels}
+          onFloorClick={(pt) => handleDimFloorPick(pt)}
         />
 
         {showZones &&
@@ -197,7 +353,14 @@ export function Viewport3D() {
             snapEnabled={snapEnabled}
             snapStepMm={snapStepMm}
             showStatusColors={showStatusColors}
-            onSelect={(id) => setSelection({ kind: 'object', id })}
+            showLabels={showLabels}
+            onSelect={(id) => {
+              if (dimToolActive) {
+                handleDimObjectPick(id);
+              } else {
+                setSelection({ kind: 'object', id });
+              }
+            }}
             onTransformStart={pushHistorySnapshot}
             onTransformCommit={(id, positionMm, rotationDeg) => {
               const currentObj = layout.objects.find((o) => o.id === id);
@@ -229,6 +392,8 @@ export function Viewport3D() {
             onDraggingChange={setIsDraggingTransform}
           />
         ))}
+
+        <DimensionOverlays />
       </Canvas>
     </div>
   );
