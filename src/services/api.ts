@@ -4,6 +4,7 @@ import type {
   LayoutSummary,
   ObjectLibraryFile,
   RoomConfig,
+  ViewerExportConfig,
 } from '../types/lab';
 
 export const CLIENT_ID = `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -69,4 +70,21 @@ export async function deleteLayoutApi(layoutId: string): Promise<void> {
       headers: JSON_HEADERS,
     })
   );
+}
+
+export async function exportStandaloneViewerHtml(payload: {
+  room: RoomConfig;
+  layout: LayoutData;
+  config: ViewerExportConfig;
+}): Promise<string> {
+  const res = await fetch('/api/export-viewer', {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Export HTML ${res.status}: ${text}`);
+  }
+  return await res.text();
 }

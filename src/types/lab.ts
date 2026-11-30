@@ -292,21 +292,69 @@ export interface LabObject {
   updatedAt: string;
 }
 
+export type ZoneType =
+  | 'work'
+  | 'research'
+  | 'practice'
+  | 'machining'
+  | 'storage'
+  | 'safety'
+  | 'custom';
+
+export type ZoneShapeType = 'rectangle' | 'polygon';
+export type ZoneBoundaryStyle = 'solid' | 'dashed';
+export type ZoneAnnotationStyle = 'floating' | 'floor' | 'callout';
+export type ZoneViewMode = 'clean' | 'overview' | 'detail' | 'selected';
+export type EditorMode = 'object' | 'zone';
+export type ZoneCreationTool = 'none' | 'rectangle' | 'polygon';
+
+export interface ZoneVisibilitySettings {
+  viewMode: ZoneViewMode;
+  showFill: boolean;
+  showBoundary: boolean;
+  showName: boolean;
+  showDescription: boolean;
+  showLegend: boolean;
+}
+
 export interface WorkspaceZone {
   id: string;
   name: string;
+  type?: ZoneType;
+  description?: string;
+  shapeType?: ZoneShapeType;
   color: string;
   opacity: number;
+  boundaryColor?: string;
+  boundaryWidth?: number;
+  boundaryStyle?: ZoneBoundaryStyle;
   positionMm: {
     x: number;
     z: number;
   };
+  rotationDeg?: number;
   dimensionsMm: {
     width: number;
     depth: number;
   };
+  verticesMm?: Point2DMm[];
   visible: boolean;
   locked: boolean;
+  showFill?: boolean;
+  showBoundary?: boolean;
+  showLabel?: boolean;
+  showDescription?: boolean;
+  annotationStyle?: ZoneAnnotationStyle;
+  annotationPositionMm?: {
+    x: number;
+    z: number;
+  };
+  annotationHeightMm?: number;
+  calloutAnchorMm?: {
+    x: number;
+    z: number;
+  };
+  pinAnnotation?: boolean;
   notes: string;
 }
 
@@ -327,6 +375,25 @@ export interface LayoutSummary {
   updatedAt: string;
   objectCount: number;
   zoneCount: number;
+}
+
+export interface ViewerExportConfig {
+  projectTitle: string;
+  layoutVersion: string;
+  exportDate: string;
+  defaultCameraView: CameraMode;
+  defaultZoneVisibility: ZoneViewMode;
+  defaultAnnotationVisibility: boolean;
+  enableMeasurement: boolean;
+  includeObjectInfo: boolean;
+  includeZoneDescription: boolean;
+}
+
+export interface ViewerBundlePayload {
+  room: RoomConfig;
+  layout: LayoutData;
+  config: ViewerExportConfig;
+  embeddedAssets?: Record<string, string>;
 }
 
 export type CameraMode = 'perspective' | 'top' | 'entrance';

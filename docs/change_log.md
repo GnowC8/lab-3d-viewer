@@ -2,6 +2,41 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.20.0] - 2026-11-30 (Interactive Doors, Live CNC/TV/Laptops, Lab People & Hover Highlight)
+### Added
+- **Cửa ra vào tương tác (`D01`, `D02`)** ([RoomEnclosure.tsx](file:///d:/lab-layout-planner/src/components/scene/RoomEnclosure.tsx)): click vào cửa để đóng/mở xoay bản lề mượt mà (~83° vào trong phòng), hỗ trợ hover highlight và tooltip.
+- **Chế độ Live Demo (`liveMode`)** ([useLabStore.ts](file:///d:/lab-layout-planner/src/store/useLabStore.ts), [ParametricObject.tsx](file:///d:/lab-layout-planner/src/components/scene/ParametricObject.tsx), [LabPeopleLayer.tsx](file:///d:/lab-layout-planner/src/components/scene/LabPeopleLayer.tsx)):
+  - **CNC `M01` đang chạy**: trục chính (spindle carriage) di chuyển tịnh tiến qua lại, mũi dao xoay và đèn trạng thái xanh nhấp nháy.
+  - **Màn hình TV `TV01`**: hiển thị giao diện **MECHATRONICS LAB — LIVE MONITOR** (thông số CNC, trạng thái Zone, lưới sàn) phát sáng nhẹ.
+  - **Nhân sự & Laptop trong Lab**: hiển thị người ngồi làm việc trên ghế gấp xanh với laptop phát sáng trên bàn và kỹ thuật viên đứng quan sát máy CNC (không ảnh hưởng dữ liệu JSON hay `DIM`).
+  - Bổ sung nút bật/tắt **Live** trên cả Designer Toolbar (`TopToolbar.tsx`) và Read-Only Viewer (`ViewerApp.tsx`).
+- **Hover Highlight & Tooltip** ([ParametricObject.tsx](file:///d:/lab-layout-planner/src/components/scene/ParametricObject.tsx)): rê chuột qua vật thể tự sáng viền và hiện tên + kích thước.
+
+## [1.19.0] - 2026-11-26 (Standalone 3D Layout Viewer & Single-File HTML Export)
+### Added
+- **Read-only 3D Viewer Mode** (`src/viewer/ViewerApp.tsx`, `src/viewer/main.tsx`, `vite.viewer.config.ts`):
+  - Tái sử dụng trực tiếp 3D rendering engine (`Viewport3D`, `RoomEnclosure`, `ParametricObject`, `WorkspaceZoneMesh`, `DimensionOverlays`) với cờ `viewerMode: true` trong `useLabStore.ts`.
+  - Vô hiệu hóa toàn bộ thao tác chỉnh sửa (Move/Rotate gizmos, vertex handles, Delete, Save, Designer panels, Object Library).
+  - Giao diện tối giản ưu tiên viewport với Toolbar (`3D`, `Top`, `Reset View`, `DIM`, `Zones`, `Labels`, `Fullscreen`) và popup thông tin Object/Zone có thể đóng lại, hỗ trợ tiếng Việt Unicode.
+- **Single-File HTML Export (`lab_layout_viewer.html`)** (`server/index.ts`, `src/services/api.ts`, `TopToolbar.tsx`):
+  - Build viewer thành IIFE bundle (`dist-viewer/viewer.iife.js` + `viewer.css`) để chạy trực tiếp qua `file://` trên Chrome/Edge không cần Internet, Node.js hay localhost.
+  - Endpoint `POST /api/export-viewer` nhúng toàn bộ `room`, `layout`, `config`, CSS, IIFE JS và các file `.glb` (dạng base64 data URI) vào một file HTML duy nhất.
+  - Bổ sung nút **Export HTML** và hộp thoại cấu hình xuất (Project Title, Layout Version, Export Date, Default Camera View, Default Zone Visibility, Default Annotation Visibility, Enable Measurement, Include Object Information, Include Zone Description).
+
+## [1.18.0] - 2026-11-26 (Functional Zone Management)
+### Added
+- **Zone Data Model & Geometry** ([lab.ts](file:///d:/lab-layout-planner/src/types/lab.ts), [zoneGeometry.ts](file:///d:/lab-layout-planner/src/utils/zoneGeometry.ts)):
+  - Mở rộng `WorkspaceZone` hỗ trợ cả `rectangle` và `polygon` (hình chữ L, đa giác bất kỳ), `type`, `description`, `rotationDeg`, `verticesMm`, `boundaryColor/Width/Style`, `annotationStyle/Position/Height`, `calloutAnchorMm`, `pinAnnotation`, `showFill/Boundary/Label/Description`.
+  - Tính diện tích (`m²`, công thức Shoelace), chu vi (`m`), bounding box, kiểm tra tự giao nhau (`isPolygonSelfIntersecting`), và snap vào grid / wall / object edge (`snapPointToGridAndObjectsMm`).
+- **Zone Creation & Floor Overlay Rendering** ([WorkspaceZoneMesh.tsx](file:///d:/lab-layout-planner/src/components/scene/WorkspaceZoneMesh.tsx), [ZoneCreationOverlay.tsx](file:///d:/lab-layout-planner/src/components/scene/ZoneCreationOverlay.tsx), [Viewport3D.tsx](file:///d:/lab-layout-planner/src/components/scene/Viewport3D.tsx)):
+  - Công cụ tạo **Rectangle Zone** (chuyển Top View, kéo hai góc, hiển thị kích thước & diện tích realtime) và **Polygon Zone** (click từng điểm, hỗ trợ snap, Double-click/Enter hoàn thành, Esc hủy, kiểm tra không tự giao nhau).
+  - Render overlay bán trong suốt trên mặt sàn (`opacity` mặc định `20%`, `polygonOffset`, `depthWrite: false`), đường viền `solid`/`dashed`, không cản trở việc chọn/di chuyển object khi ở Object Mode, hỗ trợ Move, Rotate, Resize và chỉnh sửa/thêm/xóa vertex khi ở Zone Mode.
+- **Zone Manager, Properties, Annotations, View Modes & Legend** ([ObjectExplorer.tsx](file:///d:/lab-layout-planner/src/components/ui/ObjectExplorer.tsx), [PropertiesPanel.tsx](file:///d:/lab-layout-planner/src/components/ui/PropertiesPanel.tsx), [TopToolbar.tsx](file:///d:/lab-layout-planner/src/components/ui/TopToolbar.tsx), [useLabStore.ts](file:///d:/lab-layout-planner/src/store/useLabStore.ts)):
+  - Tab **Zones** (Zone Manager) với Zone ID, tên, màu, diện tích (`m²`), ẩn/hiện, khóa/mở khóa, context menu (`Focus Camera`, `Duplicate`, `Hide/Show`, `Lock/Unlock`, `Delete`).
+  - **Zone Properties** đầy đủ 5 nhóm: General, Geometry (kèm Vertex Editor), Appearance, Annotation (`Floating Label`, `Floor Label`, `Callout Note` hỗ trợ Unicode tiếng Việt & đường chỉ dẫn), State & Actions.
+  - Menu **Zones** trên Toolbar tích hợp **Clean View**, **Zone Overview**, **Zone Detail**, **Selected Zone**, các toggle độc lập (`Zone Fill`, `Zone Boundary`, `Zone Name`, `Zone Description`, `Zone Legend`), và **Zone Legend** tương tác trên viewport.
+  - Tích hợp đầy đủ Undo/Redo, Save/Load, Import/Export và tương thích ngược với layout cũ.
+
 ## [1.17.0] - 2026-11-26 (Dimension Tool, Smart Distance, Smart Alignment & Editable Distance)
 ### Added
 - **Dimension Tool (`DIM`)** (`TopToolbar.tsx`, `Viewport3D.tsx`, `DimensionOverlays.tsx`):

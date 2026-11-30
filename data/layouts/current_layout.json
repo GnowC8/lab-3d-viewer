@@ -2,8 +2,165 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T09:42:16.154Z",
-  "zones": [],
+  "updatedAt": "2026-11-26T10:29:23.530Z",
+  "zones": [
+    {
+      "id": "Z01",
+      "name": "Thầy's Workspace",
+      "type": "work",
+      "description": "",
+      "shapeType": "rectangle",
+      "color": "#0ea5e9",
+      "opacity": 0.2,
+      "boundaryColor": "#0ea5e9",
+      "boundaryWidth": 2,
+      "boundaryStyle": "dashed",
+      "positionMm": {
+        "x": 963,
+        "z": 6525
+      },
+      "rotationDeg": 0,
+      "dimensionsMm": {
+        "width": 1725,
+        "depth": 2550
+      },
+      "visible": true,
+      "locked": true,
+      "showFill": true,
+      "showBoundary": true,
+      "showLabel": true,
+      "showDescription": false,
+      "annotationStyle": "floating",
+      "annotationPositionMm": {
+        "x": 0,
+        "z": 0
+      },
+      "annotationHeightMm": 1200,
+      "calloutAnchorMm": {
+        "x": 0,
+        "z": 0
+      },
+      "pinAnnotation": false,
+      "notes": ""
+    },
+    {
+      "id": "Z02",
+      "name": "VBF Team",
+      "type": "research",
+      "description": "",
+      "shapeType": "rectangle",
+      "color": "#10b981",
+      "opacity": 0.2,
+      "boundaryColor": "#10b981",
+      "boundaryWidth": 2,
+      "boundaryStyle": "dashed",
+      "positionMm": {
+        "x": 7375,
+        "z": 5425
+      },
+      "rotationDeg": 0,
+      "dimensionsMm": {
+        "width": 1650,
+        "depth": 3350
+      },
+      "visible": true,
+      "locked": false,
+      "showFill": true,
+      "showBoundary": true,
+      "showLabel": true,
+      "showDescription": false,
+      "annotationStyle": "floating",
+      "annotationPositionMm": {
+        "x": 0,
+        "z": 0
+      },
+      "annotationHeightMm": 1200,
+      "calloutAnchorMm": {
+        "x": 0,
+        "z": 0
+      },
+      "pinAnnotation": false,
+      "notes": ""
+    },
+    {
+      "id": "Z03",
+      "name": "Họp nội bộ ",
+      "type": "work",
+      "description": "",
+      "shapeType": "rectangle",
+      "color": "#f59e0b",
+      "opacity": 0.2,
+      "boundaryColor": "#f59e0b",
+      "boundaryWidth": 2,
+      "boundaryStyle": "dashed",
+      "positionMm": {
+        "x": 3900,
+        "z": 2000
+      },
+      "rotationDeg": 0,
+      "dimensionsMm": {
+        "width": 2900,
+        "depth": 3600
+      },
+      "visible": true,
+      "locked": false,
+      "showFill": true,
+      "showBoundary": true,
+      "showLabel": true,
+      "showDescription": false,
+      "annotationStyle": "floating",
+      "annotationPositionMm": {
+        "x": 0,
+        "z": 0
+      },
+      "annotationHeightMm": 0,
+      "calloutAnchorMm": {
+        "x": 0,
+        "z": 0
+      },
+      "pinAnnotation": false,
+      "notes": ""
+    },
+    {
+      "id": "Z04",
+      "name": "CNC Team",
+      "type": "research",
+      "description": "",
+      "shapeType": "rectangle",
+      "color": "#a855f7",
+      "opacity": 0.2,
+      "boundaryColor": "#a855f7",
+      "boundaryWidth": 2,
+      "boundaryStyle": "dashed",
+      "positionMm": {
+        "x": 8075,
+        "z": 2725
+      },
+      "rotationDeg": 0,
+      "dimensionsMm": {
+        "width": 1200,
+        "depth": 1800
+      },
+      "visible": true,
+      "locked": false,
+      "showFill": true,
+      "showBoundary": true,
+      "showLabel": true,
+      "showDescription": false,
+      "annotationStyle": "floating",
+      "annotationPositionMm": {
+        "x": 0,
+        "z": 0
+      },
+      "annotationHeightMm": 1200,
+      "calloutAnchorMm": {
+        "x": 0,
+        "z": 0
+      },
+      "pinAnnotation": false,
+      "notes": ""
+    }
+  ],
   "objects": [
     {
       "id": "T01",
@@ -52,9 +209,9 @@
         "height": 1800
       },
       "positionMm": {
-        "x": 8100,
+        "x": 8025,
         "y": 0,
-        "z": 3200
+        "z": 2525
       },
       "rotationDeg": {
         "x": 0,
@@ -68,7 +225,7 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=2550, z=7400, l=1000, w=900) -> center (3050, 0, 7850).",
-      "updatedAt": "2026-11-26T08:59:07.847Z",
+      "updatedAt": "2026-11-26T10:11:24.732Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -122,9 +279,9 @@
         "height": 750
       },
       "positionMm": {
-        "x": 7400,
+        "x": 7425,
         "y": 0,
-        "z": 1500
+        "z": 1350
       },
       "rotationDeg": {
         "x": 0,
@@ -138,7 +295,7 @@
       "locked": false,
       "visible": true,
       "notes": "Confirmed footprint top-left (x=900, z=6200, l=1200, w=1200) -> center (1500, 0, 6800).",
-      "updatedAt": "2026-11-26T08:44:53.079Z",
+      "updatedAt": "2026-11-26T10:11:14.987Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -242,7 +399,7 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T09:42:08.265Z",
+      "updatedAt": "2026-11-26T09:40:43.635Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -570,7 +727,7 @@
       "positionMm": {
         "x": 8200,
         "y": 0,
-        "z": 1300
+        "z": 1175
       },
       "rotationDeg": {
         "x": 0,
@@ -584,7 +741,7 @@
       "drawerCount": 5,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:42:55.544Z",
+      "updatedAt": "2026-11-26T10:11:17.207Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -776,13 +933,13 @@
         "height": 750
       },
       "positionMm": {
-        "x": 4300,
+        "x": 4000,
         "y": 0,
-        "z": 7800
+        "z": 7225
       },
       "rotationDeg": {
         "x": 0,
-        "y": 0,
+        "y": 180,
         "z": 0
       },
       "verificationStatus": "estimated",
@@ -796,7 +953,7 @@
       },
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T09:26:54.466Z",
+      "updatedAt": "2026-11-26T10:09:18.250Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -815,9 +972,9 @@
         "height": 750
       },
       "positionMm": {
-        "x": 5800,
+        "x": 5425,
         "y": 0,
-        "z": 7100
+        "z": 6975
       },
       "rotationDeg": {
         "x": 0,
@@ -835,7 +992,7 @@
       },
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:54:36.975Z",
+      "updatedAt": "2026-11-26T10:10:10.187Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -854,9 +1011,9 @@
         "height": 750
       },
       "positionMm": {
-        "x": 5800,
+        "x": 5425,
         "y": 0,
-        "z": 5000
+        "z": 4875
       },
       "rotationDeg": {
         "x": 0,
@@ -874,7 +1031,7 @@
       },
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:54:33.990Z",
+      "updatedAt": "2026-11-26T10:10:12.923Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -893,9 +1050,9 @@
         "height": 750
       },
       "positionMm": {
-        "x": 2200,
+        "x": 4000,
         "y": 0,
-        "z": 7800
+        "z": 8000
       },
       "rotationDeg": {
         "x": 0,
@@ -913,7 +1070,7 @@
       },
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T08:56:00.018Z",
+      "updatedAt": "2026-11-26T10:09:03.933Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -1553,6 +1710,275 @@
       "visible": true,
       "notes": "",
       "updatedAt": "2026-11-26T09:29:05.209Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-dmdaw8me",
+      "name": "Grey Office Desk #1 (Copy)",
+      "type": "glb_model",
+      "templateId": "desk_grey_panel",
+      "modelPath": "/assets/furniture/desk_grey_panel.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 1250,
+        "depth": 760,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 6800,
+        "y": 0,
+        "z": 7900
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 270,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D5D8DC",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T09:48:48.573Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-xfxe8eqi",
+      "name": "Blue Folding Chair (GLB) #1 (Copy) (Copy) (Copy) (Copy) (Copy) (Copy) (Copy)",
+      "type": "glb_model",
+      "templateId": "tpl-chair-blue-folding",
+      "modelPath": "/assets/furniture/chair_blue_folding.glb",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 600,
+        "height": 900
+      },
+      "positionMm": {
+        "x": 1100,
+        "y": 0,
+        "z": 2000
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#1E5299",
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T10:03:46.558Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-2hbatl31",
+      "name": "IntegratedDeskBench #1 (Copy) (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 4000,
+        "y": 0,
+        "z": 6450
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T10:09:23.043Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-2prtjsmc",
+      "name": "IntegratedDeskBench #1 (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 4000,
+        "y": 0,
+        "z": 5675
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T10:09:26.220Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-2yjvj8x8",
+      "name": "IntegratedDeskBench #1 (Copy) (Copy) (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 4000,
+        "y": 0,
+        "z": 4900
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T10:09:29.694Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-69bfk8bd",
+      "name": "IntegratedDeskBench #1 (Copy) (Copy)",
+      "type": "integrated_desk_bench",
+      "templateId": "IntegratedDeskBench",
+      "category": "furniture",
+      "dimensionsMm": {
+        "width": 2100,
+        "depth": 770,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 4000,
+        "y": 0,
+        "z": 4125
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9B477",
+      "zoneId": null,
+      "locked": false,
+      "integratedBenchParams": {
+        "benchHeightMm": 450,
+        "benchDepthMm": 250,
+        "woodThicknessMm": 25
+      },
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T10:10:42.974Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-7wsukmrh",
+      "name": "Bàn thí nghiệm khung thép xanh #1 (Copy)",
+      "type": "steel_workbench",
+      "templateId": "steel_workbench",
+      "category": "workbench",
+      "dimensionsMm": {
+        "width": 1550,
+        "depth": 850,
+        "height": 870
+      },
+      "positionMm": {
+        "x": 4275,
+        "y": 0,
+        "z": 9275
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#0869C8",
+      "mountingSurface": {
+        "id": "top",
+        "name": "Tabletop Mounting Surface",
+        "elevationMm": 870,
+        "boundsMm": {
+          "width": 1550,
+          "depth": 850
+        }
+      },
+      "zoneId": null,
+      "locked": false,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-11-26T10:11:57.618Z",
       "axisLock": {
         "x": false,
         "y": true,

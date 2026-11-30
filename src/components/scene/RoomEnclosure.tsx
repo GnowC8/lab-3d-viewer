@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
 import { Edges, Html, Line } from '@react-three/drei';
-import type { CameraMode, Point2DMm, RoomConfig } from '../../types/lab';
+import type { CameraMode, Point2DMm, RoomConfig, RoomDoorMetadata } from '../../types/lab';
 import { mmToM } from '../../utils/units';
 
 interface RoomEnclosureProps {
@@ -12,6 +13,148 @@ interface RoomEnclosureProps {
   showWalls: boolean;
   showLabels: boolean;
   onFloorClick: (pointM?: { x: number; y: number; z: number }) => void;
+}
+
+function InteractiveDoubleDoor({
+  door,
+  groupPos,
+  groupRot,
+  doorW,
+  doorH,
+  showLabels,
+  cameraMode,
+}: {
+  door: RoomDoorMetadata;
+  groupPos: [number, number, number];
+  groupRot: [number, number, number];
+  doorW: number;
+  doorH: number;
+  showLabels: boolean;
+  cameraMode: CameraMode;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const leftHingeRef = useRef<THREE.Group>(null);
+  const rightHingeRef = useRef<THREE.Group>(null);
+
+  const woodColor = door.color || '#7C4A2D';
+  const frameColor = '#5B341E';
+  const leafW = doorW / 2 - 0.025;
+  const glassW = leafW * 0.34;
+  const glassH = doorH * 0.62;
+  const glassCenterY = doorH * 0.56;
+
+  useFrame((_, delta) => {
+    const targetAngle = isOpen ? Math.PI * 0.46 : 0;
+    const speed = Math.min(1, delta * 7);
+    if (leftHingeRef.current) {
+      leftHingeRef.current.rotation.y = THREE.MathUtils.lerp(
+        leftHingeRef.current.rotation.y,
+        targetAngle,
+        speed
+      );
+    }
+    if (rightHingeRef.current) {
+      rightHingeRef.current.rotation.y = THREE.MathUtils.lerp(
+        rightHingeRef.current.rotation.y,
+        -targetAngle,
+        speed
+      );
+    }
+  });
+
+  return (
+    <group
+      position={groupPos}
+      rotation={groupRot}
+      onClick={(e) => {
+        e.stopPropagation();
+        setIsOpen((prev) => !prev);
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = 'auto';
+      }}
+    >
+      <mesh position={[0, doorH / 2, 0]} receiveShadow>
+        <boxGeometry args={[0.032, doorH, doorW]} />
+        <meshStandardMaterial color={frameColor} roughness={0.72} />
+        <Edges color="#3E2213" threshold={15} />
+      </mesh>
+
+      {[-1, 1].map((side) => {
+        const hingeZ = side * (doorW / 2 - 0.02);
+        const leafOffsetZ = -side * (leafW / 2);
+        return (
+          <group
+            key={side}
+            ref={side === -1 ? leftHingeRef : rightHingeRef}
+            position={[0.012, 0, hingeZ]}
+          >
+            <group position={[0, 0, leafOffsetZ]}>
+              <mesh position={[0, doorH / 2 - 0.015, 0]} castShadow receiveShadow>
+                <boxGeometry args={[0.024, doorH - 0.04, leafW - 0.01]} />
+                <meshStandardMaterial
+                  color={woodColor}
+                  roughness={0.65}
+                  metalness={0.05}
+                  emissive={hovered ? '#7C4A2D' : '#000000'}
+                  emissiveIntensity={hovered ? 0.18 : 0}
+                />
+                <Edges color={hovered ? '#0284c7' : '#4A2917'} threshold={15} />
+              </mesh>
+              <mesh position={[0.014, glassCenterY, 0]}>
+                <boxGeometry args={[0.008, glassH, glassW]} />
+                <meshStandardMaterial
+                  color="#BFDBFE"
+                  transparent
+                  opacity={0.55}
+                  roughness={0.12}
+                  metalness={0.15}
+                />
+                <Edges color="#4A2917" threshold={15} />
+              </mesh>
+              <mesh position={[0.024, 1.05, -side * (leafW * 0.34)]}>
+                <boxGeometry args={[0.016, 0.24, 0.016]} />
+                <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.2} />
+              </mesh>
+            </group>
+          </group>
+        );
+      })}
+
+      {(showLabels || hovered) && (
+        <Html
+          position={[0.14, cameraMode === 'top' ? 0.1 : doorH + 0.14, 0]}
+          center
+          style={{ pointerEvents: 'none' }}
+        >
+          <div
+            style={{
+              background: hovered ? 'rgba(2, 132, 199, 0.95)' : 'rgba(255, 255, 255, 0.94)',
+              border: hovered ? '1px solid #0284c7' : '1px solid #7C4A2D',
+              color: hovered ? '#ffffff' : '#5B341E',
+              padding: '1px 6px',
+              borderRadius: 4,
+              fontSize: 9.5,
+              fontFamily: 'monospace',
+              fontWeight: 700,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {hovered
+              ? `${door.id} — Click to ${isOpen ? 'Close' : 'Open'}`
+              : `${door.id} (${door.widthMm} mm)`}
+          </div>
+        </Html>
+      )}
+    </group>
+  );
 }
 
 /**
@@ -507,79 +650,17 @@ export function RoomEnclosure({
         const groupRot: [number, number, number] = isBack ? [0, -Math.PI / 2, 0] : [0, 0, 0];
 
         if (door.style === 'double_wood_glass') {
-          const woodColor = door.color || '#7C4A2D';
-          const frameColor = '#5B341E';
-          const leafW = doorW / 2 - 0.025;
-          const glassW = leafW * 0.34;
-          const glassH = doorH * 0.62;
-          const glassCenterY = doorH * 0.56;
-
           return (
-            <group key={door.id} position={groupPos} rotation={groupRot}>
-              {/* Outer dark-wood door casing */}
-              <mesh position={[0, doorH / 2, 0]} receiveShadow>
-                <boxGeometry args={[0.032, doorH, doorW]} />
-                <meshStandardMaterial color={frameColor} roughness={0.72} />
-                <Edges color="#3E2213" threshold={15} />
-              </mesh>
-
-              {/* Left & Right Wooden Door Leaves */}
-              {[-1, 1].map((side) => {
-                const leafZ = side * (leafW / 2 + 0.01);
-                return (
-                  <group key={side} position={[0.012, 0, leafZ]}>
-                    {/* Wood leaf */}
-                    <mesh position={[0, doorH / 2 - 0.015, 0]} castShadow receiveShadow>
-                      <boxGeometry args={[0.024, doorH - 0.04, leafW - 0.01]} />
-                      <meshStandardMaterial color={woodColor} roughness={0.65} metalness={0.05} />
-                      <Edges color="#4A2917" threshold={15} />
-                    </mesh>
-                    {/* Vertical vision glass pane */}
-                    <mesh position={[0.014, glassCenterY, 0]}>
-                      <boxGeometry args={[0.008, glassH, glassW]} />
-                      <meshStandardMaterial
-                        color="#BFDBFE"
-                        transparent
-                        opacity={0.55}
-                        roughness={0.12}
-                        metalness={0.15}
-                      />
-                      <Edges color="#4A2917" threshold={15} />
-                    </mesh>
-                    {/* Vertical metallic door handle */}
-                    <mesh position={[0.024, 1.05, -side * (leafW * 0.34)]}>
-                      <boxGeometry args={[0.016, 0.24, 0.016]} />
-                      <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.2} />
-                    </mesh>
-                  </group>
-                );
-              })}
-
-              {/* Door ID label */}
-              {showLabels && (
-                <Html
-                  position={[0.14, cameraMode === 'top' ? 0.1 : doorH + 0.14, 0]}
-                  center
-                  style={{ pointerEvents: 'none' }}
-                >
-                  <div
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.94)',
-                      border: '1px solid #7C4A2D',
-                      color: '#5B341E',
-                      padding: '1px 6px',
-                      borderRadius: 4,
-                      fontSize: 9.5,
-                      fontFamily: 'monospace',
-                      fontWeight: 700,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {door.id} ({door.widthMm} mm)
-                  </div>
-                </Html>
-              )}
-            </group>
+            <InteractiveDoubleDoor
+              key={door.id}
+              door={door}
+              groupPos={groupPos}
+              groupRot={groupRot}
+              doorW={doorW}
+              doorH={doorH}
+              showLabels={showLabels}
+              cameraMode={cameraMode}
+            />
           );
         }
 

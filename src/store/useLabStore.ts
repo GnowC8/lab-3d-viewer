@@ -3,6 +3,7 @@ import type {
   CameraMode,
   DimensionAnchor,
   DimensionMode,
+  EditorMode,
   InventoryFile,
   LabObject,
   LayoutData,
@@ -10,13 +11,20 @@ import type {
   ObjectLibraryFile,
   ObjectTemplate,
   PersistentDimension,
+  Point2DMm,
   RoomConfig,
   Rotation3Deg,
   SelectionTarget,
   TransformMode,
   Vector3Mm,
+  ViewerBundlePayload,
+  ViewerExportConfig,
   WorkspaceZone,
+  ZoneCreationTool,
+  ZoneViewMode,
+  ZoneVisibilitySettings,
 } from '../types/lab';
+import { computePolygonBBoxMm } from '../utils/zoneGeometry';
 import type { AlignmentGuide } from '../utils/geometryMath';
 import {
   fetchInventory,
@@ -59,7 +67,19 @@ interface LabStoreState {
   showZones: boolean;
   showStatusColors: boolean;
   showLabels: boolean;
+  liveMode: boolean;
   isDraggingTransform: boolean;
+
+  editorMode: EditorMode;
+  zoneCreationTool: ZoneCreationTool;
+  zoneVisibility: ZoneVisibilitySettings;
+  cameraFocusTarget: {
+    xMm: number;
+    yMm: number;
+    zMm: number;
+    spanMm: number;
+    tick: number;
+  } | null;
 
   smartDistanceEnabled: boolean;
   smartAlignmentEnabled: boolean;
@@ -79,11 +99,16 @@ interface LabStoreState {
   lastSyncMessage: string;
   lastSavedAt: string | null;
 
+  viewerMode: boolean;
+  viewerConfig: ViewerExportConfig | null;
+  embeddedAssets: Record<string, string>;
+
   past: HistorySnapshot[];
   future: HistorySnapshot[];
 
   // Lifecycle & live sync
   initialize: () => Promise<void>;
+  initViewerData: (payload: ViewerBundlePayload) => void;
   setSyncStatus: (status: SyncStatus, message?: string) => void;
   reloadFromDisk: (scope: 'room' | 'library' | 'inventory' | 'layout' | 'all', layoutId?: string) => Promise<void>;
   switchLayout: (layoutId: string) => Promise<void>;
@@ -109,6 +134,7 @@ interface LabStoreState {
       | 'smartAlignmentEnabled'
       | 'objectSnapEnabled'
       | 'showDimensions'
+      | 'liveMode'
   ) => void;
   setIsDraggingTransform: (dragging: boolean) => void;
   setDimToolActive: (active: boolean) => void;
@@ -137,8 +163,18 @@ interface LabStoreState {
   deleteObject: (id: string) => void;
   rotateObjectBy: (id: string, deltaDegY: number) => void;
 
-  // Zone mutations
+  // Zone mutations & view modes
+  setEditorMode: (mode: EditorMode) => void;
+  setZoneCreationTool: (tool: ZoneCreationTool) => void;
+  setZoneViewMode: (mode: ZoneViewMode) => void;
+  toggleZoneVisibilityFlag: (
+    key: 'showFill' | 'showBoundary' | 'showName' | 'showDescription' | 'showLegend'
+  ) => void;
+  focusCameraOnZone: (id: string) => void;
   addZone: () => void;
+  addRectangleZone: (bounds: { centerXMm: number; centerZMm: number; widthMm: number; depthMm: number }) => void;
+  addPolygonZone: (worldPointsMm: Point2DMm[]) => void;
+  duplicateZone: (id: string) => void;
   updateZone: (id: string, patch: Partial<WorkspaceZone>, pushHistory?: boolean) => void;
   deleteZone: (id: string) => void;
 
@@ -165,6 +201,7 @@ function cloneSnapshot(room: RoomConfig, layout: LayoutData): HistorySnapshot {
 
 export const useLabStore = create<LabStoreState>((set, get) => {
   const scheduleRoomSave = () => {
+    if (get().viewerMode) return;
     if (roomSaveTimer) clearTimeout(roomSaveTimer);
     set({ syncStatus: 'saving', lastSyncMessage: 'Saving room.json...' });
     roomSaveTimer = setTimeout(async () => {
@@ -185,6 +222,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
   };
 
   const scheduleLayoutSave = () => {
+    if (get().viewerMode) return;
     if (layoutSaveTimer) clearTimeout(layoutSaveTimer);
     set({ syncStatus: 'saving', lastSyncMessage: 'Saving layout...' });
     layoutSaveTimer = setTimeout(async () => {
@@ -229,7 +267,20 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     showZones: true,
     showStatusColors: false,
     showLabels: true,
+    liveMode: true,
     isDraggingTransform: false,
+
+    editorMode: 'object',
+    zoneCreationTool: 'none',
+    zoneVisibility: {
+      viewMode: 'overview',
+      showFill: true,
+      showBoundary: true,
+      showName: true,
+      showDescription: false,
+      showLegend: false,
+    },
+    cameraFocusTarget: null,
 
     smartDistanceEnabled: true,
     smartAlignmentEnabled: true,
@@ -244,8 +295,38 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     lastSyncMessage: 'Loading project data...',
     lastSavedAt: null,
 
+    viewerMode: false,
+    viewerConfig: null,
+    embeddedAssets: {},
+
     past: [],
     future: [],
+
+    initViewerData: (payload) => {
+      const { room, layout, config, embeddedAssets } = payload;
+      set({
+        loading: false,
+        error: null,
+        viewerMode: true,
+        viewerConfig: config,
+        embeddedAssets: embeddedAssets ?? {},
+        room,
+        layout: {
+          ...layout,
+          zones: Array.isArray(layout.zones) ? layout.zones : [],
+          dimensions: Array.isArray(layout.dimensions) ? layout.dimensions : [],
+        },
+        selection: { kind: 'room' },
+        cameraMode: config.defaultCameraView,
+        showLabels: config.defaultAnnotationVisibility,
+        editorMode: 'object',
+        zoneCreationTool: 'none',
+        dimToolActive: false,
+        syncStatus: 'synced',
+        lastSyncMessage: 'Read-only Viewer Mode',
+      });
+      get().setZoneViewMode(config.defaultZoneVisibility);
+    },
 
     initialize: async () => {
       set({ loading: true, error: null });
@@ -801,28 +882,204 @@ export const useLabStore = create<LabStoreState>((set, get) => {
       });
     },
 
+    setEditorMode: (mode) =>
+      set((state) => ({
+        editorMode: mode,
+        zoneCreationTool: mode === 'object' ? 'none' : state.zoneCreationTool,
+      })),
+
+    setZoneCreationTool: (tool) =>
+      set((state) => ({
+        zoneCreationTool: tool,
+        editorMode: tool !== 'none' ? 'zone' : state.editorMode,
+        cameraMode: tool !== 'none' ? 'top' : state.cameraMode,
+        dimToolActive: tool !== 'none' ? false : state.dimToolActive,
+        showZones: tool !== 'none' ? true : state.showZones,
+        zoneVisibility:
+          tool !== 'none' && state.zoneVisibility.viewMode === 'clean'
+            ? { ...state.zoneVisibility, viewMode: 'overview' }
+            : state.zoneVisibility,
+      })),
+
+    setZoneViewMode: (mode) =>
+      set((state) => {
+        if (mode === 'clean') {
+          return {
+            showZones: false,
+            zoneVisibility: {
+              ...state.zoneVisibility,
+              viewMode: 'clean',
+            },
+          };
+        }
+        if (mode === 'overview') {
+          return {
+            showZones: true,
+            zoneVisibility: {
+              ...state.zoneVisibility,
+              viewMode: 'overview',
+              showFill: true,
+              showBoundary: true,
+              showName: true,
+              showDescription: false,
+            },
+          };
+        }
+        if (mode === 'detail') {
+          return {
+            showZones: true,
+            zoneVisibility: {
+              ...state.zoneVisibility,
+              viewMode: 'detail',
+              showFill: true,
+              showBoundary: true,
+              showName: true,
+              showDescription: true,
+            },
+          };
+        }
+        return {
+          showZones: true,
+          zoneVisibility: {
+            ...state.zoneVisibility,
+            viewMode: 'selected',
+          },
+        };
+      }),
+
+    toggleZoneVisibilityFlag: (key) =>
+      set((state) => ({
+        zoneVisibility: {
+          ...state.zoneVisibility,
+          [key]: !state.zoneVisibility[key],
+        },
+      })),
+
+    focusCameraOnZone: (id) => {
+      const { layout } = get();
+      if (!layout) return;
+      const zone = layout.zones.find((z) => z.id === id);
+      if (!zone) return;
+      const spanMm = Math.max(zone.dimensionsMm.width, zone.dimensionsMm.depth, 1500);
+      set((state) => ({
+        selection: { kind: 'zone', id },
+        cameraFocusTarget: {
+          xMm: zone.positionMm.x,
+          yMm: 0,
+          zMm: zone.positionMm.z,
+          spanMm,
+          tick: (state.cameraFocusTarget?.tick ?? 0) + 1,
+        },
+      }));
+    },
+
     addZone: () => {
       const { room, layout } = get();
       if (!room || !layout) return;
       get().pushHistorySnapshot();
 
       const palette = ['#0ea5e9', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
+      const existingIds = new Set(layout.zones.map((z) => z.id));
+      let num = layout.zones.length + 1;
+      while (existingIds.has(`Z${String(num).padStart(2, '0')}`)) num++;
+      const id = `Z${String(num).padStart(2, '0')}`;
       const idx = layout.zones.length;
+      const color = palette[idx % palette.length];
+
       const zone: WorkspaceZone = {
-        id: generateId('zone'),
-        name: `Zone ${idx + 1}`,
-        color: palette[idx % palette.length],
-        opacity: 0.22,
+        id,
+        name: `Khu vực ${num}`,
+        type: 'work',
+        description: '',
+        shapeType: 'rectangle',
+        color,
+        opacity: 0.2,
+        boundaryColor: color,
+        boundaryWidth: 2,
+        boundaryStyle: 'dashed',
         positionMm: {
           x: Math.round(room.dimensionsMm.widthX * 0.25 + (idx % 3) * 400),
           z: Math.round(room.dimensionsMm.depthZ * 0.25 + (idx % 3) * 400),
         },
+        rotationDeg: 0,
         dimensionsMm: {
           width: 2400,
           depth: 1800,
         },
         visible: true,
         locked: false,
+        showFill: true,
+        showBoundary: true,
+        showLabel: true,
+        showDescription: false,
+        annotationStyle: 'floating',
+        annotationPositionMm: { x: 0, z: 0 },
+        annotationHeightMm: 1200,
+        calloutAnchorMm: { x: 0, z: 0 },
+        pinAnnotation: false,
+        notes: '',
+      };
+
+      set((state) => ({
+        layout: {
+          ...layout,
+          zones: [...layout.zones, zone],
+          updatedAt: new Date().toISOString(),
+        },
+        selection: { kind: 'zone', id: zone.id },
+        editorMode: 'zone',
+        showZones: true,
+        zoneVisibility:
+          state.zoneVisibility.viewMode === 'clean'
+            ? { ...state.zoneVisibility, viewMode: 'overview' }
+            : state.zoneVisibility,
+      }));
+      scheduleLayoutSave();
+    },
+
+    addRectangleZone: (bounds) => {
+      const { layout } = get();
+      if (!layout) return;
+      get().pushHistorySnapshot();
+
+      const palette = ['#0ea5e9', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
+      const existingIds = new Set(layout.zones.map((z) => z.id));
+      let num = layout.zones.length + 1;
+      while (existingIds.has(`Z${String(num).padStart(2, '0')}`)) num++;
+      const id = `Z${String(num).padStart(2, '0')}`;
+      const color = palette[layout.zones.length % palette.length];
+
+      const zone: WorkspaceZone = {
+        id,
+        name: `Khu vực ${num}`,
+        type: 'work',
+        description: '',
+        shapeType: 'rectangle',
+        color,
+        opacity: 0.2,
+        boundaryColor: color,
+        boundaryWidth: 2,
+        boundaryStyle: 'dashed',
+        positionMm: {
+          x: Math.round(bounds.centerXMm),
+          z: Math.round(bounds.centerZMm),
+        },
+        rotationDeg: 0,
+        dimensionsMm: {
+          width: Math.max(300, Math.round(bounds.widthMm)),
+          depth: Math.max(300, Math.round(bounds.depthMm)),
+        },
+        visible: true,
+        locked: false,
+        showFill: true,
+        showBoundary: true,
+        showLabel: true,
+        showDescription: false,
+        annotationStyle: 'floating',
+        annotationPositionMm: { x: 0, z: 0 },
+        annotationHeightMm: 1200,
+        calloutAnchorMm: { x: 0, z: 0 },
+        pinAnnotation: false,
         notes: '',
       };
 
@@ -833,6 +1090,111 @@ export const useLabStore = create<LabStoreState>((set, get) => {
           updatedAt: new Date().toISOString(),
         },
         selection: { kind: 'zone', id: zone.id },
+        zoneCreationTool: 'none',
+        editorMode: 'zone',
+        showZones: true,
+      });
+      scheduleLayoutSave();
+    },
+
+    addPolygonZone: (worldPointsMm) => {
+      const { layout } = get();
+      if (!layout || worldPointsMm.length < 3) return;
+      get().pushHistorySnapshot();
+
+      const palette = ['#0ea5e9', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
+      const existingIds = new Set(layout.zones.map((z) => z.id));
+      let num = layout.zones.length + 1;
+      while (existingIds.has(`Z${String(num).padStart(2, '0')}`)) num++;
+      const id = `Z${String(num).padStart(2, '0')}`;
+      const color = palette[layout.zones.length % palette.length];
+
+      const bbox = computePolygonBBoxMm(worldPointsMm);
+      const localVertices = worldPointsMm.map((p) => ({
+        x: Math.round(p.x - bbox.centerX),
+        z: Math.round(p.z - bbox.centerZ),
+      }));
+
+      const zone: WorkspaceZone = {
+        id,
+        name: `Khu vực ${num}`,
+        type: 'work',
+        description: '',
+        shapeType: 'polygon',
+        color,
+        opacity: 0.2,
+        boundaryColor: color,
+        boundaryWidth: 2,
+        boundaryStyle: 'dashed',
+        positionMm: {
+          x: Math.round(bbox.centerX),
+          z: Math.round(bbox.centerZ),
+        },
+        rotationDeg: 0,
+        dimensionsMm: {
+          width: Math.max(300, bbox.width),
+          depth: Math.max(300, bbox.depth),
+        },
+        verticesMm: localVertices,
+        visible: true,
+        locked: false,
+        showFill: true,
+        showBoundary: true,
+        showLabel: true,
+        showDescription: false,
+        annotationStyle: 'floating',
+        annotationPositionMm: { x: 0, z: 0 },
+        annotationHeightMm: 1200,
+        calloutAnchorMm: { x: 0, z: 0 },
+        pinAnnotation: false,
+        notes: '',
+      };
+
+      set({
+        layout: {
+          ...layout,
+          zones: [...layout.zones, zone],
+          updatedAt: new Date().toISOString(),
+        },
+        selection: { kind: 'zone', id: zone.id },
+        zoneCreationTool: 'none',
+        editorMode: 'zone',
+        showZones: true,
+      });
+      scheduleLayoutSave();
+    },
+
+    duplicateZone: (id) => {
+      const { layout } = get();
+      if (!layout) return;
+      const source = layout.zones.find((z) => z.id === id);
+      if (!source) return;
+      get().pushHistorySnapshot();
+
+      const existingIds = new Set(layout.zones.map((z) => z.id));
+      let num = layout.zones.length + 1;
+      while (existingIds.has(`Z${String(num).padStart(2, '0')}`)) num++;
+      const newId = `Z${String(num).padStart(2, '0')}`;
+
+      const copy: WorkspaceZone = {
+        ...structuredClone(source),
+        id: newId,
+        name: `${source.name} (Copy)`,
+        positionMm: {
+          x: source.positionMm.x + 400,
+          z: source.positionMm.z + 400,
+        },
+        locked: false,
+      };
+
+      set({
+        layout: {
+          ...layout,
+          zones: [...layout.zones, copy],
+          updatedAt: new Date().toISOString(),
+        },
+        selection: { kind: 'zone', id: copy.id },
+        editorMode: 'zone',
         showZones: true,
       });
       scheduleLayoutSave();
@@ -845,15 +1207,27 @@ export const useLabStore = create<LabStoreState>((set, get) => {
 
       const zones = layout.zones.map((z) => {
         if (z.id !== id) return z;
+        const nextVertices = patch.verticesMm ?? z.verticesMm;
+        let nextDimensions = patch.dimensionsMm
+          ? {
+              width: Math.max(300, patch.dimensionsMm.width),
+              depth: Math.max(300, patch.dimensionsMm.depth),
+            }
+          : z.dimensionsMm;
+
+        if (patch.verticesMm && patch.verticesMm.length >= 3) {
+          const bbox = computePolygonBBoxMm(patch.verticesMm);
+          nextDimensions = {
+            width: Math.max(300, bbox.width),
+            depth: Math.max(300, bbox.depth),
+          };
+        }
+
         return {
           ...z,
           ...patch,
-          dimensionsMm: patch.dimensionsMm
-            ? {
-                width: Math.max(300, patch.dimensionsMm.width),
-                depth: Math.max(300, patch.dimensionsMm.depth),
-              }
-            : z.dimensionsMm,
+          verticesMm: nextVertices,
+          dimensionsMm: nextDimensions,
         };
       });
 
@@ -944,6 +1318,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
         nextLayout = {
           ...layout,
           ...parsed.layout,
+          zones: Array.isArray(parsed.layout.zones) ? parsed.layout.zones : [],
           layoutId: layout.layoutId,
           updatedAt: new Date().toISOString(),
         };
@@ -951,6 +1326,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
         nextLayout = {
           ...layout,
           ...parsed,
+          zones: Array.isArray(parsed.zones) ? parsed.zones : [],
           layoutId: layout.layoutId,
           updatedAt: new Date().toISOString(),
         };

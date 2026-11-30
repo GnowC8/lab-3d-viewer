@@ -1,7 +1,11 @@
 node_modules/
 dist/
+dist-viewer/
+deploy-viewer/
+lab_layout_viewer.html
 .vite/
 *.local
+*.tmp
 .DS_Store
 Thumbs.db
 *.log

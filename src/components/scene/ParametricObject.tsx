@@ -1,5 +1,6 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
 import { Edges, Html, TransformControls, useGLTF } from '@react-three/drei';
 import type {
   BowlFeederParams,
@@ -53,7 +54,9 @@ function GlbModelBody({
   bladeColor?: string;
   bodyColor?: string;
 }) {
-  const gltf = useGLTF(modelPath);
+  const embeddedAssets = useLabStore((s) => s.embeddedAssets);
+  const resolvedModelPath = embeddedAssets[modelPath] || modelPath;
+  const gltf = useGLTF(resolvedModelPath);
 
   const { clonedScene, scale } = useMemo(() => {
     const clone = gltf.scene.clone(true);
@@ -1217,17 +1220,124 @@ function DenfordMiracPcBody({
   );
 }
 
+let cachedTvDashboardTex: THREE.CanvasTexture | null = null;
+
+function getTvDashboardTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  if (cachedTvDashboardTex) return cachedTvDashboardTex;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 340;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  // Dark UI dashboard background
+  const grad = ctx.createLinearGradient(0, 0, 512, 340);
+  grad.addColorStop(0, '#0f172a');
+  grad.addColorStop(1, '#1e293b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 340);
+
+  // Header bar
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(0, 0, 512, 42);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('MECHATRONICS LAB — LIVE MONITOR', 18, 27);
+
+  // Left card: CNC Telemetry
+  ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(18, 60, 228, 125);
+  ctx.strokeRect(18, 60, 228, 125);
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('CNC M01 • RUNNING', 30, 84);
+  ctx.fillStyle = '#22c55e';
+  ctx.beginPath();
+  ctx.arc(224, 79, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '13px monospace';
+  ctx.fillText('Spindle : 12,000 RPM', 30, 114);
+  ctx.fillText('Feedrate: 850 mm/min', 30, 138);
+  ctx.fillText('Progress: 74%', 30, 162);
+
+  // Progress bar
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(30, 170, 200, 7);
+  ctx.fillStyle = '#22c55e';
+  ctx.fillRect(30, 170, 148, 7);
+
+  // Right card: Zone Status
+  ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+  ctx.strokeStyle = '#475569';
+  ctx.fillRect(264, 60, 230, 125);
+  ctx.strokeRect(264, 60, 230, 125);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('FUNCTIONAL ZONES', 278, 84);
+  const zones = [
+    ['Z01 Workspace', '#0ea5e9'],
+    ['Z02 VBF Team', '#10b981'],
+    ['Z03 Meeting', '#f59e0b'],
+    ['Z04 CNC Team', '#a855f7'],
+  ];
+  zones.forEach(([label, col], i) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(278, 100 + i * 20, 10, 10);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(label, 296, 109 + i * 20);
+  });
+
+  // Bottom bar: Floor layout wireframe preview
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+  ctx.strokeStyle = '#334155';
+  ctx.fillRect(18, 200, 476, 120);
+  ctx.strokeRect(18, 200, 476, 120);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+  for (let gx = 34; gx < 480; gx += 28) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 208);
+    ctx.lineTo(gx, 312);
+    ctx.stroke();
+  }
+  for (let gy = 212; gy < 312; gy += 24) {
+    ctx.beginPath();
+    ctx.moveTo(26, gy);
+    ctx.lineTo(486, gy);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12px monospace';
+  ctx.fillText('LAB FLOOR: 9850 x 8650 mm • REALTIME 3D PLANNER', 32, 265);
+
+  cachedTvDashboardTex = new THREE.CanvasTexture(canvas);
+  cachedTvDashboardTex.colorSpace = THREE.SRGBColorSpace;
+  return cachedTvDashboardTex;
+}
+
 function OpenFrameCncBody({
   w,
   h,
   d,
   overrideColor,
+  liveMode = false,
 }: {
   w: number;
   h: number;
   d: number;
   overrideColor?: string;
+  liveMode?: boolean;
 }) {
+  const carriageRef = useRef<THREE.Group>(null);
+  const toolRef = useRef<THREE.Mesh>(null);
+  const beaconMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const creamMat = useMemo(
     () => getCachedDeskMaterial(overrideColor || '#D4C997', false, 0.48, 0.25),
     [overrideColor]
@@ -1265,6 +1375,21 @@ function OpenFrameCncBody({
   const tableD = d * 0.62;
   const tableH = 0.045;
   const tableY = cabTopY + 0.085;
+
+  useFrame((state, delta) => {
+    if (!liveMode) return;
+    const t = state.clock.elapsedTime;
+    if (carriageRef.current) {
+      carriageRef.current.position.x = Math.sin(t * 1.4) * (beamW * 0.22);
+      carriageRef.current.position.y = beamY - 0.06 + Math.sin(t * 2.8) * 0.018;
+    }
+    if (toolRef.current) {
+      toolRef.current.rotation.y += delta * 18;
+    }
+    if (beaconMatRef.current) {
+      beaconMatRef.current.emissiveIntensity = 0.55 + Math.sin(t * 4) * 0.35;
+    }
+  });
 
   return (
     <group>
@@ -1409,7 +1534,7 @@ function OpenFrameCncBody({
       </mesh>
 
       {/* Z-Axis Carriage, Vertical Spindle Motor & Cutting Tool */}
-      <group position={[0, beamY - 0.06, gantryZ + colD * 0.62]}>
+      <group ref={carriageRef} position={[0, beamY - 0.06, gantryZ + colD * 0.62]}>
         <mesh material={creamMat} position={[0, 0.04, 0]} castShadow>
           <boxGeometry args={[0.18, 0.34, 0.11]} />
           <Edges color="#8C835D" threshold={15} />
@@ -1426,10 +1551,21 @@ function OpenFrameCncBody({
         <mesh material={darkMat} position={[0, -0.19, 0.06]}>
           <cylinderGeometry args={[0.024, 0.018, 0.045, 12]} />
         </mesh>
-        <mesh material={silverMat} position={[0, -0.245, 0.06]}>
+        <mesh ref={toolRef} material={silverMat} position={[0, -0.245, 0.06]}>
           <cylinderGeometry args={[0.006, 0.004, 0.07, 10]} />
         </mesh>
       </group>
+
+      {/* Running Status Beacon on Gantry */}
+      <mesh position={[colX, h + 0.028, gantryZ]}>
+        <cylinderGeometry args={[0.02, 0.02, 0.055, 12]} />
+        <meshStandardMaterial
+          ref={beaconMatRef}
+          color={liveMode ? '#22c55e' : '#64748b'}
+          emissive={liveMode ? '#16a34a' : '#000000'}
+          emissiveIntensity={liveMode ? 0.7 : 0}
+        />
+      </mesh>
 
       {/* Black Stepper Motors (X-axis & Y-axis) */}
       <mesh
@@ -1463,9 +1599,11 @@ function OpenFrameCncBody({
 function ParametricGeometryBody({
   obj,
   baseColor,
+  liveMode,
 }: {
   obj: LabObject;
   baseColor: string;
+  liveMode: boolean;
 }) {
   const w = mmToM(obj.dimensionsMm.width);
   const d = mmToM(obj.dimensionsMm.depth);
@@ -1611,6 +1749,7 @@ function ParametricGeometryBody({
         h={h}
         d={d}
         overrideColor={baseColor !== obj.color ? baseColor : undefined}
+        liveMode={liveMode}
       />
     );
   }
@@ -1735,10 +1874,22 @@ function ParametricGeometryBody({
           <meshStandardMaterial color={baseColor} roughness={0.4} metalness={0.35} />
           <Edges color="#0F172A" threshold={15} />
         </mesh>
-        {/* Matte dark TV display screen on local +Z face */}
+        {/* Matte dark TV display screen / Live Monitor Dashboard on local +Z face */}
         <mesh position={[0, screenCenterY, 0.02 + screenThick / 2 + 0.004]}>
           <boxGeometry args={[w - 0.04, screenH - 0.04, 0.006]} />
-          <meshStandardMaterial color="#111827" roughness={0.18} metalness={0.3} />
+          {liveMode ? (
+            <meshStandardMaterial
+              color="#ffffff"
+              map={getTvDashboardTexture()}
+              emissive="#ffffff"
+              emissiveMap={getTvDashboardTexture()}
+              emissiveIntensity={0.35}
+              roughness={0.22}
+              metalness={0.15}
+            />
+          ) : (
+            <meshStandardMaterial color="#111827" roughness={0.18} metalness={0.3} />
+          )}
         </mesh>
       </group>
     );
@@ -1833,7 +1984,11 @@ export function ParametricObject({
     z: Boolean(obj.axisLock?.z),
   };
   const allAxesLocked = axisLock.x && axisLock.y && axisLock.z;
+  const viewerMode = useLabStore((s) => s.viewerMode);
+  const liveMode = useLabStore((s) => s.liveMode);
+  const [hovered, setHovered] = useState(false);
   const showGizmo =
+    !viewerMode &&
     selected &&
     !obj.locked &&
     (transformMode === 'rotate' || (transformMode === 'translate' && !allAxesLocked));
@@ -1916,32 +2071,41 @@ export function ParametricObject({
           e.stopPropagation();
           onSelect(obj.id);
         }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          setHovered(false);
+          document.body.style.cursor = 'auto';
+        }}
       >
-        <ParametricGeometryBody obj={obj} baseColor={baseColor} />
+        <ParametricGeometryBody obj={obj} baseColor={baseColor} liveMode={liveMode} />
 
-        {/* Selection Bounding Wireframe */}
-        {selected && (
+        {/* Selection or Hover Bounding Wireframe */}
+        {(selected || hovered) && (
           <mesh position={[0, h / 2, 0]}>
             <boxGeometry args={[w + 0.025, h + 0.025, d + 0.025]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            <Edges color="#0284C7" threshold={15} />
+            <Edges color={selected ? '#0284C7' : '#38BDF8'} threshold={15} />
           </mesh>
         )}
 
-        {/* Selected floating label */}
-        {selected && showLabels && (
+        {/* Selected or Hovered floating label */}
+        {(selected || hovered) && showLabels && (
           <Html position={[0, h + 0.18, 0]} center style={{ pointerEvents: 'none' }}>
             <div
               style={{
-                background: 'rgba(255, 255, 255, 0.95)',
-                border: '1px solid #0284C7',
-                color: '#0F172A',
+                background: selected ? 'rgba(255, 255, 255, 0.96)' : 'rgba(15, 23, 42, 0.9)',
+                border: selected ? '1px solid #0284C7' : '1px solid #38BDF8',
+                color: selected ? '#0F172A' : '#F8FAFC',
                 padding: '2px 7px',
                 borderRadius: 4,
                 fontSize: 10.5,
                 fontFamily: 'monospace',
                 fontWeight: 600,
-                boxShadow: '0 2px 6px rgba(15, 23, 42, 0.12)',
+                boxShadow: '0 2px 6px rgba(15, 23, 42, 0.14)',
                 whiteSpace: 'nowrap',
               }}
             >

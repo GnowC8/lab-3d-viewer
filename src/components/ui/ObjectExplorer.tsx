@@ -2,36 +2,58 @@ import { useMemo, useState } from 'react';
 import {
   Box,
   Copy,
+  Crosshair,
   Eye,
   EyeOff,
   Home,
   Layers,
   Lock,
+  MoreVertical,
+  Pentagon,
   Plus,
+  Square,
   Trash2,
   Unlock,
 } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
+import { computeZoneAreaM2, getZoneTypeLabel } from '../../utils/zoneGeometry';
 
 export function ObjectExplorer() {
-  const [activeTab, setActiveTab] = useState<'explorer' | 'library'>('explorer');
+  const [activeTab, setActiveTab] = useState<'explorer' | 'zones' | 'library'>('explorer');
   const [search, setSearch] = useState('');
+  const [openMenuZoneId, setOpenMenuZoneId] = useState<string | null>(null);
 
   const room = useLabStore((s) => s.room);
   const layout = useLabStore((s) => s.layout);
   const library = useLabStore((s) => s.library);
   const selection = useLabStore((s) => s.selection);
+  const zoneCreationTool = useLabStore((s) => s.zoneCreationTool);
 
   const setSelection = useLabStore((s) => s.setSelection);
+  const setEditorMode = useLabStore((s) => s.setEditorMode);
+  const setZoneCreationTool = useLabStore((s) => s.setZoneCreationTool);
+  const focusCameraOnZone = useLabStore((s) => s.focusCameraOnZone);
   const addObjectFromTemplate = useLabStore((s) => s.addObjectFromTemplate);
   const updateObject = useLabStore((s) => s.updateObject);
   const duplicateObject = useLabStore((s) => s.duplicateObject);
   const deleteObject = useLabStore((s) => s.deleteObject);
   const addZone = useLabStore((s) => s.addZone);
+  const duplicateZone = useLabStore((s) => s.duplicateZone);
   const updateZone = useLabStore((s) => s.updateZone);
   const deleteZone = useLabStore((s) => s.deleteZone);
 
   const query = search.trim().toLowerCase();
+
+  const filteredZones = useMemo(() => {
+    if (!layout) return [];
+    if (!query) return layout.zones;
+    return layout.zones.filter(
+      (z) =>
+        z.id.toLowerCase().includes(query) ||
+        z.name.toLowerCase().includes(query) ||
+        (z.type ?? '').toLowerCase().includes(query)
+    );
+  }, [layout, query]);
 
   const filteredObjects = useMemo(() => {
     if (!layout) return [];
@@ -60,27 +82,246 @@ export function ObjectExplorer() {
       <div className="panel-tabs">
         <button
           className={`panel-tab ${activeTab === 'explorer' ? 'active' : ''}`}
-          onClick={() => setActiveTab('explorer')}
+          onClick={() => {
+            setActiveTab('explorer');
+            setEditorMode('object');
+          }}
         >
-          Object Explorer
+          Objects
+        </button>
+        <button
+          className={`panel-tab ${activeTab === 'zones' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('zones');
+            setEditorMode('zone');
+          }}
+        >
+          Zones ({layout?.zones.length ?? 0})
         </button>
         <button
           className={`panel-tab ${activeTab === 'library' ? 'active' : ''}`}
           onClick={() => setActiveTab('library')}
         >
-          Object Library
+          Library
         </button>
       </div>
 
       <div className="panel-scroll">
         <input
           className="search-input"
-          placeholder={activeTab === 'explorer' ? 'Filter scene objects...' : 'Search templates...'}
+          placeholder={
+            activeTab === 'explorer'
+              ? 'Filter scene objects...'
+              : activeTab === 'zones'
+              ? 'Filter zones by ID or name...'
+              : 'Search templates...'
+          }
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        {activeTab === 'explorer' ? (
+        {activeTab === 'zones' ? (
+          <div className="explorer-section">
+            <div className="explorer-section-head">
+              <span>Zone Manager ({filteredZones.length})</span>
+              <button className="icon-btn" title="Quick Add Zone" onClick={addZone}>
+                <Plus size={14} />
+              </button>
+            </div>
+
+            <div className="prop-grid-2" style={{ marginBottom: 8 }}>
+              <button
+                type="button"
+                className={`axis-quick-btn ${zoneCreationTool === 'rectangle' ? 'preset-active' : ''}`}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
+                onClick={() =>
+                  setZoneCreationTool(zoneCreationTool === 'rectangle' ? 'none' : 'rectangle')
+                }
+              >
+                <Square size={12} />
+                <span>Rectangle</span>
+              </button>
+              <button
+                type="button"
+                className={`axis-quick-btn ${zoneCreationTool === 'polygon' ? 'preset-active' : ''}`}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
+                onClick={() =>
+                  setZoneCreationTool(zoneCreationTool === 'polygon' ? 'none' : 'polygon')
+                }
+              >
+                <Pentagon size={12} />
+                <span>Polygon</span>
+              </button>
+            </div>
+
+            {filteredZones.length > 0 ? (
+              filteredZones.map((zone) => {
+                const areaM2 = computeZoneAreaM2(zone);
+                const isSelected = selection?.kind === 'zone' && selection.id === zone.id;
+                const menuOpen = openMenuZoneId === zone.id;
+                return (
+                  <div
+                    key={zone.id}
+                    className={`explorer-item ${isSelected ? 'selected' : ''}`}
+                    style={{ position: 'relative' }}
+                    onClick={() => {
+                      setEditorMode('zone');
+                      setSelection({ kind: 'zone', id: zone.id });
+                      setOpenMenuZoneId(null);
+                    }}
+                  >
+                    <div className="explorer-item-main">
+                      <span
+                        style={{
+                          width: 11,
+                          height: 11,
+                          borderRadius: 3,
+                          background: zone.color,
+                          border: '1px solid rgba(15,23,42,0.2)',
+                          flexShrink: 0,
+                        }}
+                      />
+                      <div style={{ minWidth: 0 }}>
+                        <div className="explorer-item-name">
+                          <span style={{ fontFamily: 'monospace', fontSize: 10.5, marginRight: 5 }}>
+                            {zone.id}
+                          </span>
+                          {zone.name}
+                        </div>
+                        <div className="explorer-item-sub">
+                          {areaM2.toFixed(2)} m² • {zone.shapeType === 'polygon' ? 'Polygon' : 'Rect'} •{' '}
+                          {getZoneTypeLabel(zone.type).split(' ')[0]}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                      <button
+                        className="icon-btn"
+                        title={zone.visible ? 'Hide zone' : 'Show zone'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          updateZone(zone.id, { visible: !zone.visible }, false);
+                        }}
+                      >
+                        {zone.visible ? <Eye size={12} /> : <EyeOff size={12} />}
+                      </button>
+                      <button
+                        className="icon-btn"
+                        title={zone.locked ? 'Unlock zone' : 'Lock zone'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          updateZone(zone.id, { locked: !zone.locked }, false);
+                        }}
+                      >
+                        {zone.locked ? <Lock size={12} color="#f59e0b" /> : <Unlock size={12} />}
+                      </button>
+                      <button
+                        className="icon-btn"
+                        title="Zone actions"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenMenuZoneId(menuOpen ? null : zone.id);
+                        }}
+                      >
+                        <MoreVertical size={12} />
+                      </button>
+                    </div>
+
+                    {menuOpen && (
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        style={{
+                          position: 'absolute',
+                          right: 6,
+                          top: '100%',
+                          zIndex: 50,
+                          background: '#ffffff',
+                          border: '1px solid #cbd5e1',
+                          borderRadius: 6,
+                          boxShadow: '0 6px 16px rgba(15, 23, 42, 0.14)',
+                          padding: 4,
+                          minWidth: 145,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 2,
+                        }}
+                      >
+                        <button
+                          type="button"
+                          className="axis-quick-btn"
+                          style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: 6 }}
+                          onClick={() => {
+                            focusCameraOnZone(zone.id);
+                            setOpenMenuZoneId(null);
+                          }}
+                        >
+                          <Crosshair size={12} /> Focus Camera
+                        </button>
+                        <button
+                          type="button"
+                          className="axis-quick-btn"
+                          style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: 6 }}
+                          onClick={() => {
+                            duplicateZone(zone.id);
+                            setOpenMenuZoneId(null);
+                          }}
+                        >
+                          <Copy size={12} /> Duplicate Zone
+                        </button>
+                        <button
+                          type="button"
+                          className="axis-quick-btn"
+                          style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: 6 }}
+                          onClick={() => {
+                            updateZone(zone.id, { visible: !zone.visible }, false);
+                            setOpenMenuZoneId(null);
+                          }}
+                        >
+                          {zone.visible ? <EyeOff size={12} /> : <Eye size={12} />}
+                          {zone.visible ? 'Hide Zone' : 'Show Zone'}
+                        </button>
+                        <button
+                          type="button"
+                          className="axis-quick-btn"
+                          style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: 6 }}
+                          onClick={() => {
+                            updateZone(zone.id, { locked: !zone.locked }, false);
+                            setOpenMenuZoneId(null);
+                          }}
+                        >
+                          {zone.locked ? <Unlock size={12} /> : <Lock size={12} />}
+                          {zone.locked ? 'Unlock Zone' : 'Lock Zone'}
+                        </button>
+                        <button
+                          type="button"
+                          className="axis-quick-btn"
+                          style={{
+                            textAlign: 'left',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            color: '#dc2626',
+                          }}
+                          onClick={() => {
+                            deleteZone(zone.id);
+                            setOpenMenuZoneId(null);
+                          }}
+                        >
+                          <Trash2 size={12} /> Delete Zone
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            ) : (
+              <div className="empty-hint">
+                No zones yet. Use Rectangle, Polygon, or + to create a functional zone.
+              </div>
+            )}
+          </div>
+        ) : activeTab === 'explorer' ? (
           <>
             {/* Room Root */}
             <div className="explorer-section">

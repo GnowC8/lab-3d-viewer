@@ -258,6 +258,93 @@ app.delete('/api/layouts/:layoutId', async (req, res) => {
   }
 });
 
+// Export standalone single-file HTML Viewer (works offline via file://)
+app.post('/api/export-viewer', async (req, res) => {
+  try {
+    const { room, layout, config } = req.body as {
+      room: unknown;
+      layout: { objects?: Array<{ modelPath?: string }> };
+      config: { projectTitle?: string };
+    };
+    if (!room || !layout || !config) {
+      res.status(400).json({ error: 'Missing room, layout, or config payload' });
+      return;
+    }
+
+    const viewerDir = path.join(ROOT_DIR, 'dist-viewer');
+    const jsPath = path.join(viewerDir, 'viewer.iife.js');
+    const cssPath = path.join(viewerDir, 'viewer.css');
+
+    let jsBundle: string;
+    let cssBundle = '';
+    try {
+      jsBundle = await fs.readFile(jsPath, 'utf-8');
+    } catch {
+      res.status(500).json({
+        error: 'Viewer bundle not found. Please run "npm run build:viewer" first.',
+      });
+      return;
+    }
+    try {
+      cssBundle = await fs.readFile(cssPath, 'utf-8');
+    } catch {
+      cssBundle = '';
+    }
+
+    // Embed any referenced GLB assets as base64 data URIs so file:// works offline
+    const embeddedAssets: Record<string, string> = {};
+    const assetsRoot = path.join(ROOT_DIR, 'assets');
+    const objects = Array.isArray(layout.objects) ? layout.objects : [];
+    for (const obj of objects) {
+      const mp = obj.modelPath;
+      if (mp && mp.startsWith('/assets/') && !embeddedAssets[mp]) {
+        const rel = mp.replace(/^\/assets\//, '');
+        const abs = path.resolve(assetsRoot, rel);
+        if (abs.startsWith(assetsRoot)) {
+          try {
+            const buf = await fs.readFile(abs);
+            embeddedAssets[mp] = `data:model/gltf-binary;base64,${buf.toString('base64')}`;
+          } catch {
+            // Skip missing optional asset
+          }
+        }
+      }
+    }
+
+    const safeEscapeScript = (s: string) => s.replace(/<\/script/gi, '<\\/script');
+    const safeTitle = String(config.projectTitle || 'Lab 3D Layout Viewer')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const payloadJson = safeEscapeScript(
+      JSON.stringify({ room, layout, config, embeddedAssets })
+    );
+    const safeJs = safeEscapeScript(jsBundle);
+
+    const html = `<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${safeTitle}</title>
+    <style>${cssBundle}</style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>window.__LAB_VIEWER_DATA__ = ${payloadJson};</script>
+    <script>${safeJs}</script>
+  </body>
+</html>
+`;
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="lab_layout_viewer.html"');
+    res.send(html);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to export standalone viewer', details: String(err) });
+  }
+});
+
 // Watch data directory for external changes (e.g. Agent editing JSON files)
 const watcher = chokidar.watch(DATA_DIR, {
   ignoreInitial: true,

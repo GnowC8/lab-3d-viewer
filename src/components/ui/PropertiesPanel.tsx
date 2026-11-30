@@ -15,7 +15,17 @@ import type {
   DoubleDoorCabinetParams,
   PositionVerificationStatus,
   VerificationStatus,
+  ZoneAnnotationStyle,
+  ZoneBoundaryStyle,
+  ZoneType,
 } from '../../types/lab';
+import {
+  ZONE_TYPE_LABELS,
+  computeZoneAreaM2,
+  computeZonePerimeterM,
+  getZoneLocalPolygonMm,
+  isPolygonSelfIntersecting,
+} from '../../utils/zoneGeometry';
 
 type ActiveDeskPresetId = 'wooden_desk' | 'green_desk' | 'grey_desk';
 
@@ -175,7 +185,9 @@ export function PropertiesPanel() {
   const deleteObject = useLabStore((s) => s.deleteObject);
   const rotateObjectBy = useLabStore((s) => s.rotateObjectBy);
   const updateZone = useLabStore((s) => s.updateZone);
+  const duplicateZone = useLabStore((s) => s.duplicateZone);
   const deleteZone = useLabStore((s) => s.deleteZone);
+  const focusCameraOnZone = useLabStore((s) => s.focusCameraOnZone);
 
   const selectedObject =
     selection?.kind === 'object' ? layout?.objects.find((o) => o.id === selection.id) ?? null : null;
@@ -1356,109 +1368,487 @@ export function PropertiesPanel() {
         )}
 
         {/* ZONE PROPERTIES */}
-        {!selectedObject && selectedZone && (
-          <>
-            <div className="prop-group">
-              <div className="prop-group-title">Workspace Zone</div>
-              <div className="prop-row">
-                <label className="prop-label">Zone Name</label>
-                <input
-                  className="prop-input"
-                  value={selectedZone.name}
-                  onChange={(e) => updateZone(selectedZone.id, { name: e.target.value })}
-                />
-              </div>
-              <div className="prop-grid-2">
-                <div>
-                  <label className="prop-label">Color</label>
+        {!selectedObject && selectedZone && (() => {
+          const areaM2 = computeZoneAreaM2(selectedZone);
+          const perimeterM = computeZonePerimeterM(selectedZone);
+          const isPolygon = selectedZone.shapeType === 'polygon';
+          const localVerts = getZoneLocalPolygonMm(selectedZone);
+
+          return (
+            <>
+              {/* 1. General */}
+              <div className="prop-group">
+                <div className="prop-group-title">General</div>
+                <div className="prop-grid-2 prop-row">
+                  <div>
+                    <label className="prop-label">Zone ID</label>
+                    <input className="prop-input mono" value={selectedZone.id} readOnly />
+                  </div>
+                  <div>
+                    <label className="prop-label">Zone Type</label>
+                    <select
+                      className="prop-select"
+                      value={selectedZone.type ?? 'work'}
+                      onChange={(e) =>
+                        updateZone(selectedZone.id, { type: e.target.value as ZoneType })
+                      }
+                    >
+                      {(Object.entries(ZONE_TYPE_LABELS) as [ZoneType, string][]).map(([k, lbl]) => (
+                        <option key={k} value={k}>
+                          {lbl}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="prop-row">
+                  <label className="prop-label">Zone Name</label>
                   <input
-                    type="color"
                     className="prop-input"
-                    style={{ height: 28, padding: 2 }}
-                    value={selectedZone.color}
-                    onChange={(e) => updateZone(selectedZone.id, { color: e.target.value })}
+                    value={selectedZone.name}
+                    onChange={(e) => updateZone(selectedZone.id, { name: e.target.value })}
                   />
                 </div>
-                <div>
-                  <label className="prop-label">Opacity ({Math.round(selectedZone.opacity * 100)}%)</label>
-                  <input
-                    type="range"
-                    min={0.08}
-                    max={0.6}
-                    step={0.02}
-                    value={selectedZone.opacity}
-                    onChange={(e) =>
-                      updateZone(selectedZone.id, { opacity: Number(e.target.value) }, false)
+                <div className="prop-row">
+                  <label className="prop-label">Description</label>
+                  <textarea
+                    className="prop-textarea"
+                    placeholder="Chức năng khu vực..."
+                    value={selectedZone.description ?? ''}
+                    onChange={(e) => updateZone(selectedZone.id, { description: e.target.value })}
+                  />
+                </div>
+                <div className="prop-row">
+                  <label className="prop-label">Notes</label>
+                  <textarea
+                    className="prop-textarea"
+                    placeholder="Ghi chú thêm..."
+                    value={selectedZone.notes}
+                    onChange={(e) => updateZone(selectedZone.id, { notes: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              {/* 2. Geometry */}
+              <div className="prop-group">
+                <div className="prop-group-title">Geometry ({isPolygon ? 'Polygon' : 'Rectangle'})</div>
+                <div className="prop-grid-2 prop-row">
+                  <NumericField
+                    label="Center X (mm)"
+                    value={selectedZone.positionMm.x}
+                    step={100}
+                    disabled={selectedZone.locked}
+                    onChange={(x) =>
+                      updateZone(selectedZone.id, { positionMm: { ...selectedZone.positionMm, x } })
                     }
-                    style={{ width: '100%', marginTop: 6 }}
+                  />
+                  <NumericField
+                    label="Center Z (mm)"
+                    value={selectedZone.positionMm.z}
+                    step={100}
+                    disabled={selectedZone.locked}
+                    onChange={(z) =>
+                      updateZone(selectedZone.id, { positionMm: { ...selectedZone.positionMm, z } })
+                    }
                   />
                 </div>
-              </div>
-            </div>
+                <div className="prop-grid-3 prop-row">
+                  <NumericField
+                    label={isPolygon ? 'BBox W' : 'Width (X)'}
+                    value={selectedZone.dimensionsMm.width}
+                    min={300}
+                    step={100}
+                    disabled={selectedZone.locked || isPolygon}
+                    onChange={(width) =>
+                      updateZone(selectedZone.id, {
+                        dimensionsMm: { ...selectedZone.dimensionsMm, width },
+                      })
+                    }
+                  />
+                  <NumericField
+                    label={isPolygon ? 'BBox D' : 'Depth (Z)'}
+                    value={selectedZone.dimensionsMm.depth}
+                    min={300}
+                    step={100}
+                    disabled={selectedZone.locked || isPolygon}
+                    onChange={(depth) =>
+                      updateZone(selectedZone.id, {
+                        dimensionsMm: { ...selectedZone.dimensionsMm, depth },
+                      })
+                    }
+                  />
+                  <NumericField
+                    label="Rot Y (deg)"
+                    value={selectedZone.rotationDeg ?? 0}
+                    min={-360}
+                    step={15}
+                    disabled={selectedZone.locked}
+                    onChange={(rotationDeg) =>
+                      updateZone(selectedZone.id, {
+                        rotationDeg: ((rotationDeg % 360) + 360) % 360,
+                      })
+                    }
+                  />
+                </div>
+                <div className="prop-grid-2 prop-row">
+                  <div style={{ background: '#f8fafc', padding: '5px 8px', borderRadius: 4, border: '1px solid #e2e8f0' }}>
+                    <div className="prop-label" style={{ marginBottom: 1 }}>Area</div>
+                    <div className="mono" style={{ fontWeight: 700, fontSize: 12 }}>
+                      {areaM2.toFixed(2)} m²
+                    </div>
+                  </div>
+                  <div style={{ background: '#f8fafc', padding: '5px 8px', borderRadius: 4, border: '1px solid #e2e8f0' }}>
+                    <div className="prop-label" style={{ marginBottom: 1 }}>Perimeter</div>
+                    <div className="mono" style={{ fontWeight: 700, fontSize: 12 }}>
+                      {perimeterM.toFixed(2)} m
+                    </div>
+                  </div>
+                </div>
 
-            <div className="prop-group">
-              <div className="prop-group-title">Footprint (mm)</div>
-              <div className="prop-grid-2 prop-row">
-                <NumericField
-                  label="Center X"
-                  value={selectedZone.positionMm.x}
-                  step={100}
-                  onChange={(x) =>
-                    updateZone(selectedZone.id, { positionMm: { ...selectedZone.positionMm, x } })
-                  }
-                />
-                <NumericField
-                  label="Center Z"
-                  value={selectedZone.positionMm.z}
-                  step={100}
-                  onChange={(z) =>
-                    updateZone(selectedZone.id, { positionMm: { ...selectedZone.positionMm, z } })
-                  }
-                />
+                {/* Polygon Vertices Editor */}
+                <div style={{ marginTop: 6 }}>
+                  <div className="dim-label-row" style={{ marginBottom: 4 }}>
+                    <span className="prop-label" style={{ marginBottom: 0 }}>
+                      Polygon Vertices ({localVerts.length})
+                    </span>
+                    {isPolygon && !selectedZone.locked && (
+                      <button
+                        type="button"
+                        className="axis-quick-btn"
+                        style={{ padding: '1px 6px', fontSize: 10 }}
+                        onClick={() => {
+                          const last = localVerts[localVerts.length - 1];
+                          const first = localVerts[0];
+                          const mid = {
+                            x: Math.round((last.x + first.x) / 2),
+                            z: Math.round((last.z + first.z) / 2),
+                          };
+                          updateZone(selectedZone.id, { verticesMm: [...localVerts, mid] });
+                        }}
+                      >
+                        + Vertex
+                      </button>
+                    )}
+                  </div>
+                  {isPolygon && (
+                    <div style={{ maxHeight: 130, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {localVerts.map((v, idx) => (
+                        <div key={idx} style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+                          <span className="mono" style={{ fontSize: 10, width: 22, color: '#64748b' }}>
+                            V{idx + 1}
+                          </span>
+                          <input
+                            type="number"
+                            className="prop-input mono"
+                            value={Math.round(v.x)}
+                            step={50}
+                            disabled={selectedZone.locked}
+                            onChange={(e) => {
+                              const nx = Number(e.target.value);
+                              if (Number.isNaN(nx)) return;
+                              const next = localVerts.map((p, i) => (i === idx ? { ...p, x: nx } : p));
+                              if (!isPolygonSelfIntersecting(next)) {
+                                updateZone(selectedZone.id, { verticesMm: next });
+                              }
+                            }}
+                          />
+                          <input
+                            type="number"
+                            className="prop-input mono"
+                            value={Math.round(v.z)}
+                            step={50}
+                            disabled={selectedZone.locked}
+                            onChange={(e) => {
+                              const nz = Number(e.target.value);
+                              if (Number.isNaN(nz)) return;
+                              const next = localVerts.map((p, i) => (i === idx ? { ...p, z: nz } : p));
+                              if (!isPolygonSelfIntersecting(next)) {
+                                updateZone(selectedZone.id, { verticesMm: next });
+                              }
+                            }}
+                          />
+                          {localVerts.length > 3 && !selectedZone.locked && (
+                            <button
+                              type="button"
+                              className="icon-btn danger"
+                              title="Remove vertex"
+                              onClick={() => {
+                                const next = localVerts.filter((_, i) => i !== idx);
+                                if (!isPolygonSelfIntersecting(next)) {
+                                  updateZone(selectedZone.id, { verticesMm: next });
+                                }
+                              }}
+                            >
+                              <Trash2 size={11} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="prop-grid-2">
-                <NumericField
-                  label="Width (X)"
-                  value={selectedZone.dimensionsMm.width}
-                  min={300}
-                  step={100}
-                  onChange={(width) =>
-                    updateZone(selectedZone.id, {
-                      dimensionsMm: { ...selectedZone.dimensionsMm, width },
-                    })
-                  }
-                />
-                <NumericField
-                  label="Depth (Z)"
-                  value={selectedZone.dimensionsMm.depth}
-                  min={300}
-                  step={100}
-                  onChange={(depth) =>
-                    updateZone(selectedZone.id, {
-                      dimensionsMm: { ...selectedZone.dimensionsMm, depth },
-                    })
-                  }
-                />
-              </div>
-            </div>
 
-            <div className="prop-group">
-              <div className="prop-group-title">Notes</div>
-              <div className="prop-row">
-                <textarea
-                  className="prop-textarea"
-                  value={selectedZone.notes}
-                  onChange={(e) => updateZone(selectedZone.id, { notes: e.target.value })}
-                />
+              {/* 3. Appearance */}
+              <div className="prop-group">
+                <div className="prop-group-title">Appearance</div>
+                <div className="prop-grid-2 prop-row">
+                  <div>
+                    <label className="prop-label">Zone Color</label>
+                    <input
+                      type="color"
+                      className="prop-input"
+                      style={{ height: 28, padding: 2 }}
+                      value={selectedZone.color}
+                      onChange={(e) => updateZone(selectedZone.id, { color: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="prop-label">
+                      Fill Opacity ({Math.round(selectedZone.opacity * 100)}%)
+                    </label>
+                    <input
+                      type="range"
+                      min={0.05}
+                      max={0.75}
+                      step={0.05}
+                      value={selectedZone.opacity}
+                      onChange={(e) =>
+                        updateZone(selectedZone.id, { opacity: Number(e.target.value) }, false)
+                      }
+                      style={{ width: '100%', marginTop: 6 }}
+                    />
+                  </div>
+                </div>
+                <div className="prop-grid-3 prop-row">
+                  <div>
+                    <label className="prop-label">Boundary</label>
+                    <input
+                      type="color"
+                      className="prop-input"
+                      style={{ height: 28, padding: 2 }}
+                      value={selectedZone.boundaryColor || selectedZone.color}
+                      onChange={(e) =>
+                        updateZone(selectedZone.id, { boundaryColor: e.target.value })
+                      }
+                    />
+                  </div>
+                  <NumericField
+                    label="Width (px)"
+                    value={selectedZone.boundaryWidth ?? 2}
+                    min={1}
+                    step={0.5}
+                    onChange={(boundaryWidth) => updateZone(selectedZone.id, { boundaryWidth })}
+                  />
+                  <div>
+                    <label className="prop-label">Style</label>
+                    <select
+                      className="prop-select"
+                      value={selectedZone.boundaryStyle ?? 'dashed'}
+                      onChange={(e) =>
+                        updateZone(selectedZone.id, {
+                          boundaryStyle: e.target.value as ZoneBoundaryStyle,
+                        })
+                      }
+                    >
+                      <option value="dashed">Dashed</option>
+                      <option value="solid">Solid</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="prop-grid-2">
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11 }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedZone.showFill ?? true}
+                      onChange={(e) => updateZone(selectedZone.id, { showFill: e.target.checked })}
+                    />
+                    <span>Show Fill</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11 }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedZone.showBoundary ?? true}
+                      onChange={(e) =>
+                        updateZone(selectedZone.id, { showBoundary: e.target.checked })
+                      }
+                    />
+                    <span>Show Boundary</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11 }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedZone.showLabel ?? true}
+                      onChange={(e) => updateZone(selectedZone.id, { showLabel: e.target.checked })}
+                    />
+                    <span>Show Label</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11 }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedZone.showDescription ?? true}
+                      onChange={(e) =>
+                        updateZone(selectedZone.id, { showDescription: e.target.checked })
+                      }
+                    />
+                    <span>Show Description</span>
+                  </label>
+                </div>
               </div>
-              <div className="prop-actions">
-                <button className="action-btn danger" onClick={() => deleteZone(selectedZone.id)}>
-                  <Trash2 size={13} /> Delete Zone
-                </button>
+
+              {/* 4. Annotation */}
+              <div className="prop-group">
+                <div className="prop-group-title">Annotation</div>
+                <div className="prop-grid-2 prop-row">
+                  <div>
+                    <label className="prop-label">Label Style</label>
+                    <select
+                      className="prop-select"
+                      value={selectedZone.annotationStyle ?? 'floating'}
+                      onChange={(e) =>
+                        updateZone(selectedZone.id, {
+                          annotationStyle: e.target.value as ZoneAnnotationStyle,
+                        })
+                      }
+                    >
+                      <option value="floating">Floating Label</option>
+                      <option value="floor">Floor Label</option>
+                      <option value="callout">Callout Note</option>
+                    </select>
+                  </div>
+                  <NumericField
+                    label="Label Height (mm)"
+                    value={selectedZone.annotationHeightMm ?? 1200}
+                    min={0}
+                    step={100}
+                    onChange={(annotationHeightMm) =>
+                      updateZone(selectedZone.id, { annotationHeightMm })
+                    }
+                  />
+                </div>
+                <div className="prop-grid-2 prop-row">
+                  <NumericField
+                    label="Label Offset X"
+                    value={selectedZone.annotationPositionMm?.x ?? 0}
+                    min={-10000}
+                    step={100}
+                    onChange={(x) =>
+                      updateZone(selectedZone.id, {
+                        annotationPositionMm: {
+                          x,
+                          z: selectedZone.annotationPositionMm?.z ?? 0,
+                        },
+                      })
+                    }
+                  />
+                  <NumericField
+                    label="Label Offset Z"
+                    value={selectedZone.annotationPositionMm?.z ?? 0}
+                    min={-10000}
+                    step={100}
+                    onChange={(z) =>
+                      updateZone(selectedZone.id, {
+                        annotationPositionMm: {
+                          x: selectedZone.annotationPositionMm?.x ?? 0,
+                          z,
+                        },
+                      })
+                    }
+                  />
+                </div>
+                {(selectedZone.annotationStyle ?? 'floating') === 'callout' && (
+                  <div className="prop-grid-2 prop-row">
+                    <NumericField
+                      label="Anchor Offset X"
+                      value={selectedZone.calloutAnchorMm?.x ?? 0}
+                      min={-10000}
+                      step={100}
+                      onChange={(x) =>
+                        updateZone(selectedZone.id, {
+                          calloutAnchorMm: {
+                            x,
+                            z: selectedZone.calloutAnchorMm?.z ?? 0,
+                          },
+                        })
+                      }
+                    />
+                    <NumericField
+                      label="Anchor Offset Z"
+                      value={selectedZone.calloutAnchorMm?.z ?? 0}
+                      min={-10000}
+                      step={100}
+                      onChange={(z) =>
+                        updateZone(selectedZone.id, {
+                          calloutAnchorMm: {
+                            x: selectedZone.calloutAnchorMm?.x ?? 0,
+                            z,
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                )}
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
+                  <input
+                    type="checkbox"
+                    checked={selectedZone.pinAnnotation ?? false}
+                    onChange={(e) =>
+                      updateZone(selectedZone.id, { pinAnnotation: e.target.checked })
+                    }
+                  />
+                  <span>Pin Annotation</span>
+                </label>
               </div>
-            </div>
-          </>
-        )}
+
+              {/* 5. State & Actions */}
+              <div className="prop-group">
+                <div className="prop-group-title">State & Actions</div>
+                <div className="prop-grid-2 prop-row">
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11 }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedZone.visible}
+                      onChange={(e) =>
+                        updateZone(selectedZone.id, { visible: e.target.checked }, false)
+                      }
+                    />
+                    <span>Visible</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11 }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedZone.locked}
+                      onChange={(e) =>
+                        updateZone(selectedZone.id, { locked: e.target.checked }, false)
+                      }
+                    />
+                    <span>Locked</span>
+                  </label>
+                </div>
+                <div className="prop-actions">
+                  <button
+                    className="action-btn"
+                    onClick={() => focusCameraOnZone(selectedZone.id)}
+                  >
+                    Focus
+                  </button>
+                  <button
+                    className="action-btn"
+                    onClick={() => duplicateZone(selectedZone.id)}
+                  >
+                    <Copy size={13} /> Duplicate
+                  </button>
+                  <button
+                    className="action-btn danger"
+                    onClick={() => deleteZone(selectedZone.id)}
+                  >
+                    <Trash2 size={13} /> Delete
+                  </button>
+                </div>
+              </div>
+            </>
+          );
+        })()}
 
         {/* ROOM PROPERTIES */}
         {!selectedObject && !selectedZone && room && (
