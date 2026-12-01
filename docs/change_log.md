@@ -2,6 +2,42 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.27.0] - 2026-12-01 (Reusable Object-Oriented Human Module)
+### Added
+- **Base Human Model (`assets/characters/lab_member_base.glb`)**: tạo bởi `scripts/generate_base_human_glb.mjs` với tỷ lệ tự nhiên (`1700 mm`, ~`70 kg`, tóc đen ngắn, áo trắng, quần đen, giày đen), bộ xương humanoid 19 bones và `SkinnedMesh`.
+- **OOP Human Data Model** (`src/types/lab.ts`, `data/members.json`, `server/index.ts`, `src/services/api.ts`): tách riêng `MemberProfile`, `HumanInstance`, `BehaviorDefinition`, `InteractionAnchor` và API `/api/members`.
+- **Shared Behavior Registry & Animations** (`src/human/behaviorRegistry.ts`): 9 hành vi dùng chung (`standing`, `walking`, `sitting`, `computer_working`, `machine_operating`, `presenting`, `observing`, `discussing`, `inspecting`) với `AnimationMixer`, `SkeletonUtils.clone` và cross-fade mượt; giữ đúng tư thế tĩnh khi Live Demo OFF và chạy animation/waypoint khi Live Demo ON.
+- **Interaction Anchors** (`src/human/interactionAnchors.ts`): `seat`, `operator`, `keyboard`, `control_panel`, `presentation`, `observation` tự động cập nhật vị trí/hướng nhân vật khi thiết bị liên kết di chuyển hoặc xoay.
+- **UI & Context Menu** (`ObjectExplorer.tsx` tab **Members**, `HumanPropertiesSection.tsx`, `HumanContextMenu.tsx`, `HumanInstanceMesh.tsx`): quản lý Member Library (kèm upload avatar cục bộ), đặt/sửa Human Instance, menu chuột phải (Edit Properties, Move/Rotate, Lock Position, Set Animation, Assign Target Object, Duplicate, Hide, Delete).
+
+## [1.26.0] - 2026-12-01 (Model Inspector / Isolate View & Right-Click Context Menu)
+### Added
+- **Right-Click Context Menu (`ParametricObject.tsx`, `Viewport3D.tsx`)**: Kích chuột phải vào bất kỳ vật thể 3D nào trong phòng lab để mở menu ngữ cảnh gồm: **Inspect Model (Isolate View)**, Move (`W`), Rotate (`E`), Rotate +90° (`R`), Duplicate, Delete.
+- **Model Inspector / Isolate View (`Viewport3D.tsx`, `useLabStore.ts`)**:
+  - Ẩn tạm thời phòng lab, các vật thể khác và phân vùng (không thay đổi dữ liệu `data/layouts/current_layout.json`), đưa model được chọn về tâm `(0, 0, 0)` trên sàn studio riêng.
+  - Thanh góc nhìn hình chiếu nhanh: **Iso**, **Front**, **Rear**, **Left**, **Right**, **Top**.
+  - Hiển thị khung bao & kích thước **Width (X) / Depth (Z) / Height (Y)** (mm), thông số kỹ thuật (`Model Specifications`), nút bật/tắt **Dimensions** và **Live Demo** (xem hoạt động quay cánh/đảo gió, chuyển động máy...), thoát bằng nút **Back to Lab** hoặc phím `Esc`.
+
+## [1.25.0] - 2026-12-01 (Rebuild Vinawind Standing Fan — Realistic 3D Model)
+### Changed
+- Xây dựng lại hoàn toàn model quạt đứng **`vinawind_standing_fan`** (**Vinawind Standing Fan**, `450 × 400 × 1300 mm`, pivot đáy) thay thế geometry quạt cũ trong `ParametricObject.tsx` và `object_library.json` (giữ nguyên toàn bộ ID, vị trí, góc xoay và inventory của các quạt hiện có):
+  - `FanGuard`: Lồng trước & sau có độ cong vòm, sử dụng `InstancedMesh` cho `216` nan thép đen mảnh (`108` mỗi mặt trong 1 draw call), vòng thép đồng tâm, vành ngoài và đĩa tâm logo **VINAWIND** vàng.
+  - `FanBlades`: 3 cánh nhựa đỏ cam (`#E84A27`) biên dạng cong khí động học có độ xoắn.
+  - `MotorHousing` & `OscillationHead`: Vỏ động cơ bo tròn, khe thông gió sau, nút đảo gió trên, khớp chỉnh nghiêng.
+  - `SupportingColumn` & `ControlPanel`: Thân đen, ống inox tăng giảm chiều cao, vòng khóa đen, cụm 4 nút bấm dưới đầu quạt.
+  - `FanBase`: Đế tròn thấp bo vành với 6 gân hướng tâm có khoảng rỗng thực tế.
+  - Tương thích chế độ **Live Demo** (`liveMode`): quay cánh liên tục + đảo đầu ±45°, trở về trạng thái tĩnh khi tắt Live Demo.
+
+## [1.24.0] - 2026-12-01 (Electrical Control Cabinet — Open-Door 600×250×750 mm)
+### Added
+- Tạo thành phần 3D tham số `ElectricalControlCabinetBody` (`src/components/scene/ElectricalControlCabinet.tsx`) gồm 10 subcomponent tái sử dụng: vỏ tủ thép sơn tĩnh điện `#E4E5E0` (4 chân đế, lỗ thông gió đỉnh, knockout đáy + bó cáp), cánh cửa bản lề trái mở ~100° kèm 4 module điều khiển + 2 giắc tròn + ống ruột gà, ổ cắm xanh + nút nhấn bên hông phải, và 3 tầng DIN rail + máng dây xám bên trong (2 bộ nguồn tổ ong, cầu đấu, 4 MCB trắng, driver tản nhiệt nhôm + quạt, 3 relay trong suốt, PCB xanh lá, PLC xám và hệ thống dây đỏ/xanh/vàng/xanh-vàng/đen).
+- Đăng ký `electrical_control_cabinet` (`Electrical Control Cabinet (Open Door)`, `600 × 250 × 750 mm`) vào `data/object_library.json` và `src/types/lab.ts` (chưa đặt vào `current_layout.json`).
+
+## [1.23.0] - 2026-12-01 (Spindle Test Rig — 1000×500×850 mm)
+### Added
+- Chuyển đổi chính xác mô hình từ `build_spindle.py` / `spindle_test_rig_v01.glb` sang Three.js Y-up (`spindleTestRigGeometry.ts`, `SpindleTestRigBody` trong `ParametricObject.tsx`), gộp mesh theo 6 vật liệu (`steel`, `cover`, `dark`, `silver`, `blue`, `yellow`) chỉ còn 8 draw calls (bao gồm pulley quay trong chế độ **Live**).
+- Đăng ký `spindle_test_rig` (`Spindle Test Rig`, `1000 × 500 × 850 mm`, ground pivot tại tâm đáy) vào `data/object_library.json` và `SR01` vào `data/inventory.json` (chưa đặt vào `current_layout.json`).
+
 ## [1.22.1] - 2026-12-01 (Air Compressor Dimensions Update)
 ### Changed
 - Cập nhật kích thước bao của `air_compressor` (`AC01` — Máy nén khí) thành `1400 × 500 × 900 mm` (`140 × 50 × 90 cm`, `estimated`) trong `data/object_library.json` và `data/inventory.json`.

@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { Edges, Html, Line, OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { useLabStore } from '../../store/useLabStore';
+import { type InspectorView, useLabStore } from '../../store/useLabStore';
 import { mToMm, mmToM } from '../../utils/units';
 import { findSupportingTableSurface } from '../../utils/surfacePlacement';
 import {
@@ -15,21 +15,63 @@ import {
 import { RoomEnclosure } from './RoomEnclosure';
 import { WorkspaceZoneMesh } from './WorkspaceZoneMesh';
 import { ZoneCreationOverlay } from './ZoneCreationOverlay';
-import { ParametricObject } from './ParametricObject';
+import { ParametricGeometryBody, ParametricObject } from './ParametricObject';
 import { DimensionOverlays } from './DimensionOverlays';
 import { LabPeopleLayer } from './LabPeopleLayer';
-import type { DimensionAnchor } from '../../types/lab';
+import { HumanInstanceMesh } from './HumanInstanceMesh';
+import { HumanContextMenu } from '../ui/HumanContextMenu';
+import type { DimensionAnchor, LabObject } from '../../types/lab';
 
 function CameraRig() {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
   const room = useLabStore((s) => s.room);
+  const layout = useLabStore((s) => s.layout);
   const cameraMode = useLabStore((s) => s.cameraMode);
   const cameraResetTick = useLabStore((s) => s.cameraResetTick);
   const cameraFocusTarget = useLabStore((s) => s.cameraFocusTarget);
   const isDraggingTransform = useLabStore((s) => s.isDraggingTransform);
+  const inspectedObjectId = useLabStore((s) => s.inspectedObjectId);
+  const inspectorView = useLabStore((s) => s.inspectorView);
+  const inspectorViewTick = useLabStore((s) => s.inspectorViewTick);
 
   useEffect(() => {
+    if (!inspectedObjectId || !layout || !controlsRef.current) return;
+    const obj = layout.objects.find((o) => o.id === inspectedObjectId);
+    if (!obj) return;
+
+    const w = mmToM(obj.dimensionsMm.width);
+    const d = mmToM(obj.dimensionsMm.depth);
+    const h = mmToM(obj.dimensionsMm.height);
+    const span = Math.max(w, d, h, 0.75);
+    const targetY = h * 0.48;
+    const dist = span * 1.95;
+
+    if (inspectorView === 'front') {
+      camera.position.set(0, targetY, dist);
+      controlsRef.current.target.set(0, targetY, 0);
+    } else if (inspectorView === 'rear') {
+      camera.position.set(0, targetY, -dist);
+      controlsRef.current.target.set(0, targetY, 0);
+    } else if (inspectorView === 'left') {
+      camera.position.set(-dist, targetY, 0);
+      controlsRef.current.target.set(0, targetY, 0);
+    } else if (inspectorView === 'right') {
+      camera.position.set(dist, targetY, 0);
+      controlsRef.current.target.set(0, targetY, 0);
+    } else if (inspectorView === 'top') {
+      camera.position.set(0, h + dist * 1.05, 0.01);
+      controlsRef.current.target.set(0, targetY * 0.5, 0);
+    } else {
+      camera.position.set(dist * 0.72, targetY + dist * 0.48, dist * 0.78);
+      controlsRef.current.target.set(0, targetY, 0);
+    }
+    controlsRef.current.enableRotate = true;
+    controlsRef.current.update();
+  }, [camera, inspectedObjectId, inspectorView, inspectorViewTick, layout]);
+
+  useEffect(() => {
+    if (inspectedObjectId) return;
     if (!cameraFocusTarget || !controlsRef.current) return;
     const tx = mmToM(cameraFocusTarget.xMm);
     const ty = mmToM(cameraFocusTarget.yMm);
@@ -44,9 +86,10 @@ function CameraRig() {
       controlsRef.current.target.set(tx, ty + 0.2, tz);
     }
     controlsRef.current.update();
-  }, [camera, cameraFocusTarget]);
+  }, [camera, cameraFocusTarget, cameraMode, inspectedObjectId]);
 
   useEffect(() => {
+    if (inspectedObjectId) return;
     if (!room || !controlsRef.current) return;
     const w = mmToM(room.dimensionsMm.widthX);
     const d = mmToM(room.dimensionsMm.depthZ);
@@ -72,7 +115,7 @@ function CameraRig() {
       controlsRef.current.enableRotate = true;
       controlsRef.current.update();
     }
-  }, [camera, cameraMode, cameraResetTick, room?.dimensionsMm.widthX, room?.dimensionsMm.depthZ]);
+  }, [camera, cameraMode, cameraResetTick, inspectedObjectId, room?.dimensionsMm.widthX, room?.dimensionsMm.depthZ]);
 
   return (
     <OrbitControls
@@ -82,9 +125,94 @@ function CameraRig() {
       enableDamping
       dampingFactor={0.08}
       maxPolarAngle={Math.PI / 2 - 0.02}
-      minDistance={0.8}
+      minDistance={inspectedObjectId ? 0.35 : 0.8}
       maxDistance={45}
     />
+  );
+}
+
+function ModelInspectorStage({
+  obj,
+  liveMode,
+  showBounds,
+}: {
+  obj: LabObject;
+  liveMode: boolean;
+  showBounds: boolean;
+}) {
+  const w = mmToM(obj.dimensionsMm.width);
+  const d = mmToM(obj.dimensionsMm.depth);
+  const h = mmToM(obj.dimensionsMm.height);
+  const span = Math.max(w, d, 1.2);
+  const gridSize = Math.ceil(span * 2.6);
+  const pad = 0.14;
+
+  return (
+    <group>
+      {/* Studio inspection floor */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow>
+        <circleGeometry args={[gridSize * 0.85, 64]} />
+        <meshStandardMaterial color="#EEF2F6" roughness={0.92} metalness={0.04} />
+      </mesh>
+      <gridHelper args={[gridSize, Math.max(10, gridSize * 5), '#94A3B8', '#CBD5E1']} position={[0, 0.001, 0]} />
+
+      {/* Isolated Model centered at (0,0,0) */}
+      <ParametricGeometryBody obj={obj} baseColor={obj.color} liveMode={liveMode} />
+
+      {/* Bounding Box + W / D / H Dimension Guides */}
+      {showBounds && (
+        <group>
+          <mesh position={[0, h / 2, 0]}>
+            <boxGeometry args={[w, h, d]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            <Edges color="#0284C7" threshold={15} />
+          </mesh>
+
+          {/* Width (X) */}
+          <Line
+            points={[
+              [-w / 2, 0.015, d / 2 + pad],
+              [w / 2, 0.015, d / 2 + pad],
+            ]}
+            color="#0284C7"
+            lineWidth={1.6}
+          />
+          <Html position={[0, 0.02, d / 2 + pad + 0.04]} center style={{ pointerEvents: 'none' }}>
+            <div className="inspector-dim-pill">W: {obj.dimensionsMm.width} mm</div>
+          </Html>
+
+          {/* Depth (Z) */}
+          <Line
+            points={[
+              [w / 2 + pad, 0.015, -d / 2],
+              [w / 2 + pad, 0.015, d / 2],
+            ]}
+            color="#059669"
+            lineWidth={1.6}
+          />
+          <Html position={[w / 2 + pad + 0.04, 0.02, 0]} center style={{ pointerEvents: 'none' }}>
+            <div className="inspector-dim-pill" style={{ borderColor: '#059669', color: '#065F46' }}>
+              D: {obj.dimensionsMm.depth} mm
+            </div>
+          </Html>
+
+          {/* Height (Y) */}
+          <Line
+            points={[
+              [-w / 2 - pad, 0, d / 2 + pad],
+              [-w / 2 - pad, h, d / 2 + pad],
+            ]}
+            color="#D97706"
+            lineWidth={1.6}
+          />
+          <Html position={[-w / 2 - pad - 0.04, h / 2, d / 2 + pad]} center style={{ pointerEvents: 'none' }}>
+            <div className="inspector-dim-pill" style={{ borderColor: '#D97706', color: '#92400E' }}>
+              H: {obj.dimensionsMm.height} mm
+            </div>
+          </Html>
+        </group>
+      )}
+    </group>
   );
 }
 
@@ -111,10 +239,47 @@ export function Viewport3D() {
 
   const setSelection = useLabStore((s) => s.setSelection);
   const setEditorMode = useLabStore((s) => s.setEditorMode);
+  const setTransformMode = useLabStore((s) => s.setTransformMode);
+  const toggleViewOption = useLabStore((s) => s.toggleViewOption);
+  const rotateObjectBy = useLabStore((s) => s.rotateObjectBy);
+  const duplicateObject = useLabStore((s) => s.duplicateObject);
+  const deleteObject = useLabStore((s) => s.deleteObject);
   const pushHistorySnapshot = useLabStore((s) => s.pushHistorySnapshot);
   const updateObject = useLabStore((s) => s.updateObject);
   const updateZone = useLabStore((s) => s.updateZone);
+  const members = useLabStore((s) => s.members);
+  const updateHumanInstance = useLabStore((s) => s.updateHumanInstance);
   const setIsDraggingTransform = useLabStore((s) => s.setIsDraggingTransform);
+  const [humanMenu, setHumanMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+
+  const inspectedObjectId = useLabStore((s) => s.inspectedObjectId);
+  const inspectorView = useLabStore((s) => s.inspectorView);
+  const setInspectedObjectId = useLabStore((s) => s.setInspectedObjectId);
+  const setInspectorView = useLabStore((s) => s.setInspectorView);
+  const contextMenu = useLabStore((s) => s.contextMenu);
+  const setContextMenu = useLabStore((s) => s.setContextMenu);
+  const [inspectorShowBounds, setInspectorShowBounds] = useState(true);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (contextMenu) {
+          setContextMenu(null);
+        } else if (inspectedObjectId) {
+          setInspectedObjectId(null);
+        }
+      }
+    };
+    const onWindowClick = () => {
+      if (contextMenu) setContextMenu(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('click', onWindowClick);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('click', onWindowClick);
+    };
+  }, [contextMenu, inspectedObjectId, setContextMenu, setInspectedObjectId]);
 
   const library = useLabStore((s) => s.library);
   const addObjectFromTemplate = useLabStore((s) => s.addObjectFromTemplate);
@@ -272,9 +437,26 @@ export function Viewport3D() {
     );
   }
 
+  const inspectedObj = inspectedObjectId
+    ? layout.objects.find((o) => o.id === inspectedObjectId) ?? null
+    : null;
+  const contextObj = contextMenu
+    ? layout.objects.find((o) => o.id === contextMenu.objectId) ?? null
+    : null;
+
+  const inspectorViews: { id: InspectorView; label: string }[] = [
+    { id: 'isometric', label: 'Iso' },
+    { id: 'front', label: 'Front' },
+    { id: 'rear', label: 'Rear' },
+    { id: 'left', label: 'Left' },
+    { id: 'right', label: 'Right' },
+    { id: 'top', label: 'Top' },
+  ];
+
   return (
     <div
       className="viewport-container"
+      onContextMenu={(e) => e.preventDefault()}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes('application/lab-template-id')) {
           e.preventDefault();
@@ -291,7 +473,138 @@ export function Viewport3D() {
         }
       }}
     >
-      <div className="viewport-overlay-top">
+      {inspectedObj ? (
+        <>
+          <div className="viewport-overlay-top" style={{ flexWrap: 'wrap', gap: 6 }}>
+            <button
+              type="button"
+              className="viewport-pill"
+              onClick={() => setInspectedObjectId(null)}
+              style={{
+                cursor: 'pointer',
+                background: '#0F172A',
+                color: '#F8FAFC',
+                borderColor: '#0F172A',
+                fontWeight: 600,
+              }}
+            >
+              ← Back to Lab (Esc)
+            </button>
+
+            <div className="viewport-pill" style={{ gap: 6 }}>
+              <strong style={{ color: '#0F172A' }}>{inspectedObj.name}</strong>
+              <span style={{ fontFamily: 'monospace', fontSize: 11, color: '#64748B' }}>
+                {inspectedObj.templateId ?? inspectedObj.type}
+              </span>
+            </div>
+
+            <div className="viewport-pill" style={{ gap: 3, padding: '3px 6px' }}>
+              {inspectorViews.map((v) => {
+                const active = inspectorView === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => setInspectorView(v.id)}
+                    style={{
+                      border: 'none',
+                      borderRadius: 4,
+                      padding: '3px 8px',
+                      fontSize: 11,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      background: active ? '#0284C7' : 'transparent',
+                      color: active ? '#FFFFFF' : '#334155',
+                    }}
+                  >
+                    {v.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              className="viewport-pill"
+              onClick={() => setInspectorShowBounds((b) => !b)}
+              style={{
+                cursor: 'pointer',
+                borderColor: inspectorShowBounds ? '#0284C7' : '#CBD5E1',
+                background: inspectorShowBounds ? '#EFF6FF' : 'rgba(255,255,255,0.92)',
+                color: inspectorShowBounds ? '#0284C7' : '#334155',
+                fontWeight: 600,
+              }}
+            >
+              {inspectorShowBounds ? '✓ Dimensions' : 'Dimensions'}
+            </button>
+
+            <button
+              type="button"
+              className="viewport-pill"
+              onClick={() => toggleViewOption('liveMode')}
+              style={{
+                cursor: 'pointer',
+                borderColor: liveMode ? '#16A34A' : '#CBD5E1',
+                background: liveMode ? '#F0FDF4' : 'rgba(255,255,255,0.92)',
+                color: liveMode ? '#15803D' : '#334155',
+                fontWeight: 600,
+              }}
+            >
+              {liveMode ? '● Live Demo' : '○ Live Demo'}
+            </button>
+          </div>
+
+          <div
+            style={{
+              position: 'absolute',
+              left: 12,
+              bottom: 38,
+              zIndex: 25,
+              background: 'rgba(255, 255, 255, 0.95)',
+              border: '1px solid #CBD5E1',
+              borderRadius: 8,
+              padding: '10px 12px',
+              minWidth: 225,
+              maxWidth: 280,
+              boxShadow: '0 6px 18px rgba(15, 23, 42, 0.12)',
+              fontSize: 11.5,
+              color: '#0F172A',
+            }}
+          >
+            <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 6, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              <span>Model Specifications</span>
+              <span
+                style={{
+                  fontSize: 10,
+                  textTransform: 'uppercase',
+                  padding: '1px 6px',
+                  borderRadius: 4,
+                  background: inspectedObj.verificationStatus === 'measured' ? '#DCFCE7' : '#FEF3C7',
+                  color: inspectedObj.verificationStatus === 'measured' ? '#166534' : '#92400E',
+                }}
+              >
+                {inspectedObj.verificationStatus}
+              </span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '3px 12px', fontFamily: 'monospace', fontSize: 11 }}>
+              <span style={{ color: '#64748B' }}>Width (X):</span>
+              <strong>{inspectedObj.dimensionsMm.width} mm</strong>
+              <span style={{ color: '#64748B' }}>Depth (Z):</span>
+              <strong>{inspectedObj.dimensionsMm.depth} mm</strong>
+              <span style={{ color: '#64748B' }}>Height (Y):</span>
+              <strong>{inspectedObj.dimensionsMm.height} mm</strong>
+              <span style={{ color: '#64748B' }}>Category:</span>
+              <span>{inspectedObj.category}</span>
+            </div>
+            {inspectedObj.notes && (
+              <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid #E2E8F0', fontSize: 10.5, color: '#475569', lineHeight: 1.35 }}>
+                {inspectedObj.notes}
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="viewport-overlay-top">
         <div className="viewport-pill">
           <span>View:</span>
           <strong style={{ color: '#0284c7' }}>
@@ -328,14 +641,170 @@ export function Viewport3D() {
           </div>
         )}
       </div>
+      )}
 
       <div className="viewport-overlay-bottom">
-        {viewerMode
+        {inspectedObj
+          ? 'LMB: Orbit • RMB: Pan • Scroll: Zoom • Esc: Exit Model Inspector'
+          : viewerMode
           ? 'LMB: Orbit / Select • RMB: Pan • Scroll: Zoom • Read-Only 3D Viewer'
-          : 'LMB: Orbit / Select • RMB: Pan • Scroll: Zoom • Shortcuts: W (Move), E (Rotate), R (+90°), Ctrl+Z/Y (Undo/Redo), Del (Delete)'}
+          : 'LMB: Orbit / Select • RMB: Pan / Object Menu • Scroll: Zoom • Shortcuts: W (Move), E (Rotate), R (+90°), Ctrl+Z/Y (Undo/Redo), Del (Delete)'}
       </div>
 
-      {showZones && zoneVisibility.viewMode !== 'clean' && zoneVisibility.showLegend && layout.zones.length > 0 && (
+      {contextMenu && contextObj && !inspectedObj && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          onContextMenu={(e) => e.preventDefault()}
+          style={{
+            position: 'fixed',
+            left: Math.min(contextMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 220),
+            top: Math.min(contextMenu.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - 250),
+            zIndex: 20000000,
+            background: 'rgba(255, 255, 255, 0.98)',
+            border: '1px solid #CBD5E1',
+            borderRadius: 8,
+            boxShadow: '0 10px 28px rgba(15, 23, 42, 0.18)',
+            minWidth: 205,
+            padding: 5,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+          }}
+        >
+          <div style={{ padding: '5px 8px', borderBottom: '1px solid #E2E8F0', marginBottom: 2 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {contextObj.name}
+            </div>
+            <div style={{ fontSize: 10, fontFamily: 'monospace', color: '#64748B' }}>
+              {contextObj.dimensionsMm.width}×{contextObj.dimensionsMm.depth}×{contextObj.dimensionsMm.height} mm
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setInspectedObjectId(contextObj.id)}
+            style={{
+              textAlign: 'left',
+              padding: '6px 9px',
+              borderRadius: 5,
+              border: 'none',
+              background: '#EFF6FF',
+              color: '#0369A1',
+              fontWeight: 600,
+              fontSize: 12,
+              cursor: 'pointer',
+            }}
+          >
+            🔍 Inspect Model (Isolate View)
+          </button>
+
+          {!viewerMode && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelection({ kind: 'object', id: contextObj.id });
+                  setTransformMode('translate');
+                  setContextMenu(null);
+                }}
+                style={{
+                  textAlign: 'left',
+                  padding: '6px 9px',
+                  borderRadius: 5,
+                  border: 'none',
+                  background: 'transparent',
+                  color: '#0F172A',
+                  fontSize: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                ✥ Move (W)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelection({ kind: 'object', id: contextObj.id });
+                  setTransformMode('rotate');
+                  setContextMenu(null);
+                }}
+                style={{
+                  textAlign: 'left',
+                  padding: '6px 9px',
+                  borderRadius: 5,
+                  border: 'none',
+                  background: 'transparent',
+                  color: '#0F172A',
+                  fontSize: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                ↻ Rotate (E)
+              </button>
+              <button
+                type="button"
+                disabled={contextObj.locked}
+                onClick={() => {
+                  rotateObjectBy(contextObj.id, 90);
+                  setContextMenu(null);
+                }}
+                style={{
+                  textAlign: 'left',
+                  padding: '6px 9px',
+                  borderRadius: 5,
+                  border: 'none',
+                  background: 'transparent',
+                  color: contextObj.locked ? '#94A3B8' : '#0F172A',
+                  fontSize: 12,
+                  cursor: contextObj.locked ? 'not-allowed' : 'pointer',
+                }}
+              >
+                ⟳ Rotate +90° (R)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  duplicateObject(contextObj.id);
+                  setContextMenu(null);
+                }}
+                style={{
+                  textAlign: 'left',
+                  padding: '6px 9px',
+                  borderRadius: 5,
+                  border: 'none',
+                  background: 'transparent',
+                  color: '#0F172A',
+                  fontSize: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                ⧉ Duplicate
+              </button>
+              <button
+                type="button"
+                disabled={contextObj.locked}
+                onClick={() => {
+                  deleteObject(contextObj.id);
+                  setContextMenu(null);
+                }}
+                style={{
+                  textAlign: 'left',
+                  padding: '6px 9px',
+                  borderRadius: 5,
+                  border: 'none',
+                  background: 'transparent',
+                  color: contextObj.locked ? '#94A3B8' : '#DC2626',
+                  fontSize: 12,
+                  cursor: contextObj.locked ? 'not-allowed' : 'pointer',
+                }}
+              >
+                ✕ Delete (Del)
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {!inspectedObj && showZones && zoneVisibility.viewMode !== 'clean' && zoneVisibility.showLegend && layout.zones.length > 0 && (
         <div
           style={{
             position: 'absolute',
@@ -401,7 +870,10 @@ export function Viewport3D() {
         shadows
         dpr={[1, 2]}
         camera={{ fov: 45, near: 0.05, far: 150, position: [9, 7, 10] }}
-        onPointerMissed={() => setSelection({ kind: 'room' })}
+        onPointerMissed={() => {
+          setContextMenu(null);
+          if (!inspectedObj) setSelection({ kind: 'room' });
+        }}
       >
         <color attach="background" args={['#F5F7FA']} />
         {/* Warm-neutral 4000K studio lighting */}
@@ -431,7 +903,15 @@ export function Viewport3D() {
 
         <CameraRig />
 
-        <RoomEnclosure
+        {inspectedObj ? (
+          <ModelInspectorStage
+            obj={inspectedObj}
+            liveMode={liveMode}
+            showBounds={inspectorShowBounds}
+          />
+        ) : (
+          <>
+            <RoomEnclosure
           room={room}
           cameraMode={cameraMode}
           showGrid={showGrid}
@@ -514,10 +994,51 @@ export function Viewport3D() {
           />
         ))}
 
-        <LabPeopleLayer objects={layout.objects} liveMode={liveMode} />
+        {(layout.humanInstances ?? []).map((inst) => {
+          const member = members.find((m) => m.memberId === inst.memberId) ?? members[0];
+          if (!member) return null;
+          const targetObj = inst.targetObjectId
+            ? layout.objects.find((o) => o.id === inst.targetObjectId) ?? null
+            : null;
+          return (
+            <HumanInstanceMesh
+              key={inst.instanceId}
+              instance={inst}
+              member={member}
+              targetObj={targetObj}
+              selected={selection?.kind === 'human' && selection.id === inst.instanceId}
+              viewerMode={viewerMode}
+              liveMode={liveMode}
+              transformMode={transformMode}
+              snapEnabled={snapEnabled}
+              snapStepMm={snapStepMm}
+              showLabels={showLabels}
+              onSelect={(id) => setSelection({ kind: 'human', id })}
+              onContextMenu={(id, x, y) => setHumanMenu({ id, x, y })}
+              onTransformStart={pushHistorySnapshot}
+              onUpdateHuman={updateHumanInstance}
+              onDraggingChange={setIsDraggingTransform}
+            />
+          );
+        })}
+
+        {(layout.humanInstances ?? []).length === 0 && (
+          <LabPeopleLayer objects={layout.objects} liveMode={liveMode} />
+        )}
 
         <DimensionOverlays />
+          </>
+        )}
       </Canvas>
+
+      {humanMenu && !viewerMode && (
+        <HumanContextMenu
+          instanceId={humanMenu.id}
+          x={humanMenu.x}
+          y={humanMenu.y}
+          onClose={() => setHumanMenu(null)}
+        />
+      )}
     </div>
   );
 }

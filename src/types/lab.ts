@@ -17,8 +17,11 @@ export type GeometryType =
   | 'cnc_micromill_2000'
   | 'cnc_mirac_pc'
   | 'bowl_feeder_vision_system'
+  | 'spindle_test_rig'
   | 'double_door_steel_cabinet'
+  | 'electrical_control_cabinet'
   | 'air_compressor'
+  | 'vinawind_standing_fan'
   | 'tv_stand'
   | 'chair'
   | 'glb_model'
@@ -367,6 +370,7 @@ export interface LayoutData {
   updatedAt: string;
   zones: WorkspaceZone[];
   objects: LabObject[];
+  humanInstances?: HumanInstance[];
   dimensions?: PersistentDimension[];
 }
 
@@ -394,6 +398,7 @@ export interface ViewerExportConfig {
 export interface ViewerBundlePayload {
   room: RoomConfig;
   layout: LayoutData;
+  members?: MemberProfile[];
   config: ViewerExportConfig;
   embeddedAssets?: Record<string, string>;
 }
@@ -425,4 +430,86 @@ export type SelectionTarget =
   | { kind: 'room' }
   | { kind: 'object'; id: string }
   | { kind: 'zone'; id: string }
+  | { kind: 'human'; id: string }
+  | { kind: 'member'; id: string }
   | null;
+
+export type HumanBehaviorId =
+  | 'standing'
+  | 'walking'
+  | 'sitting'
+  | 'computer_working'
+  | 'machine_operating'
+  | 'presenting'
+  | 'observing'
+  | 'discussing'
+  | 'inspecting';
+
+export type InteractionAnchorType =
+  | 'seat'
+  | 'operator'
+  | 'keyboard'
+  | 'control_panel'
+  | 'presentation'
+  | 'observation'
+  | 'waypoint';
+
+export interface InteractionAnchor {
+  anchorId: string;
+  type: InteractionAnchorType;
+  label: string;
+  localPositionMm: Vector3Mm;
+  localRotationDegY: number;
+}
+
+export interface MemberProfile {
+  memberId: string;
+  fullName: string;
+  role: string;
+  researchTeam: string;
+  profileAvatar?: string;
+  faceTexture?: string;
+  characterAsset: string;
+  height: number; // mm
+  weight: number; // kg
+  bodyWidth: number; // mm
+  bodyDepth: number; // mm
+  shirtColor: string;
+  trousersColor: string;
+  shoeColor: string;
+}
+
+export interface MemberLibraryFile {
+  version: string;
+  updatedAt: string;
+  members: MemberProfile[];
+}
+
+export interface HumanInstance {
+  instanceId: string;
+  memberId: string;
+  position: Vector3Mm;
+  rotation: Rotation3Deg;
+  behaviorId: HumanBehaviorId;
+  targetObjectId: string | null;
+  interactionAnchorId: string | null;
+  manualOffsetMm?: Vector3Mm;
+  waypointsMm?: Point2DMm[];
+  animationEnabled: boolean;
+  animationSpeed: number;
+  dimensionsLocked: boolean;
+  positionLocked: boolean;
+  visible: boolean;
+}
+
+export interface BehaviorDefinition {
+  behaviorId: HumanBehaviorId;
+  displayName: string;
+  animationClip: string;
+  loop: boolean;
+  playbackSpeed: number;
+  requiredTargetType?: string[];
+  requiredAnchorType?: InteractionAnchorType;
+  fallbackBehavior: HumanBehaviorId;
+  transitionDuration: number;
+}

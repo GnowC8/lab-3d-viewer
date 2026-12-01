@@ -71,6 +71,20 @@
       "verificationStatus": "estimated",
       "quantity": 1,
       "notes": "Estimated from photo against 600x600 mm floor tiles. Horizontal belt-driven air compressor."
+    },
+    {
+      "itemId": "SR01",
+      "name": "Spindle Test Rig",
+      "category": "equipment",
+      "templateId": "spindle_test_rig",
+      "dimensionsMm": {
+        "width": 1000,
+        "depth": 500,
+        "height": 850
+      },
+      "verificationStatus": "measured",
+      "quantity": 1,
+      "notes": "Converted from build_spindle.py / spindle_test_rig_v01.glb (1000x500x850 mm). Not yet placed in current_layout."
     }
   ]
 }

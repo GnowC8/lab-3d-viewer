@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-01T02:30:00.000Z",
+  "members": [
+    {
+      "memberId": "M_01",
+      "fullName": "Nguyễn Văn An",
+      "role": "Mechatronics Engineer",
+      "researchTeam": "CNC & Automation",
+      "profileAvatar": "",
+      "faceTexture": "default_male_01",
+      "characterAsset": "/assets/characters/lab_member_base.glb",
+      "height": 1700,
+      "weight": 70,
+      "bodyWidth": 460,
+      "bodyDepth": 280,
+      "shirtColor": "#FFFFFF",
+      "trousersColor": "#1E293B",
+      "shoeColor": "#18181B"
+    },
+    {
+      "memberId": "M_02",
+      "fullName": "Trần Minh Bảo",
+      "role": "Control & Vision Researcher",
+      "researchTeam": "VBF Team",
+      "profileAvatar": "",
+      "faceTexture": "default_male_01",
+      "characterAsset": "/assets/characters/lab_member_base.glb",
+      "height": 1730,
+      "weight": 68,
+      "bodyWidth": 450,
+      "bodyDepth": 270,
+      "shirtColor": "#0EA5E9",
+      "trousersColor": "#0F172A",
+      "shoeColor": "#18181B"
+    },
+    {
+      "memberId": "M_03",
+      "fullName": "Lê Hoàng Cường",
+      "role": "Lab Lead / Presenter",
+      "researchTeam": "Core Lab",
+      "profileAvatar": "",
+      "faceTexture": "default_male_01",
+      "characterAsset": "/assets/characters/lab_member_base.glb",
+      "height": 1750,
+      "weight": 74,
+      "bodyWidth": 480,
+      "bodyDepth": 290,
+      "shirtColor": "#10B981",
+      "trousersColor": "#1E293B",
+      "shoeColor": "#27272A"
+    }
+  ]
+}

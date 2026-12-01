@@ -4,10 +4,13 @@ import type {
   DimensionAnchor,
   DimensionMode,
   EditorMode,
+  HumanBehaviorId,
+  HumanInstance,
   InventoryFile,
   LabObject,
   LayoutData,
   LayoutSummary,
+  MemberProfile,
   ObjectLibraryFile,
   ObjectTemplate,
   PersistentDimension,
@@ -31,10 +34,17 @@ import {
   fetchLayout,
   fetchLayoutsList,
   fetchLibrary,
+  fetchMembers,
   fetchRoom,
   saveLayout,
+  saveMembers,
   saveRoom,
 } from '../services/api';
+import {
+  getObjectInteractionAnchors,
+  getSuggestedBehaviorForAnchor,
+  resolveHumanWorldTransform,
+} from '../human/interactionAnchors';
 import { generateId } from '../utils/units';
 
 interface HistorySnapshot {
@@ -44,6 +54,14 @@ interface HistorySnapshot {
 
 type SyncStatus = 'connecting' | 'synced' | 'saving' | 'error';
 
+export type InspectorView = 'isometric' | 'front' | 'rear' | 'left' | 'right' | 'top';
+
+export interface ViewportContextMenu {
+  objectId: string;
+  x: number;
+  y: number;
+}
+
 interface LabStoreState {
   loading: boolean;
   error: string | null;
@@ -51,6 +69,7 @@ interface LabStoreState {
   room: RoomConfig | null;
   library: ObjectLibraryFile | null;
   inventory: InventoryFile | null;
+  members: MemberProfile[];
   layoutsList: LayoutSummary[];
   layout: LayoutData | null;
 
@@ -60,6 +79,11 @@ interface LabStoreState {
   transformMode: TransformMode;
   snapEnabled: boolean;
   snapStepMm: number;
+
+  inspectedObjectId: string | null;
+  inspectorView: InspectorView;
+  inspectorViewTick: number;
+  contextMenu: ViewportContextMenu | null;
 
   showGrid: boolean;
   showAxes: boolean;
@@ -122,6 +146,9 @@ interface LabStoreState {
   setTransformMode: (mode: TransformMode) => void;
   setSnapEnabled: (enabled: boolean) => void;
   setSnapStepMm: (step: number) => void;
+  setInspectedObjectId: (id: string | null) => void;
+  setInspectorView: (view: InspectorView) => void;
+  setContextMenu: (menu: ViewportContextMenu | null) => void;
   toggleViewOption: (
     key:
       | 'showGrid'
@@ -178,6 +205,17 @@ interface LabStoreState {
   updateZone: (id: string, patch: Partial<WorkspaceZone>, pushHistory?: boolean) => void;
   deleteZone: (id: string) => void;
 
+  // Member Library & Human Instance mutations
+  addMember: (partial?: Partial<MemberProfile>) => MemberProfile;
+  updateMember: (memberId: string, patch: Partial<MemberProfile>) => void;
+  duplicateMember: (memberId: string) => void;
+  deleteMember: (memberId: string) => { ok: boolean; error?: string };
+  addHumanFromMember: (memberId: string, options?: { behaviorId?: HumanBehaviorId; targetObjectId?: string | null }) => void;
+  updateHumanInstance: (instanceId: string, patch: Partial<HumanInstance>, pushHistory?: boolean) => void;
+  duplicateHumanInstance: (instanceId: string) => void;
+  deleteHumanInstance: (instanceId: string) => void;
+  assignHumanTarget: (instanceId: string, targetObjectId: string | null, anchorId?: string | null) => void;
+
   // History
   pushHistorySnapshot: () => void;
   undo: () => void;
@@ -191,6 +229,7 @@ interface LabStoreState {
 const MAX_HISTORY = 50;
 let roomSaveTimer: ReturnType<typeof setTimeout> | null = null;
 let layoutSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let membersSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
 function cloneSnapshot(room: RoomConfig, layout: LayoutData): HistorySnapshot {
   return {
@@ -244,6 +283,22 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     }, 300);
   };
 
+  const scheduleMembersSave = () => {
+    if (get().viewerMode) return;
+    if (membersSaveTimer) clearTimeout(membersSaveTimer);
+    membersSaveTimer = setTimeout(async () => {
+      try {
+        await saveMembers({
+          version: '1.0.0',
+          updatedAt: new Date().toISOString(),
+          members: get().members,
+        });
+      } catch (err) {
+        set({ syncStatus: 'error', lastSyncMessage: `Members save failed: ${String(err)}` });
+      }
+    }, 300);
+  };
+
   return {
     loading: true,
     error: null,
@@ -251,6 +306,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     room: null,
     library: null,
     inventory: null,
+    members: [],
     layoutsList: [],
     layout: null,
 
@@ -261,13 +317,18 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     snapEnabled: true,
     snapStepMm: 100,
 
+    inspectedObjectId: null,
+    inspectorView: 'isometric',
+    inspectorViewTick: 0,
+    contextMenu: null,
+
     showGrid: true,
     showAxes: true,
     showWalls: true,
     showZones: true,
     showStatusColors: false,
     showLabels: true,
-    liveMode: true,
+    liveMode: false,
     isDraggingTransform: false,
 
     editorMode: 'object',
@@ -303,7 +364,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     future: [],
 
     initViewerData: (payload) => {
-      const { room, layout, config, embeddedAssets } = payload;
+      const { room, layout, members, config, embeddedAssets } = payload;
       set({
         loading: false,
         error: null,
@@ -311,9 +372,11 @@ export const useLabStore = create<LabStoreState>((set, get) => {
         viewerConfig: config,
         embeddedAssets: embeddedAssets ?? {},
         room,
+        members: Array.isArray(members) ? members : [],
         layout: {
           ...layout,
           zones: Array.isArray(layout.zones) ? layout.zones : [],
+          humanInstances: Array.isArray(layout.humanInstances) ? layout.humanInstances : [],
           dimensions: Array.isArray(layout.dimensions) ? layout.dimensions : [],
         },
         selection: { kind: 'room' },
@@ -331,10 +394,11 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     initialize: async () => {
       set({ loading: true, error: null });
       try {
-        const [room, library, inventory, layoutsList] = await Promise.all([
+        const [room, library, inventory, membersFile, layoutsList] = await Promise.all([
           fetchRoom(),
           fetchLibrary(),
           fetchInventory(),
+          fetchMembers().catch(() => ({ version: '1.0.0', updatedAt: '', members: [] })),
           fetchLayoutsList(),
         ]);
 
@@ -348,6 +412,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
           room,
           library,
           inventory,
+          members: Array.isArray(membersFile?.members) ? membersFile.members : [],
           layoutsList,
           layout,
           loading: false,
@@ -503,6 +568,21 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     setTransformMode: (transformMode) => set({ transformMode }),
     setSnapEnabled: (snapEnabled) => set({ snapEnabled }),
     setSnapStepMm: (snapStepMm) => set({ snapStepMm }),
+    setInspectedObjectId: (inspectedObjectId) =>
+      set((s) => ({
+        inspectedObjectId,
+        contextMenu: null,
+        ...(inspectedObjectId
+          ? {
+              inspectorView: 'isometric' as InspectorView,
+              inspectorViewTick: s.inspectorViewTick + 1,
+              selection: { kind: 'object' as const, id: inspectedObjectId },
+            }
+          : {}),
+      })),
+    setInspectorView: (inspectorView) =>
+      set((s) => ({ inspectorView, inspectorViewTick: s.inspectorViewTick + 1 })),
+    setContextMenu: (contextMenu) => set({ contextMenu }),
     toggleViewOption: (key) => set((s) => ({ [key]: !s[key] })),
     setIsDraggingTransform: (isDraggingTransform) => set({ isDraggingTransform }),
     setDimToolActive: (dimToolActive) =>
@@ -813,10 +893,17 @@ export const useLabStore = create<LabStoreState>((set, get) => {
         return obj;
       });
 
+      const updatedHumans = (layout.humanInstances ?? []).map((h) => {
+        if (h.targetObjectId !== id) return h;
+        const resolved = resolveHumanWorldTransform(h, updatedObjects);
+        return { ...h, position: resolved.position, rotation: resolved.rotation };
+      });
+
       set({
         layout: {
           ...layout,
           objects: updatedObjects,
+          humanInstances: updatedHumans,
           updatedAt: new Date().toISOString(),
         },
       });
@@ -864,6 +951,11 @@ export const useLabStore = create<LabStoreState>((set, get) => {
           objects: layout.objects
             .filter((o) => o.id !== id)
             .map((o) => (o.parentObjectId === id ? { ...o, parentObjectId: null } : o)),
+          humanInstances: (layout.humanInstances ?? []).map((h) =>
+            h.targetObjectId === id
+              ? { ...h, targetObjectId: null, interactionAnchorId: null }
+              : h
+          ),
           updatedAt: new Date().toISOString(),
         },
         selection: selection?.kind === 'object' && selection.id === id ? { kind: 'room' } : selection,
@@ -1253,6 +1345,255 @@ export const useLabStore = create<LabStoreState>((set, get) => {
           updatedAt: new Date().toISOString(),
         },
         selection: selection?.kind === 'zone' && selection.id === id ? { kind: 'room' } : selection,
+      });
+      scheduleLayoutSave();
+    },
+
+    addMember: (partial) => {
+      const { members } = get();
+      const existing = new Set(members.map((m) => m.memberId));
+      let n = members.length + 1;
+      while (existing.has(`M_${String(n).padStart(2, '0')}`)) n++;
+      const memberId = `M_${String(n).padStart(2, '0')}`;
+
+      const profile: MemberProfile = {
+        memberId,
+        fullName: partial?.fullName || `Thành viên ${n}`,
+        role: partial?.role || 'Lab Member',
+        researchTeam: partial?.researchTeam || 'Mechatronics',
+        profileAvatar: partial?.profileAvatar || '',
+        faceTexture: partial?.faceTexture || 'default_male_01',
+        characterAsset: partial?.characterAsset || '/assets/characters/lab_member_base.glb',
+        height: partial?.height ?? 1700,
+        weight: partial?.weight ?? 70,
+        bodyWidth: partial?.bodyWidth ?? 460,
+        bodyDepth: partial?.bodyDepth ?? 280,
+        shirtColor: partial?.shirtColor || '#FFFFFF',
+        trousersColor: partial?.trousersColor || '#1E293B',
+        shoeColor: partial?.shoeColor || '#18181B',
+      };
+
+      set({
+        members: [...members, profile],
+        selection: { kind: 'member', id: profile.memberId },
+      });
+      scheduleMembersSave();
+      return profile;
+    },
+
+    updateMember: (memberId, patch) => {
+      set((state) => ({
+        members: state.members.map((m) => (m.memberId === memberId ? { ...m, ...patch } : m)),
+      }));
+      scheduleMembersSave();
+    },
+
+    duplicateMember: (memberId) => {
+      const source = get().members.find((m) => m.memberId === memberId);
+      if (!source) return;
+      get().addMember({
+        ...structuredClone(source),
+        fullName: `${source.fullName} (Copy)`,
+      });
+    },
+
+    deleteMember: (memberId) => {
+      const { layout, members, selection } = get();
+      const refs = (layout?.humanInstances ?? []).filter((h) => h.memberId === memberId);
+      if (refs.length > 0) {
+        return {
+          ok: false,
+          error: `Không thể xóa ${memberId}: đang có ${refs.length} Human Instance sử dụng thành viên này.`,
+        };
+      }
+      set({
+        members: members.filter((m) => m.memberId !== memberId),
+        selection: selection?.kind === 'member' && selection.id === memberId ? { kind: 'room' } : selection,
+      });
+      scheduleMembersSave();
+      return { ok: true };
+    },
+
+    addHumanFromMember: (memberId, options) => {
+      const { room, layout } = get();
+      if (!room || !layout) return;
+      get().pushHistorySnapshot();
+
+      const currentHumans = layout.humanInstances ?? [];
+      const existing = new Set(currentHumans.map((h) => h.instanceId));
+      let n = currentHumans.length + 1;
+      while (existing.has(`P${String(n).padStart(2, '0')}`)) n++;
+      const instanceId = `P${String(n).padStart(2, '0')}`;
+
+      const targetObjectId = options?.targetObjectId ?? null;
+      let behaviorId: HumanBehaviorId = options?.behaviorId ?? 'standing';
+      let interactionAnchorId: string | null = null;
+      let position = {
+        x: Math.round(room.dimensionsMm.widthX * 0.45 + ((n - 1) % 4) * 600),
+        y: 0,
+        z: Math.round(room.dimensionsMm.depthZ * 0.45),
+      };
+      let rotation = { x: 0, y: 0, z: 0 };
+
+      const draft: HumanInstance = {
+        instanceId,
+        memberId,
+        position,
+        rotation,
+        behaviorId,
+        targetObjectId,
+        interactionAnchorId,
+        manualOffsetMm: { x: 0, y: 0, z: 0 },
+        animationEnabled: false,
+        animationSpeed: 1,
+        dimensionsLocked: false,
+        positionLocked: false,
+        visible: true,
+      };
+
+      if (targetObjectId) {
+        const target = layout.objects.find((o) => o.id === targetObjectId);
+        if (target) {
+          const anchors = getObjectInteractionAnchors(target);
+          if (anchors[0]) {
+            draft.interactionAnchorId = anchors[0].anchorId;
+            if (!options?.behaviorId) {
+              draft.behaviorId = getSuggestedBehaviorForAnchor(anchors[0], 'standing');
+            }
+          }
+          const resolved = resolveHumanWorldTransform(draft, layout.objects);
+          draft.position = resolved.position;
+          draft.rotation = resolved.rotation;
+        }
+      }
+
+      set({
+        layout: {
+          ...layout,
+          humanInstances: [...currentHumans, draft],
+          updatedAt: new Date().toISOString(),
+        },
+        selection: { kind: 'human', id: draft.instanceId },
+      });
+      scheduleLayoutSave();
+    },
+
+    updateHumanInstance: (instanceId, patch, pushHistory = true) => {
+      const { layout } = get();
+      if (!layout) return;
+      if (pushHistory) get().pushHistorySnapshot();
+
+      const nextHumans = (layout.humanInstances ?? []).map((h) => {
+        if (h.instanceId !== instanceId) return h;
+        const merged: HumanInstance = {
+          ...h,
+          ...patch,
+          position: h.positionLocked && patch.position ? h.position : patch.position ?? h.position,
+        };
+        if (merged.targetObjectId && (patch.interactionAnchorId !== undefined || patch.manualOffsetMm !== undefined)) {
+          const resolved = resolveHumanWorldTransform(merged, layout.objects);
+          merged.position = resolved.position;
+          merged.rotation = resolved.rotation;
+        }
+        return merged;
+      });
+
+      set({
+        layout: {
+          ...layout,
+          humanInstances: nextHumans,
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      scheduleLayoutSave();
+    },
+
+    duplicateHumanInstance: (instanceId) => {
+      const { layout } = get();
+      if (!layout) return;
+      const currentHumans = layout.humanInstances ?? [];
+      const source = currentHumans.find((h) => h.instanceId === instanceId);
+      if (!source) return;
+      get().pushHistorySnapshot();
+
+      const existing = new Set(currentHumans.map((h) => h.instanceId));
+      let n = currentHumans.length + 1;
+      while (existing.has(`P${String(n).padStart(2, '0')}`)) n++;
+      const newId = `P${String(n).padStart(2, '0')}`;
+
+      const copy: HumanInstance = {
+        ...structuredClone(source),
+        instanceId: newId,
+        targetObjectId: null,
+        interactionAnchorId: null,
+        position: {
+          x: source.position.x + 450,
+          y: source.position.y,
+          z: source.position.z + 300,
+        },
+        positionLocked: false,
+      };
+
+      set({
+        layout: {
+          ...layout,
+          humanInstances: [...currentHumans, copy],
+          updatedAt: new Date().toISOString(),
+        },
+        selection: { kind: 'human', id: copy.instanceId },
+      });
+      scheduleLayoutSave();
+    },
+
+    deleteHumanInstance: (instanceId) => {
+      const { layout, selection } = get();
+      if (!layout) return;
+      get().pushHistorySnapshot();
+      set({
+        layout: {
+          ...layout,
+          humanInstances: (layout.humanInstances ?? []).filter((h) => h.instanceId !== instanceId),
+          updatedAt: new Date().toISOString(),
+        },
+        selection: selection?.kind === 'human' && selection.id === instanceId ? { kind: 'room' } : selection,
+      });
+      scheduleLayoutSave();
+    },
+
+    assignHumanTarget: (instanceId, targetObjectId, anchorId = null) => {
+      const { layout } = get();
+      if (!layout) return;
+      get().pushHistorySnapshot();
+
+      const nextHumans = (layout.humanInstances ?? []).map((h) => {
+        if (h.instanceId !== instanceId) return h;
+        if (!targetObjectId) {
+          return { ...h, targetObjectId: null, interactionAnchorId: null };
+        }
+        const target = layout.objects.find((o) => o.id === targetObjectId);
+        if (!target) return h;
+        const anchors = getObjectInteractionAnchors(target);
+        const chosen = anchors.find((a) => a.anchorId === anchorId) ?? anchors[0];
+        const nextInst: HumanInstance = {
+          ...h,
+          targetObjectId,
+          interactionAnchorId: chosen?.anchorId ?? null,
+          behaviorId: chosen ? getSuggestedBehaviorForAnchor(chosen, h.behaviorId) : h.behaviorId,
+        };
+        const resolved = resolveHumanWorldTransform(nextInst, layout.objects);
+        return {
+          ...nextInst,
+          position: resolved.position,
+          rotation: resolved.rotation,
+        };
+      });
+
+      set({
+        layout: {
+          ...layout,
+          humanInstances: nextHumans,
+          updatedAt: new Date().toISOString(),
+        },
       });
       scheduleLayoutSave();
     },

@@ -161,6 +161,27 @@ app.put('/api/inventory', async (req, res) => {
   }
 });
 
+// Member library endpoints
+app.get('/api/members', async (_req, res) => {
+  try {
+    const data = await readJsonFile(path.join(DATA_DIR, 'members.json'));
+    res.json(data);
+  } catch {
+    res.json({ version: '1.0.0', updatedAt: new Date().toISOString(), members: [] });
+  }
+});
+
+app.put('/api/members', async (req, res) => {
+  try {
+    const clientId = req.header('x-client-id') || undefined;
+    const payload = { ...req.body, updatedAt: new Date().toISOString() };
+    await writeJsonAtomic(path.join(DATA_DIR, 'members.json'), payload, clientId);
+    res.json(payload);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to save members.json', details: String(err) });
+  }
+});
+
 // Layouts listing
 app.get('/api/layouts', async (_req, res) => {
   try {
@@ -261,9 +282,10 @@ app.delete('/api/layouts/:layoutId', async (req, res) => {
 // Export standalone single-file HTML Viewer (works offline via file://)
 app.post('/api/export-viewer', async (req, res) => {
   try {
-    const { room, layout, config } = req.body as {
+    const { room, layout, members, config } = req.body as {
       room: unknown;
-      layout: { objects?: Array<{ modelPath?: string }> };
+      layout: { objects?: Array<{ modelPath?: string }>; humanInstances?: Array<{ memberId?: string }> };
+      members?: Array<{ characterAsset?: string }>;
       config: { projectTitle?: string };
     };
     if (!room || !layout || !config) {
@@ -295,9 +317,21 @@ app.post('/api/export-viewer', async (req, res) => {
     const embeddedAssets: Record<string, string> = {};
     const assetsRoot = path.join(ROOT_DIR, 'assets');
     const objects = Array.isArray(layout.objects) ? layout.objects : [];
+    const assetPaths = new Set<string>();
     for (const obj of objects) {
-      const mp = obj.modelPath;
-      if (mp && mp.startsWith('/assets/') && !embeddedAssets[mp]) {
+      if (obj.modelPath && obj.modelPath.startsWith('/assets/')) assetPaths.add(obj.modelPath);
+    }
+    if (Array.isArray(members)) {
+      for (const m of members) {
+        if (m.characterAsset && m.characterAsset.startsWith('/assets/')) assetPaths.add(m.characterAsset);
+      }
+    }
+    if (Array.isArray(layout.humanInstances) && layout.humanInstances.length > 0) {
+      assetPaths.add('/assets/characters/lab_member_base.glb');
+    }
+
+    for (const mp of assetPaths) {
+      if (!embeddedAssets[mp]) {
         const rel = mp.replace(/^\/assets\//, '');
         const abs = path.resolve(assetsRoot, rel);
         if (abs.startsWith(assetsRoot)) {
@@ -317,7 +351,7 @@ app.post('/api/export-viewer', async (req, res) => {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
     const payloadJson = safeEscapeScript(
-      JSON.stringify({ room, layout, config, embeddedAssets })
+      JSON.stringify({ room, layout, members: members ?? [], config, embeddedAssets })
     );
     const safeJs = safeEscapeScript(jsBundle);
 

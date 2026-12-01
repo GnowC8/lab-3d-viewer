@@ -26,6 +26,7 @@ import type { CameraMode, DimensionMode, ViewerExportConfig, ZoneViewMode } from
 export function TopToolbar() {
   const room = useLabStore((s) => s.room);
   const layout = useLabStore((s) => s.layout);
+  const members = useLabStore((s) => s.members);
   const layoutsList = useLabStore((s) => s.layoutsList);
   const cameraMode = useLabStore((s) => s.cameraMode);
   const transformMode = useLabStore((s) => s.transformMode);
@@ -39,7 +40,6 @@ export function TopToolbar() {
   const zoneVisibility = useLabStore((s) => s.zoneVisibility);
   const showStatusColors = useLabStore((s) => s.showStatusColors);
   const showLabels = useLabStore((s) => s.showLabels);
-  const liveMode = useLabStore((s) => s.liveMode);
   const smartDistanceEnabled = useLabStore((s) => s.smartDistanceEnabled);
   const smartAlignmentEnabled = useLabStore((s) => s.smartAlignmentEnabled);
   const objectSnapEnabled = useLabStore((s) => s.objectSnapEnabled);
@@ -126,6 +126,7 @@ export function TopToolbar() {
       const html = await exportStandaloneViewerHtml({
         room,
         layout,
+        members,
         config: viewerConfig,
       });
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -481,13 +482,6 @@ export function TopToolbar() {
             onClick={() => toggleViewOption('showLabels')}
           >
             <span>Labels</span>
-          </button>
-          <button
-            className={`tb-btn ${liveMode ? 'active' : ''}`}
-            title="Toggle Live Demo (Running CNC, TV Monitor, Laptops & Researchers)"
-            onClick={() => toggleViewOption('liveMode')}
-          >
-            <span>Live</span>
           </button>
 
           <div className="toolbar-divider" />

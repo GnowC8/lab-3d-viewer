@@ -2,6 +2,8 @@ import type {
   InventoryFile,
   LayoutData,
   LayoutSummary,
+  MemberLibraryFile,
+  MemberProfile,
   ObjectLibraryFile,
   RoomConfig,
   ViewerExportConfig,
@@ -44,6 +46,20 @@ export async function fetchInventory(): Promise<InventoryFile> {
   return handleResponse<InventoryFile>(await fetch('/api/inventory'));
 }
 
+export async function fetchMembers(): Promise<MemberLibraryFile> {
+  return handleResponse<MemberLibraryFile>(await fetch('/api/members'));
+}
+
+export async function saveMembers(file: MemberLibraryFile): Promise<MemberLibraryFile> {
+  return handleResponse<MemberLibraryFile>(
+    await fetch('/api/members', {
+      method: 'PUT',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(file),
+    })
+  );
+}
+
 export async function fetchLayoutsList(): Promise<LayoutSummary[]> {
   const data = await handleResponse<{ layouts: LayoutSummary[] }>(await fetch('/api/layouts'));
   return data.layouts;
@@ -75,6 +91,7 @@ export async function deleteLayoutApi(layoutId: string): Promise<void> {
 export async function exportStandaloneViewerHtml(payload: {
   room: RoomConfig;
   layout: LayoutData;
+  members?: MemberProfile[];
   config: ViewerExportConfig;
 }): Promise<string> {
   const res = await fetch('/api/export-viewer', {

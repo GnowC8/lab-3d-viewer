@@ -14,6 +14,11 @@ import type {
 import { degToRad, mToMm, mmToM, radToDeg, snapMm } from '../../utils/units';
 import { useLabStore } from '../../store/useLabStore';
 import { computeSmartAlignmentAndSnap } from '../../utils/geometryMath';
+import {
+  SPINDLE_COLORS,
+  getSpindleRigMergedGeometries,
+} from './spindleTestRigGeometry';
+import { ElectricalControlCabinetBody } from './ElectricalControlCabinet';
 
 interface ParametricObjectProps {
   obj: LabObject;
@@ -1596,6 +1601,329 @@ function OpenFrameCncBody({
   );
 }
 
+let cachedVinawindLogoTex: THREE.CanvasTexture | null = null;
+
+function getVinawindLogoTexture(): THREE.CanvasTexture | null {
+  if (!cachedVinawindLogoTex && typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#181B1F';
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(128, 128, 114, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FACC15';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('VINAWIND', 128, 128);
+    }
+    cachedVinawindLogoTex = new THREE.CanvasTexture(canvas);
+    cachedVinawindLogoTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  return cachedVinawindLogoTex;
+}
+
+function VinawindStandingFanBody({
+  w,
+  h,
+  d,
+  bladeColor,
+  bodyColor,
+  liveMode = false,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  bladeColor?: string;
+  bodyColor?: string;
+  liveMode?: boolean;
+}) {
+  const oscHeadRef = useRef<THREE.Group>(null);
+  const bladesRef = useRef<THREE.Group>(null);
+  const wiresInstRef = useRef<THREE.InstancedMesh>(null);
+
+  const blackPlasticMat = useMemo(
+    () => getCachedDeskMaterial(bodyColor || '#181B1F', false, 0.36, 0.08),
+    [bodyColor]
+  );
+  const guardSteelMat = useMemo(
+    () => getCachedDeskMaterial('#14171A', false, 0.42, 0.55),
+    []
+  );
+  const inoxMat = useMemo(
+    () => getCachedDeskMaterial('#D1D5DB', false, 0.18, 0.88),
+    []
+  );
+  const bladeMat = useMemo(
+    () => getCachedDeskMaterial(bladeColor || '#E84A27', false, 0.32, 0.05),
+    [bladeColor]
+  );
+  const buttonMat = useMemo(
+    () => getCachedDeskMaterial('#CBD5E1', false, 0.35, 0.15),
+    []
+  );
+  const logoMat = useMemo(() => {
+    const tex = getVinawindLogoTexture();
+    return new THREE.MeshStandardMaterial({
+      color: '#FFFFFF',
+      map: tex,
+      roughness: 0.35,
+      metalness: 0.1,
+    });
+  }, []);
+
+  // Dimensions scaled cleanly to fit [w, h, d] = [0.45, 1.30, 0.40] m
+  const guardR = Math.min(w, h * 0.38) * 0.48; // ~0.216 m radius (432 mm diameter)
+  const guardDomeDepth = Math.min(d * 0.22, 0.068);
+  const baseR = Math.min(w, d) * 0.47; // ~0.188 m radius
+  const baseH = 0.048;
+
+  const headCenterY = Math.max(guardR + 0.35, h - guardR - 0.02);
+  const lowerColH = (headCenterY - baseH) * 0.54;
+  const upperInoxH = headCenterY - baseH - lowerColH - 0.06;
+
+  // Curved aerodynamic fan blade geometry (ExtrudeGeometry with rounded paddle profile)
+  const bladeGeo = useMemo(() => {
+    const rOuter = guardR * 0.84;
+    const rInner = guardR * 0.17;
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.018, rInner);
+    shape.quadraticCurveTo(-0.065, rOuter * 0.45, -0.055, rOuter * 0.85);
+    shape.quadraticCurveTo(0, rOuter * 1.04, 0.058, rOuter * 0.84);
+    shape.quadraticCurveTo(0.068, rOuter * 0.42, 0.02, rInner);
+    shape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.004,
+      bevelEnabled: true,
+      bevelThickness: 0.0015,
+      bevelSize: 0.0015,
+      bevelSegments: 2,
+      curveSegments: 12,
+    });
+    geo.computeVertexNormals();
+    return geo;
+  }, [guardR]);
+
+  // Curved outer rim profile for base (LatheGeometry)
+  const baseRimGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(baseR * 0.78, 0),
+      new THREE.Vector2(baseR, 0),
+      new THREE.Vector2(baseR * 0.99, baseH * 0.55),
+      new THREE.Vector2(baseR * 0.86, baseH),
+      new THREE.Vector2(baseR * 0.76, baseH * 0.88),
+      new THREE.Vector2(baseR * 0.76, 0),
+    ];
+    const geo = new THREE.LatheGeometry(pts, 32);
+    geo.computeVertexNormals();
+    return geo;
+  }, [baseR, baseH]);
+
+  // InstancedMesh: 108 front + 108 rear curved radial steel wires = 216 wires in 1 draw call
+  // Each wire curves inward from the center dome (Z = ±guardDomeDepth) to the outer rim (Z = 0).
+  const wireCountPerSide = 108;
+  const totalWires = wireCountPerSide * 2;
+  const wireLen = Math.hypot(guardR, guardDomeDepth);
+  const singleWireGeo = useMemo(
+    () => new THREE.CylinderGeometry(0.0014, 0.0014, wireLen, 5),
+    [wireLen]
+  );
+
+  useEffect(() => {
+    const inst = wiresInstRef.current;
+    if (!inst) return;
+    const dummy = new THREE.Object3D();
+    const up = new THREE.Vector3(0, 1, 0);
+    let idx = 0;
+
+    for (const side of [-1, 1]) {
+      const zCenter = side * guardDomeDepth;
+      for (let i = 0; i < wireCountPerSide; i++) {
+        const angle = (i / wireCountPerSide) * Math.PI * 2;
+        const start = new THREE.Vector3(0, 0, zCenter);
+        const end = new THREE.Vector3(Math.cos(angle) * guardR, Math.sin(angle) * guardR, 0);
+        const mid = start.clone().add(end).multiplyScalar(0.5);
+        const dir = end.clone().sub(start).normalize();
+
+        dummy.position.copy(mid);
+        dummy.quaternion.setFromUnitVectors(up, dir);
+        dummy.updateMatrix();
+        inst.setMatrixAt(idx++, dummy.matrix);
+      }
+    }
+    inst.instanceMatrix.needsUpdate = true;
+  }, [guardR, guardDomeDepth]);
+
+  // Live Demo animation: continuous blade spin + ±45° head oscillation
+  useFrame((state, delta) => {
+    if (!liveMode) {
+      if (oscHeadRef.current && oscHeadRef.current.rotation.y !== 0) {
+        oscHeadRef.current.rotation.y = 0;
+      }
+      return;
+    }
+    if (bladesRef.current) {
+      bladesRef.current.rotation.z -= delta * 26;
+    }
+    if (oscHeadRef.current) {
+      oscHeadRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.85) * (Math.PI / 4);
+    }
+  });
+
+  const concentricRings = [0.34, 0.56, 0.78, 0.98];
+
+  return (
+    <group>
+      {/* 1. FanBase — Low wide circular rim with open radial ribs */}
+      <group name="FanBase">
+        <mesh geometry={baseRimGeo} material={blackPlasticMat} castShadow receiveShadow />
+        {/* Center Hub */}
+        <mesh material={blackPlasticMat} position={[0, baseH * 0.65, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.042, 0.052, baseH * 1.25, 20]} />
+        </mesh>
+        {/* 6 Radial Ribs connecting center hub to outer rim (with open spaces between ribs) */}
+        {Array.from({ length: 6 }, (_, i) => {
+          const angle = (i / 6) * Math.PI * 2;
+          const ribLen = baseR * 0.74;
+          return (
+            <mesh
+              key={`rib-${i}`}
+              material={blackPlasticMat}
+              position={[Math.cos(angle) * (ribLen / 2 + 0.02), baseH * 0.35, Math.sin(angle) * (ribLen / 2 + 0.02)]}
+              rotation={[0, -angle, 0]}
+              castShadow
+              receiveShadow
+            >
+              <boxGeometry args={[ribLen, baseH * 0.55, 0.018]} />
+            </mesh>
+          );
+        })}
+      </group>
+
+      {/* 2. SupportingColumn + ControlPanel */}
+      <group name="SupportingColumn">
+        {/* Lower Black Column */}
+        <mesh material={blackPlasticMat} position={[0, baseH + lowerColH / 2, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.022, 0.028, lowerColH, 16]} />
+        </mesh>
+        {/* Black Height-Adjustment Lock Collar */}
+        <mesh material={blackPlasticMat} position={[0, baseH + lowerColH, 0]} castShadow>
+          <cylinderGeometry args={[0.029, 0.029, 0.036, 18]} />
+        </mesh>
+        {/* Bright Stainless-Steel Telescoping Tube */}
+        <mesh material={inoxMat} position={[0, baseH + lowerColH + upperInoxH / 2, 0]} castShadow>
+          <cylinderGeometry args={[0.015, 0.015, upperInoxH + 0.04, 16]} />
+        </mesh>
+
+        {/* ControlPanel right below fan head */}
+        <group name="ControlPanel" position={[0, headCenterY - 0.145, 0.018]}>
+          <mesh material={blackPlasticMat} castShadow>
+            <boxGeometry args={[0.052, 0.145, 0.044]} />
+          </mesh>
+          {[0.036, 0.012, -0.012, -0.036].map((by, idx) => (
+            <mesh key={`btn-${idx}`} material={buttonMat} position={[0, by, 0.022]}>
+              <boxGeometry args={[0.024, 0.014, 0.01]} />
+            </mesh>
+          ))}
+        </group>
+      </group>
+
+      {/* 3. OscillationHead (±45° yaw in Live Mode) */}
+      <group name="OscillationHead" ref={oscHeadRef} position={[0, headCenterY, 0]}>
+        {/* Tilt-Adjustment Neck Joint */}
+        <mesh material={blackPlasticMat} position={[0, -0.055, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.02, 0.02, 0.045, 14]} />
+        </mesh>
+
+        {/* MotorHousing */}
+        <group name="MotorHousing" position={[0, 0, -0.085]}>
+          <mesh material={blackPlasticMat} rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.052, 0.058, 0.135, 22]} />
+          </mesh>
+          {/* Rounded Rear Dome */}
+          <mesh material={blackPlasticMat} position={[0, 0, -0.068]} scale={[1, 1, 0.7]} castShadow>
+            <sphereGeometry args={[0.052, 18, 12]} />
+          </mesh>
+          {/* Top Oscillation Clutch Knob */}
+          <mesh material={blackPlasticMat} position={[0, 0.062, -0.02]} castShadow>
+            <cylinderGeometry args={[0.012, 0.014, 0.026, 12]} />
+          </mesh>
+          {/* Rear Ventilation Slots */}
+          {[-0.022, 0, 0.022].map((vx, idx) => (
+            <mesh key={`vent-${idx}`} material={guardSteelMat} position={[vx, 0.01, -0.102]}>
+              <boxGeometry args={[0.008, 0.045, 0.008]} />
+            </mesh>
+          ))}
+        </group>
+
+        {/* FanBlades (3 red-orange aerodynamic blades rotating around Z) */}
+        <group name="FanBlades" ref={bladesRef} position={[0, 0, 0.025]}>
+          <mesh material={blackPlasticMat} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.03, 0.036, 0.042, 18]} />
+          </mesh>
+          {[0, 1, 2].map((idx) => (
+            <group key={`blade-${idx}`} rotation={[0, 0, (idx * Math.PI * 2) / 3]}>
+              <mesh
+                geometry={bladeGeo}
+                material={bladeMat}
+                rotation={[0, 0.36, 0]} // aerodynamic pitch twist
+                castShadow
+              />
+            </group>
+          ))}
+        </group>
+
+        {/* FanGuard — Curved front & rear cages (InstancedMesh + concentric rings + Vinawind badge) */}
+        <group name="FanGuard" position={[0, 0, 0.025]}>
+          {/* 216 Instanced Radial Steel Wires (1 draw call) */}
+          <instancedMesh
+            ref={wiresInstRef}
+            args={[singleWireGeo, guardSteelMat, totalWires]}
+            castShadow
+          />
+
+          {/* Outer Rim & Concentric Guard Rings (Front & Rear Curved Profiles) */}
+          <mesh material={guardSteelMat} position={[0, 0, 0]} castShadow>
+            <torusGeometry args={[guardR, 0.0045, 8, 40]} />
+          </mesh>
+          {[-1, 1].map((side) =>
+            concentricRings.map((ratio, rIdx) => (
+              <mesh
+                key={`ring-${side}-${rIdx}`}
+                material={guardSteelMat}
+                position={[0, 0, side * guardDomeDepth * (1 - ratio * 0.45)]}
+              >
+                <torusGeometry args={[guardR * ratio, 0.0022, 6, 32]} />
+              </mesh>
+            ))
+          )}
+
+          {/* Front Center Disc with Horizontal Yellow Vinawind Logo */}
+          <mesh
+            material={blackPlasticMat}
+            position={[0, 0, guardDomeDepth + 0.002]}
+            rotation={[Math.PI / 2, 0, 0]}
+          >
+            <cylinderGeometry args={[0.044, 0.044, 0.008, 24]} />
+          </mesh>
+          <mesh material={logoMat} position={[0, 0, guardDomeDepth + 0.007]}>
+            <circleGeometry args={[0.042, 24]} />
+          </mesh>
+        </group>
+      </group>
+    </group>
+  );
+}
+
 function AirCompressorBody({
   w,
   h,
@@ -1800,39 +2128,46 @@ function CncLaserEnclosureBody({
   shellColor: string;
   liveMode?: boolean;
 }) {
-  const gantryRef = useRef<THREE.Group>(null);
-  const headRef = useRef<THREE.Group>(null);
+  const xCarriageRef = useRef<THREE.Group>(null);
+  const toolRef = useRef<THREE.Mesh>(null);
+  const chuckRef = useRef<THREE.Group>(null);
 
   const bodyMat = useMemo(
-    () => getCachedDeskMaterial(shellColor || '#C8CBC6', false, 0.52, 0.22),
+    () => getCachedDeskMaterial(shellColor || '#D4D2CA', false, 0.48, 0.18),
     [shellColor]
   );
   const innerMat = useMemo(
-    () => getCachedDeskMaterial('#9CA3AF', false, 0.58, 0.25),
+    () => getCachedDeskMaterial('#B5B3AB', false, 0.54, 0.2),
     []
   );
   const aluMat = useMemo(
-    () => getCachedDeskMaterial('#CBD5E1', false, 0.3, 0.8),
+    () => getCachedDeskMaterial('#C4C9CE', false, 0.28, 0.82),
+    []
+  );
+  const steelMat = useMemo(
+    () => getCachedDeskMaterial('#9AA1A8', false, 0.22, 0.88),
     []
   );
   const darkMat = useMemo(
-    () => getCachedDeskMaterial('#1E293B', false, 0.5, 0.4),
+    () => getCachedDeskMaterial('#1E242B', false, 0.55, 0.35),
     []
   );
 
-  const wallT = Math.min(0.14, w * 0.09);
+  const footH = Math.min(0.055, h * 0.045);
+  const bodyBaseY = footH;
+  const bodyH = h - footH;
+  const wallT = Math.min(0.11, w * 0.075);
   const backT = 0.04;
-  const frontTopZ = -d * 0.05; // top roof extends to just past center, then slopes down to +d/2
-  const frontSlopeBottomY = h * 0.26;
-  const frontSlopeTopY = h;
+  const frontTopZ = -d * 0.02; // top roof extends ~48% from back, then slopes down
+  const frontShoulderY = bodyBaseY + bodyH * 0.72; // tall vertical front pillars (72% height)
+  const sillH = bodyH * 0.1;
 
   // Side wall trapezoid in (Z, Y) extruded along X
   const sideWallGeo = useMemo(() => {
     const shape = new THREE.Shape();
-    // Shape X -> -Z, Shape Y -> Y after rotateY(-PI/2)
-    shape.moveTo(-d / 2, 0);
-    shape.lineTo(d / 2, 0);
-    shape.lineTo(d / 2, frontSlopeBottomY);
+    shape.moveTo(-d / 2, bodyBaseY);
+    shape.lineTo(d / 2, bodyBaseY);
+    shape.lineTo(d / 2, frontShoulderY);
     shape.lineTo(frontTopZ, h);
     shape.lineTo(-d / 2, h);
     shape.closePath();
@@ -1841,39 +2176,59 @@ function CncLaserEnclosureBody({
       depth: wallT,
       bevelEnabled: false,
     });
-    geo.rotateY(Math.PI / 2);
-    // Center X at 0
-    geo.translate(-wallT / 2, 0, 0);
+    // rotateY(-PI/2) maps shape X -> +Z (front), shape Y -> +Y (up), extrusion Z -> -X
+    geo.rotateY(-Math.PI / 2);
+    geo.translate(wallT / 2, 0, 0);
     geo.computeVertexNormals();
     return geo;
-  }, [d, h, wallT, frontTopZ, frontSlopeBottomY]);
+  }, [d, h, wallT, bodyBaseY, frontTopZ, frontShoulderY]);
 
-  // Slanted front pillar cheeks (left/right of opening)
   const slopeDx = d / 2 - frontTopZ;
-  const slopeDy = frontSlopeTopY - frontSlopeBottomY;
+  const slopeDy = h - frontShoulderY;
   const slopeLen = Math.hypot(slopeDx, slopeDy);
   const slopeAngle = Math.atan2(slopeDy, slopeDx);
 
-  const innerW = Math.max(0.2, w - wallT * 2);
-  const bedY = h * 0.22;
-  const bedD = d * 0.72;
-  const bedZ = -d * 0.06;
+  const innerW = Math.max(0.25, w - wallT * 2);
+  const bedY = bodyBaseY + sillH;
+  const bedD = d * 0.76;
+  const bedZ = 0.02;
+  const gantryZ = d * 0.16;
+  const beamY = bodyBaseY + bodyH * 0.56;
+  const sideX = w / 2 - wallT / 2;
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (!liveMode) return;
     const t = state.clock.elapsedTime;
-    if (gantryRef.current) {
-      gantryRef.current.position.z = bedZ + Math.sin(t * 0.9) * (bedD * 0.26);
+    if (xCarriageRef.current) {
+      xCarriageRef.current.position.x = Math.sin(t * 1.1) * (innerW * 0.18);
     }
-    if (headRef.current) {
-      headRef.current.position.x = Math.cos(t * 1.5) * (innerW * 0.28);
+    if (toolRef.current) {
+      toolRef.current.rotation.y += delta * 18;
+    }
+    if (chuckRef.current) {
+      chuckRef.current.rotation.x += delta * 1.6;
     }
   });
 
-  const sideX = w / 2 - wallT / 2;
-
   return (
     <group>
+      {/* 4 Adjustable Leveling Feet */}
+      {[
+        [-w * 0.44, -d * 0.44],
+        [w * 0.44, -d * 0.44],
+        [-w * 0.44, d * 0.44],
+        [w * 0.44, d * 0.44],
+      ].map(([fx, fz], idx) => (
+        <group key={`foot-${idx}`} position={[fx, 0, fz]}>
+          <mesh material={darkMat} position={[0, footH * 0.25, 0]} castShadow>
+            <cylinderGeometry args={[0.036, 0.04, footH * 0.5, 14]} />
+          </mesh>
+          <mesh material={steelMat} position={[0, footH * 0.72, 0]} castShadow>
+            <cylinderGeometry args={[0.02, 0.02, footH * 0.55, 12]} />
+          </mesh>
+        </group>
+      ))}
+
       {/* Left & Right Slanted Side Enclosures */}
       {[-sideX, sideX].map((sx, idx) => (
         <mesh
@@ -1884,19 +2239,30 @@ function CncLaserEnclosureBody({
           castShadow
           receiveShadow
         >
-          <Edges color="#64748B" threshold={18} />
+          <Edges color="#78756E" threshold={18} />
+        </mesh>
+      ))}
+
+      {/* Side Louvered Vent Grille on Right Lower Side Panel */}
+      {Array.from({ length: 5 }, (_, i) => (
+        <mesh
+          key={`vent-${i}`}
+          material={darkMat}
+          position={[w / 2 + 0.002, bodyBaseY + bodyH * 0.22 + i * 0.028, d * 0.22]}
+        >
+          <boxGeometry args={[0.006, 0.012, 0.14]} />
         </mesh>
       ))}
 
       {/* Back Enclosure Wall */}
       <mesh
         material={bodyMat}
-        position={[0, h / 2, -d / 2 + backT / 2]}
+        position={[0, bodyBaseY + bodyH / 2, -d / 2 + backT / 2]}
         castShadow
         receiveShadow
       >
-        <boxGeometry args={[innerW, h, backT]} />
-        <Edges color="#64748B" threshold={18} />
+        <boxGeometry args={[innerW, bodyH, backT]} />
+        <Edges color="#78756E" threshold={18} />
       </mesh>
 
       {/* Top Roof Panel */}
@@ -1907,91 +2273,222 @@ function CncLaserEnclosureBody({
         receiveShadow
       >
         <boxGeometry args={[w, backT, frontTopZ - -d / 2]} />
-        <Edges color="#64748B" threshold={18} />
+        <Edges color="#78756E" threshold={18} />
       </mesh>
 
       {/* Slanted Top Fascia Header */}
       <mesh
         material={bodyMat}
         position={[0, h - slopeDy * 0.14, frontTopZ + slopeDx * 0.14]}
-        rotation={[slopeAngle - Math.PI / 2, 0, 0]}
+        rotation={[slopeAngle, 0, 0]}
         castShadow
       >
-        <boxGeometry args={[innerW, slopeLen * 0.28, 0.035]} />
-        <Edges color="#64748B" threshold={18} />
+        <boxGeometry args={[innerW, 0.032, slopeLen * 0.28]} />
+        <Edges color="#78756E" threshold={18} />
       </mesh>
 
-      {/* Lower Front Apron */}
+      {/* Lower Front Sill / Apron */}
       <mesh
         material={bodyMat}
-        position={[0, frontSlopeBottomY * 0.42, d / 2 - 0.025]}
+        position={[0, bodyBaseY + sillH / 2, d / 2 - 0.025]}
         castShadow
         receiveShadow
       >
-        <boxGeometry args={[innerW, frontSlopeBottomY * 0.84, 0.05]} />
-        <Edges color="#64748B" threshold={18} />
+        <boxGeometry args={[innerW, sillH, 0.05]} />
+        <Edges color="#78756E" threshold={18} />
       </mesh>
 
-      {/* Inner Floor Plate */}
-      <mesh material={innerMat} position={[0, 0.03, 0]} receiveShadow>
-        <boxGeometry args={[innerW, 0.06, d * 0.92]} />
+      {/* Machined Aluminum Base Bed Plate & Longitudinal Y-Rails */}
+      <mesh material={aluMat} position={[0, bedY - 0.015, bedZ]} receiveShadow>
+        <boxGeometry args={[innerW, 0.03, bedD + 0.12]} />
+        <Edges color="#64748B" threshold={15} />
+      </mesh>
+      {[-d * 0.18, d * 0.16].map((rz, idx) => (
+        <mesh key={`bed-rail-${idx}`} material={steelMat} position={[0, bedY + 0.012, rz]} castShadow>
+          <boxGeometry args={[innerW * 0.88, 0.024, 0.032]} />
+        </mesh>
+      ))}
+
+      {/* Two Heavy Angled Aluminum Gantry Uprights */}
+      {[-innerW * 0.38, innerW * 0.38].map((ux, idx) => {
+        const upH = beamY - bedY;
+        return (
+          <group key={`upright-${idx}`} position={[ux, bedY + upH / 2, gantryZ]}>
+            <mesh material={aluMat} position={[0, 0, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.09, upH, 0.24]} />
+              <Edges color="#64748B" threshold={15} />
+            </mesh>
+            {/* Darkened inner gusset recess */}
+            <mesh material={innerMat} position={[0, -upH * 0.08, 0.02]}>
+              <boxGeometry args={[0.096, upH * 0.42, 0.11]} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Wide Horizontal X-Axis Gantry Beam + Dual Linear Rails */}
+      <mesh material={aluMat} position={[0, beamY, gantryZ]} castShadow receiveShadow>
+        <boxGeometry args={[innerW * 0.9, 0.18, 0.14]} />
+        <Edges color="#64748B" threshold={15} />
+      </mesh>
+      {[beamY + 0.06, beamY - 0.06].map((ry, idx) => (
+        <mesh key={`x-rail-${idx}`} material={steelMat} position={[0, ry, gantryZ + 0.075]} castShadow>
+          <boxGeometry args={[innerW * 0.88, 0.022, 0.018]} />
+        </mesh>
+      ))}
+      {/* Horizontal Black Cable Drag Chain along X-Gantry */}
+      <mesh material={darkMat} position={[innerW * 0.18, beamY + 0.11, gantryZ + 0.02]} castShadow>
+        <boxGeometry args={[innerW * 0.42, 0.038, 0.045]} />
       </mesh>
 
-      {/* Internal Aluminum Bed & Linear Rails */}
-      <group position={[0, bedY, bedZ]}>
-        {/* Outer bed frame */}
-        <mesh material={aluMat} position={[0, 0, 0]} castShadow receiveShadow>
-          <boxGeometry args={[innerW * 0.86, 0.04, bedD]} />
+      {/* Moving X-Carriage + Tall Vertical Z-Axis Column + Ballscrew + Spindle */}
+      <group ref={xCarriageRef} position={[0, beamY, gantryZ + 0.11]}>
+        {/* X-Carriage plate */}
+        <mesh material={aluMat} position={[0, 0, -0.02]} castShadow>
+          <boxGeometry args={[0.2, 0.24, 0.04]} />
           <Edges color="#64748B" threshold={15} />
         </mesh>
-        {/* Dark cutting / work bed inset */}
-        <mesh material={darkMat} position={[0, 0.022, 0]}>
-          <boxGeometry args={[innerW * 0.78, 0.008, bedD * 0.88]} />
+
+        {/* Tall Z-Axis Column */}
+        <mesh material={aluMat} position={[0, 0.08, 0.035]} castShadow receiveShadow>
+          <boxGeometry args={[0.14, bodyH * 0.56, 0.075]} />
+          <Edges color="#64748B" threshold={15} />
         </mesh>
-        {/* Two Y-axis linear rails */}
-        {[-innerW * 0.36, innerW * 0.36].map((rx, idx) => (
-          <mesh key={`y-rail-${idx}`} material={aluMat} position={[rx, 0.045, 0]} castShadow>
-            <boxGeometry args={[0.045, 0.045, bedD * 0.94]} />
-          </mesh>
-        ))}
+
+        {/* Exposed Silver Vertical Ballscrew */}
+        <mesh material={steelMat} position={[0, 0.08, 0.078]} castShadow>
+          <cylinderGeometry args={[0.013, 0.013, bodyH * 0.52, 12]} />
+        </mesh>
+
+        {/* Black Z-Axis Servo/Stepper Motor on Top */}
+        <mesh material={darkMat} position={[0, bodyH * 0.36 + 0.05, 0.035]} castShadow>
+          <boxGeometry args={[0.085, 0.1, 0.085]} />
+        </mesh>
+
+        {/* Vertical Black Cable Drag Chain Loop */}
+        <mesh material={darkMat} position={[0.1, 0.22, -0.01]} castShadow>
+          <boxGeometry args={[0.04, bodyH * 0.36, 0.048]} />
+        </mesh>
+
+        {/* Spindle Housing + Collet Chuck + Cutting Tool */}
+        <mesh material={aluMat} position={[0, -0.09, 0.095]} castShadow>
+          <boxGeometry args={[0.11, 0.24, 0.095]} />
+          <Edges color="#64748B" threshold={15} />
+        </mesh>
+        <mesh material={steelMat} position={[0, -0.24, 0.095]} castShadow>
+          <cylinderGeometry args={[0.036, 0.028, 0.07, 16]} />
+        </mesh>
+        <mesh material={darkMat} position={[0, -0.29, 0.095]}>
+          <cylinderGeometry args={[0.02, 0.014, 0.035, 12]} />
+        </mesh>
+        <mesh ref={toolRef} material={steelMat} position={[0, -0.335, 0.095]}>
+          <cylinderGeometry args={[0.006, 0.004, 0.06, 10]} />
+        </mesh>
       </group>
 
-      {/* Moving X-Gantry & Z-Axis Head */}
-      <group ref={gantryRef} position={[0, bedY + 0.14, bedZ]}>
-        {/* Gantry cross-beam */}
-        <mesh material={aluMat} position={[0, 0, 0]} castShadow>
-          <boxGeometry args={[innerW * 0.84, 0.16, 0.045]} />
+      {/* 4th-Axis Rotary Chuck Assembly on Left Side of Bed */}
+      <group position={[-innerW * 0.22, bedY + 0.12, gantryZ + 0.06]}>
+        {/* Black Servo Motor */}
+        <mesh material={darkMat} position={[-0.14, 0.02, 0]} castShadow>
+          <boxGeometry args={[0.14, 0.11, 0.11]} />
+        </mesh>
+        {/* Bearing Housing */}
+        <mesh material={aluMat} position={[-0.02, 0, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.12, 0.18, 0.16]} />
           <Edges color="#64748B" threshold={15} />
         </mesh>
-        {/* Z-Axis Laser/Spindle Head + Stepper Motor */}
-        <group ref={headRef} position={[0, 0.02, 0.06]}>
-          <mesh material={aluMat} position={[0, 0.02, 0]} castShadow>
-            <boxGeometry args={[0.11, 0.22, 0.08]} />
-            <Edges color="#64748B" threshold={15} />
+        {/* Rotating 3-Jaw Chuck */}
+        <group ref={chuckRef} position={[0.09, 0.02, 0]}>
+          <mesh material={steelMat} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.095, 0.095, 0.08, 20]} />
+            <Edges color="#475569" threshold={18} />
           </mesh>
-          <mesh material={darkMat} position={[0, 0.16, 0]} castShadow>
-            <boxGeometry args={[0.06, 0.07, 0.06]} />
-          </mesh>
-          <mesh material={darkMat} position={[0, -0.11, 0.02]}>
-            <cylinderGeometry args={[0.018, 0.01, 0.07, 12]} />
-          </mesh>
-          {liveMode && (
-            <mesh position={[0, -0.155, 0.02]}>
-              <sphereGeometry args={[0.012, 10, 10]} />
-              <meshStandardMaterial
-                color="#ef4444"
-                emissive="#ef4444"
-                emissiveIntensity={1.2}
-              />
+          {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((ang, idx) => (
+            <mesh
+              key={`jaw-${idx}`}
+              material={darkMat}
+              position={[0.05, Math.cos(ang) * 0.055, Math.sin(ang) * 0.055]}
+            >
+              <boxGeometry args={[0.03, 0.028, 0.028]} />
             </mesh>
-          )}
+          ))}
         </group>
       </group>
     </group>
   );
 }
 
-function ParametricGeometryBody({
+function SpindleTestRigBody({
+  w,
+  h,
+  d,
+  steelOverride,
+  liveMode = false,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  steelOverride?: string;
+  liveMode?: boolean;
+}) {
+  const pulleyRef = useRef<THREE.Group>(null);
+  const geos = useMemo(() => getSpindleRigMergedGeometries(), []);
+
+  const steelMat = useMemo(
+    () => getCachedDeskMaterial(steelOverride || SPINDLE_COLORS.steel, false, 0.42, 0.65),
+    [steelOverride]
+  );
+  const coverMat = useMemo(
+    () => getCachedDeskMaterial(SPINDLE_COLORS.cover, false, 0.48, 0.25),
+    []
+  );
+  const darkMat = useMemo(
+    () => getCachedDeskMaterial(SPINDLE_COLORS.dark, false, 0.55, 0.35),
+    []
+  );
+  const silverMat = useMemo(
+    () => getCachedDeskMaterial(SPINDLE_COLORS.silver, false, 0.26, 0.84),
+    []
+  );
+  const blueMat = useMemo(
+    () => getCachedDeskMaterial(SPINDLE_COLORS.blue, false, 0.4, 0.08),
+    []
+  );
+  const yellowMat = useMemo(
+    () => getCachedDeskMaterial(SPINDLE_COLORS.yellow, false, 0.45, 0.05),
+    []
+  );
+
+  useFrame((_, delta) => {
+    if (liveMode && pulleyRef.current) {
+      pulleyRef.current.rotation.y += delta * 14;
+    }
+  });
+
+  // Canonical model bounds: 1.0 m (X) x 0.85 m (Y) x 0.50 m (Z)
+  return (
+    <group scale={[w / 1.0, h / 0.85, d / 0.5]}>
+      <mesh geometry={geos.steel} material={steelMat} castShadow receiveShadow />
+      <mesh geometry={geos.cover} material={coverMat} castShadow receiveShadow />
+      <mesh geometry={geos.dark} material={darkMat} castShadow receiveShadow />
+      <mesh geometry={geos.silver} material={silverMat} castShadow receiveShadow />
+      <mesh geometry={geos.blue} material={blueMat} castShadow receiveShadow />
+      <mesh geometry={geos.yellow} material={yellowMat} castShadow receiveShadow />
+
+      {/* Rotating Spindle Pulley Assembly (-0.08, 0.735, 0) */}
+      <group ref={pulleyRef} position={[-0.08, 0.735, 0]}>
+        <mesh material={darkMat} castShadow>
+          <cylinderGeometry args={[0.092, 0.092, 0.085, 32]} />
+        </mesh>
+        <mesh material={silverMat} position={[0, 0.049, 0]} castShadow>
+          <cylinderGeometry args={[0.075, 0.075, 0.013, 28]} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+export function ParametricGeometryBody({
   obj,
   baseColor,
   liveMode,
@@ -2003,6 +2500,19 @@ function ParametricGeometryBody({
   const w = mmToM(obj.dimensionsMm.width);
   const d = mmToM(obj.dimensionsMm.depth);
   const h = mmToM(obj.dimensionsMm.height);
+
+  if (obj.type === 'vinawind_standing_fan' || obj.templateId === 'fan_standing') {
+    return (
+      <VinawindStandingFanBody
+        w={w}
+        h={h}
+        d={d}
+        bladeColor={obj.bladeColor}
+        bodyColor={obj.bodyColor}
+        liveMode={liveMode}
+      />
+    );
+  }
 
   if (obj.type === 'glb_model' && obj.modelPath) {
     return (
@@ -2139,6 +2649,29 @@ function ParametricGeometryBody({
 
   if (obj.type === 'cnc_mirac_pc') {
     return <DenfordMiracPcBody w={w} h={h} d={d} shellColor={baseColor} />;
+  }
+
+  if (obj.type === 'electrical_control_cabinet') {
+    return (
+      <ElectricalControlCabinetBody
+        w={w}
+        h={h}
+        d={d}
+        shellColor={baseColor}
+      />
+    );
+  }
+
+  if (obj.type === 'spindle_test_rig') {
+    return (
+      <SpindleTestRigBody
+        w={w}
+        h={h}
+        d={d}
+        steelOverride={baseColor !== obj.color ? baseColor : undefined}
+        liveMode={liveMode}
+      />
+    );
   }
 
   if (obj.type === 'cnc_laser_enclosure') {
@@ -2480,7 +3013,18 @@ export function ParametricObject({
         rotation={[degToRad(obj.rotationDeg.x), degToRad(obj.rotationDeg.y), degToRad(obj.rotationDeg.z)]}
         onClick={(e) => {
           e.stopPropagation();
+          useLabStore.getState().setContextMenu(null);
           onSelect(obj.id);
+        }}
+        onContextMenu={(e) => {
+          e.stopPropagation();
+          e.nativeEvent.preventDefault();
+          onSelect(obj.id);
+          useLabStore.getState().setContextMenu({
+            objectId: obj.id,
+            x: e.nativeEvent.clientX,
+            y: e.nativeEvent.clientY,
+          });
         }}
         onPointerOver={(e) => {
           e.stopPropagation();

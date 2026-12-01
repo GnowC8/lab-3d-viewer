@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-12-01T01:28:34.665Z",
+  "updatedAt": "2026-12-01T02:42:31.107Z",
   "zones": [
     {
       "id": "Z01",
@@ -485,12 +485,12 @@
       "dimensionsMm": {
         "width": 1550,
         "depth": 850,
-        "height": 870
+        "height": 850
       },
       "positionMm": {
-        "x": 5900,
+        "x": 5300,
         "y": 0,
-        "z": 9300
+        "z": 9400
       },
       "rotationDeg": {
         "x": 0,
@@ -512,7 +512,7 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T09:07:00.273Z",
+      "updatedAt": "2026-12-01T02:10:04.320Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -1135,9 +1135,9 @@
         "height": 650
       },
       "positionMm": {
-        "x": 5900,
-        "y": 870,
-        "z": 9300
+        "x": 5300,
+        "y": 850,
+        "z": 9400
       },
       "rotationDeg": {
         "x": 0,
@@ -1151,7 +1151,7 @@
       "supportsSurfacePlacement": true,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T09:07:00.273Z",
+      "updatedAt": "2026-12-01T02:10:04.320Z",
       "parentObjectId": "obj-p21b03vm"
     },
     {
@@ -1943,42 +1943,34 @@
       }
     },
     {
-      "id": "obj-7wsukmrh",
-      "name": "Bàn thí nghiệm khung thép xanh #1 (Copy)",
-      "type": "steel_workbench",
-      "templateId": "steel_workbench",
-      "category": "workbench",
+      "id": "obj-rzf4d53m",
+      "name": "Máy nén khí (Air Compressor) #1",
+      "type": "air_compressor",
+      "templateId": "air_compressor",
+      "category": "equipment",
       "dimensionsMm": {
-        "width": 1550,
-        "depth": 850,
-        "height": 870
+        "width": 1400,
+        "depth": 500,
+        "height": 900
       },
       "positionMm": {
-        "x": 4275,
+        "x": 7125,
         "y": 0,
-        "z": 9275
+        "z": 9575
       },
       "rotationDeg": {
         "x": 0,
-        "y": 0,
+        "y": 180,
         "z": 0
       },
       "verificationStatus": "estimated",
-      "color": "#0869C8",
-      "mountingSurface": {
-        "id": "top",
-        "name": "Tabletop Mounting Surface",
-        "elevationMm": 870,
-        "boundsMm": {
-          "width": 1550,
-          "depth": 850
-        }
-      },
+      "color": "#C86452",
       "zoneId": null,
       "locked": false,
+      "groupId": null,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T10:11:57.618Z",
+      "updatedAt": "2026-12-01T02:10:44.134Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -1986,8 +1978,8 @@
       }
     },
     {
-      "id": "obj-kt3cotfk",
-      "name": "CNC Laser Machine (1750×1400) #1",
+      "id": "obj-7gp6tbhb",
+      "name": "CNC Laser Machine (1750×1400) #2",
       "type": "cnc_laser_enclosure",
       "templateId": "cnc_laser_enclosure",
       "category": "equipment",
@@ -1997,13 +1989,13 @@
         "height": 1300
       },
       "positionMm": {
-        "x": 4500,
-        "y": 2600,
-        "z": 7900
+        "x": 7875,
+        "y": 0,
+        "z": 7875
       },
       "rotationDeg": {
         "x": 0,
-        "y": 0,
+        "y": 270,
         "z": 0
       },
       "verificationStatus": "estimated",
@@ -2013,8 +2005,107 @@
       "groupId": null,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-12-01T01:24:30.055Z"
+      "updatedAt": "2026-12-01T01:59:00.349Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
+    },
+    {
+      "id": "obj-6hr70wzt",
+      "name": "Spindle Test Rig #1",
+      "type": "spindle_test_rig",
+      "templateId": "spindle_test_rig",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 1000,
+        "depth": 500,
+        "height": 850
+      },
+      "positionMm": {
+        "x": 6900,
+        "y": 0,
+        "z": 9075
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#9CA0A0",
+      "zoneId": null,
+      "locked": false,
+      "groupId": null,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-12-01T02:21:56.772Z"
+    },
+    {
+      "id": "obj-fcr5cnss",
+      "name": "Electrical Control Cabinet (Open Door) #1",
+      "type": "electrical_control_cabinet",
+      "templateId": "electrical_control_cabinet",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 250,
+        "height": 750
+      },
+      "positionMm": {
+        "x": 6200,
+        "y": 0,
+        "z": 9400
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 90,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#E4E5E0",
+      "zoneId": null,
+      "locked": false,
+      "groupId": null,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-12-01T02:22:03.404Z",
+      "axisLock": {
+        "x": false,
+        "y": true,
+        "z": false
+      }
     }
   ],
-  "dimensions": []
+  "dimensions": [],
+  "humanInstances": [
+    {
+      "instanceId": "P01",
+      "memberId": "M_03",
+      "position": {
+        "x": 1620,
+        "y": 0,
+        "z": 10380
+      },
+      "rotation": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "behaviorId": "observing",
+      "targetObjectId": "T01",
+      "interactionAnchorId": "observe_front",
+      "manualOffsetMm": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "animationEnabled": true,
+      "animationSpeed": 1,
+      "dimensionsLocked": false,
+      "positionLocked": false,
+      "visible": true
+    }
+  ]
 }

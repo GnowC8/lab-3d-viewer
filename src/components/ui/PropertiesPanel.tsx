@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Copy, Lock, RotateCcw, RotateCw, Trash2, Unlock } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
+import { HumanPropertiesSection } from './HumanPropertiesSection';
 import {
   checkTableFootprintOverflow,
   findSupportingTableSurface,
@@ -176,6 +177,7 @@ function NumericField({
 export function PropertiesPanel() {
   const room = useLabStore((s) => s.room);
   const layout = useLabStore((s) => s.layout);
+  const members = useLabStore((s) => s.members);
   const selection = useLabStore((s) => s.selection);
 
   const updateRoom = useLabStore((s) => s.updateRoom);
@@ -193,6 +195,15 @@ export function PropertiesPanel() {
     selection?.kind === 'object' ? layout?.objects.find((o) => o.id === selection.id) ?? null : null;
   const selectedZone =
     selection?.kind === 'zone' ? layout?.zones.find((z) => z.id === selection.id) ?? null : null;
+  const selectedHuman =
+    selection?.kind === 'human'
+      ? (layout?.humanInstances ?? []).find((h) => h.instanceId === selection.id) ?? null
+      : null;
+  const selectedMember = selectedHuman
+    ? members.find((m) => m.memberId === selectedHuman.memberId) ?? null
+    : selection?.kind === 'member'
+    ? members.find((m) => m.memberId === selection.id) ?? null
+    : null;
 
   return (
     <aside className="side-panel right">
@@ -202,6 +213,8 @@ export function PropertiesPanel() {
             ? 'Object Properties'
             : selectedZone
             ? 'Zone Properties'
+            : selectedHuman || selectedMember
+            ? 'Human Properties'
             : 'Room Properties'}
         </span>
         <span style={{ fontFamily: 'monospace', fontSize: 10, color: '#64748b' }}>Unit: mm</span>
@@ -1850,8 +1863,16 @@ export function PropertiesPanel() {
           );
         })()}
 
+        {/* HUMAN / MEMBER PROPERTIES */}
+        {!selectedObject && !selectedZone && (selectedHuman || selectedMember) && (
+          <HumanPropertiesSection
+            selectedHuman={selectedHuman}
+            selectedMember={selectedMember}
+          />
+        )}
+
         {/* ROOM PROPERTIES */}
-        {!selectedObject && !selectedZone && room && (
+        {!selectedObject && !selectedZone && !selectedHuman && !selectedMember && room && (
           <>
             <div className="prop-group">
               <div className="prop-group-title">Room Envelope</div>

@@ -14,18 +14,21 @@ import {
   Square,
   Trash2,
   Unlock,
+  UserPlus,
+  Users,
 } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
 import { computeZoneAreaM2, getZoneTypeLabel } from '../../utils/zoneGeometry';
 
 export function ObjectExplorer() {
-  const [activeTab, setActiveTab] = useState<'explorer' | 'zones' | 'library'>('explorer');
+  const [activeTab, setActiveTab] = useState<'explorer' | 'zones' | 'members' | 'library'>('explorer');
   const [search, setSearch] = useState('');
   const [openMenuZoneId, setOpenMenuZoneId] = useState<string | null>(null);
 
   const room = useLabStore((s) => s.room);
   const layout = useLabStore((s) => s.layout);
   const library = useLabStore((s) => s.library);
+  const members = useLabStore((s) => s.members);
   const selection = useLabStore((s) => s.selection);
   const zoneCreationTool = useLabStore((s) => s.zoneCreationTool);
 
@@ -41,6 +44,12 @@ export function ObjectExplorer() {
   const duplicateZone = useLabStore((s) => s.duplicateZone);
   const updateZone = useLabStore((s) => s.updateZone);
   const deleteZone = useLabStore((s) => s.deleteZone);
+  const addMember = useLabStore((s) => s.addMember);
+  const duplicateMember = useLabStore((s) => s.duplicateMember);
+  const deleteMember = useLabStore((s) => s.deleteMember);
+  const addHumanFromMember = useLabStore((s) => s.addHumanFromMember);
+  const updateHumanInstance = useLabStore((s) => s.updateHumanInstance);
+  const deleteHumanInstance = useLabStore((s) => s.deleteHumanInstance);
 
   const query = search.trim().toLowerCase();
 
@@ -99,6 +108,15 @@ export function ObjectExplorer() {
           Zones ({layout?.zones.length ?? 0})
         </button>
         <button
+          className={`panel-tab ${activeTab === 'members' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('members');
+            setEditorMode('object');
+          }}
+        >
+          Members ({members.length})
+        </button>
+        <button
           className={`panel-tab ${activeTab === 'library' ? 'active' : ''}`}
           onClick={() => setActiveTab('library')}
         >
@@ -114,13 +132,183 @@ export function ObjectExplorer() {
               ? 'Filter scene objects...'
               : activeTab === 'zones'
               ? 'Filter zones by ID or name...'
+              : activeTab === 'members'
+              ? 'Filter members or humans...'
               : 'Search templates...'
           }
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        {activeTab === 'zones' ? (
+        {activeTab === 'members' ? (
+          <>
+            <div className="explorer-section">
+              <div className="explorer-section-head">
+                <span>Member Library ({members.length})</span>
+                <button className="icon-btn" title="Add Member" onClick={() => addMember()}>
+                  <UserPlus size={14} />
+                </button>
+              </div>
+              {members
+                .filter(
+                  (m) =>
+                    !query ||
+                    m.fullName.toLowerCase().includes(query) ||
+                    m.role.toLowerCase().includes(query) ||
+                    m.memberId.toLowerCase().includes(query)
+                )
+                .map((m) => (
+                  <div
+                    key={m.memberId}
+                    className={`explorer-item ${
+                      selection?.kind === 'member' && selection.id === m.memberId ? 'selected' : ''
+                    }`}
+                    onClick={() => setSelection({ kind: 'member', id: m.memberId })}
+                  >
+                    <div className="explorer-item-main">
+                      {m.profileAvatar ? (
+                        <img
+                          src={m.profileAvatar}
+                          alt={m.fullName}
+                          style={{
+                            width: 22,
+                            height: 22,
+                            borderRadius: '50%',
+                            objectFit: 'cover',
+                            flexShrink: 0,
+                          }}
+                        />
+                      ) : (
+                        <span
+                          style={{
+                            width: 22,
+                            height: 22,
+                            borderRadius: '50%',
+                            background: m.shirtColor,
+                            border: '1px solid #94a3b8',
+                            display: 'grid',
+                            placeItems: 'center',
+                            fontSize: 9.5,
+                            fontWeight: 700,
+                            color: '#0f172a',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {m.memberId.replace('M_', 'M')}
+                        </span>
+                      )}
+                      <div style={{ minWidth: 0 }}>
+                        <div className="explorer-item-name">{m.fullName}</div>
+                        <div className="explorer-item-sub">
+                          {m.role} • {m.height} mm
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 2 }}>
+                      <button
+                        className="icon-btn"
+                        title="Place Human in Lab"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          addHumanFromMember(m.memberId);
+                        }}
+                      >
+                        <Plus size={12} />
+                      </button>
+                      <button
+                        className="icon-btn"
+                        title="Duplicate Member"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          duplicateMember(m.memberId);
+                        }}
+                      >
+                        <Copy size={12} />
+                      </button>
+                      <button
+                        className="icon-btn danger"
+                        title="Delete Member"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const res = deleteMember(m.memberId);
+                          if (!res.ok && res.error) alert(res.error);
+                        }}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+
+            <div className="explorer-section">
+              <div className="explorer-section-head">
+                <span>Human Instances ({(layout?.humanInstances ?? []).length})</span>
+              </div>
+              {(layout?.humanInstances ?? []).length > 0 ? (
+                (layout?.humanInstances ?? []).map((inst) => {
+                  const m = members.find((mm) => mm.memberId === inst.memberId);
+                  return (
+                    <div
+                      key={inst.instanceId}
+                      className={`explorer-item ${
+                        selection?.kind === 'human' && selection.id === inst.instanceId ? 'selected' : ''
+                      }`}
+                      onClick={() => setSelection({ kind: 'human', id: inst.instanceId })}
+                    >
+                      <div className="explorer-item-main">
+                        <Users size={13} color="#0284c7" />
+                        <div style={{ minWidth: 0 }}>
+                          <div className="explorer-item-name">
+                            {inst.instanceId} • {m?.fullName || inst.memberId}
+                          </div>
+                          <div className="explorer-item-sub">
+                            {inst.behaviorId}
+                            {inst.targetObjectId ? ` → ${inst.targetObjectId}` : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 2 }}>
+                        <button
+                          className="icon-btn"
+                          title={inst.visible ? 'Hide' : 'Show'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            updateHumanInstance(inst.instanceId, { visible: !inst.visible }, false);
+                          }}
+                        >
+                          {inst.visible ? <Eye size={12} /> : <EyeOff size={12} />}
+                        </button>
+                        <button
+                          className="icon-btn"
+                          title={inst.positionLocked ? 'Unlock position' : 'Lock position'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            updateHumanInstance(inst.instanceId, { positionLocked: !inst.positionLocked }, false);
+                          }}
+                        >
+                          {inst.positionLocked ? <Lock size={12} color="#f59e0b" /> : <Unlock size={12} />}
+                        </button>
+                        <button
+                          className="icon-btn danger"
+                          title="Delete Instance"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteHumanInstance(inst.instanceId);
+                          }}
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="empty-hint">Click + next to a Member above to place a Human in the lab.</div>
+              )}
+            </div>
+          </>
+        ) : activeTab === 'zones' ? (
           <div className="explorer-section">
             <div className="explorer-section-head">
               <span>Zone Manager ({filteredZones.length})</span>

@@ -3,6 +3,32 @@
   "updatedAt": "2026-12-01T01:22:00.000Z",
   "templates": [
     {
+      "templateId": "electrical_control_cabinet",
+      "name": "Electrical Control Cabinet",
+      "category": "equipment",
+      "geometryType": "electrical_control_cabinet",
+      "defaultDimensionsMm": {
+        "width": 600,
+        "depth": 250,
+        "height": 750
+      },
+      "defaultColor": "#E4E5E0",
+      "description": "Industrial electrical control cabinet (600×250×750 mm), closed by default (click door to swing open ~100°) with 3 internal DIN/duct levels, 4 door-mounted controllers, and right-side industrial sockets/switches."
+    },
+    {
+      "templateId": "spindle_test_rig",
+      "name": "Spindle Test Rig",
+      "category": "equipment",
+      "geometryType": "spindle_test_rig",
+      "defaultDimensionsMm": {
+        "width": 1000,
+        "depth": 500,
+        "height": 850
+      },
+      "defaultColor": "#9CA0A0",
+      "description": "Spindle Test Rig (1000×500×850 mm) converted from build_spindle.py / spindle_test_rig_v01.glb: steel base plate with lifting eyes, vertical support frame, protective cover, spindle & pulley assembly, finned servo motor with connectors, pneumatic/electrical cables, and merged-mesh draw-call optimization."
+    },
+    {
       "templateId": "cnc_laser_enclosure",
       "name": "CNC Laser Machine (1750×1400)",
       "category": "equipment",
@@ -220,21 +246,18 @@
     },
     {
       "templateId": "fan_standing",
-      "name": "Standing Fan",
+      "name": "Vinawind Standing Fan",
       "category": "equipment",
-      "geometryType": "glb_model",
-      "modelPath": "/assets/equipment/fan_standing.glb",
-      "sourceUrl": "https://3dassets.dev/assets/gym-and-fitness-studio-standing-fan-4a03c434",
-      "license": "CC0",
+      "geometryType": "vinawind_standing_fan",
       "defaultDimensionsMm": {
-        "width": 500,
-        "depth": 500,
-        "height": 1450
+        "width": 450,
+        "depth": 400,
+        "height": 1300
       },
-      "defaultColor": "#E87924",
-      "defaultBladeColor": "#E87924",
-      "defaultBodyColor": "#1E2226",
-      "description": "Standing industrial fan (500×500×1450 mm) with black circular cage/base/motor and customizable orange blades (#E87924). CC0 asset from 3dassets.dev."
+      "defaultColor": "#E84A27",
+      "defaultBladeColor": "#E84A27",
+      "defaultBodyColor": "#181B1F",
+      "description": "Vinawind standing fan (450×400×1300 mm) with curved 108-wire front/rear steel guard, Vinawind center logo, 3 aerodynamic red-orange blades, inox telescoping tube, ribbed open base, and Live Demo rotation + ±45° oscillation."
     },
     {
       "templateId": "monitor_desktop",

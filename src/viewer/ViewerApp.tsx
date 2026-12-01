@@ -27,7 +27,6 @@ export function ViewerApp() {
 
   const showLabels = useLabStore((s) => s.showLabels);
   const showZones = useLabStore((s) => s.showZones);
-  const liveMode = useLabStore((s) => s.liveMode);
   const toggleViewOption = useLabStore((s) => s.toggleViewOption);
 
   const dimToolActive = useLabStore((s) => s.dimToolActive);
@@ -236,13 +235,6 @@ export function ViewerApp() {
             onClick={() => toggleViewOption('showLabels')}
           >
             <span>Labels</span>
-          </button>
-          <button
-            className={`tb-btn ${liveMode ? 'active' : ''}`}
-            title="Toggle Live Demo (Running CNC, TV Monitor, Laptops & Researchers)"
-            onClick={() => toggleViewOption('liveMode')}
-          >
-            <span>Live</span>
           </button>
 
           <button className="tb-btn" title="Fullscreen" onClick={toggleFullscreen}>
