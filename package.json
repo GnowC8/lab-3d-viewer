@@ -9,6 +9,7 @@
     "dev:web": "vite",
     "build": "tsc --noEmit && vite build",
     "build:viewer": "vite build --config vite.viewer.config.ts",
+    "deploy:pages": "npm run build:viewer && node scripts/deploy_viewer_pages.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
