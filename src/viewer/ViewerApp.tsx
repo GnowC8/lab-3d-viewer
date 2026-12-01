@@ -76,20 +76,17 @@ export function ViewerApp() {
   return (
     <div className="app-shell">
       <header className="top-toolbar" style={{ justifyContent: 'space-between' }}>
-        {/* Left: Project Title & Version */}
+        {/* Left: Project Title */}
         <div className="toolbar-group">
           <div className="brand-badge">
             <span className="brand-dot" />
-            <span>{viewerConfig?.projectTitle || layout.name || 'Lab 3D Viewer'}</span>
-          </div>
-          {viewerConfig?.layoutVersion && (
-            <span style={{ fontSize: 11, color: '#64748b', fontFamily: 'monospace' }}>
-              v{viewerConfig.layoutVersion}
+            <span>
+              {(viewerConfig?.projectTitle || 'Mechatronics Lab')
+                .replace(/\s*\([^)]*\).*$/, '')
+                .replace(/\s*[—–-]\s*Current Layout.*$/i, '')
+                .trim() || 'Mechatronics Lab'}
             </span>
-          )}
-          {viewerConfig?.exportDate && (
-            <span style={{ fontSize: 11, color: '#94a3b8' }}>• {viewerConfig.exportDate}</span>
-          )}
+          </div>
         </div>
 
         {/* Right: Minimalist Viewer Controls */}

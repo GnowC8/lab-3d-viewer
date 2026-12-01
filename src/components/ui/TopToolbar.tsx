@@ -74,12 +74,12 @@ export function TopToolbar() {
   const [showExportHtmlModal, setShowExportHtmlModal] = useState(false);
   const [exportingHtml, setExportingHtml] = useState(false);
   const [viewerConfig, setViewerConfig] = useState<ViewerExportConfig>({
-    projectTitle: 'Mechatronics Lab — 3D Layout',
+    projectTitle: 'Mechatronics Lab',
     layoutVersion: '1.0',
     exportDate: new Date().toISOString().slice(0, 10),
     defaultCameraView: 'perspective',
     defaultZoneVisibility: 'overview',
-    defaultAnnotationVisibility: true,
+    defaultAnnotationVisibility: false,
     enableMeasurement: true,
     includeObjectInfo: true,
     includeZoneDescription: true,

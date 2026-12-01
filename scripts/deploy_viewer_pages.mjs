@@ -72,12 +72,12 @@ async function main() {
 
   const today = new Date().toISOString().slice(0, 10);
   const config = {
-    projectTitle: `${room.name || 'Mechatronics Lab'} — ${layout.name || 'Current Layout'}`,
+    projectTitle: 'Mechatronics Lab',
     layoutVersion: '1.2',
     exportDate: today,
     defaultCameraView: 'perspective',
     defaultZoneVisibility: 'overview',
-    defaultAnnotationVisibility: true,
+    defaultAnnotationVisibility: false,
     enableMeasurement: true,
     includeObjectInfo: true,
     includeZoneDescription: true,

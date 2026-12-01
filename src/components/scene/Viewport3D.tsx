@@ -609,7 +609,7 @@ export function Viewport3D() {
             )}
           </div>
         </>
-      ) : (
+      ) : !viewerMode ? (
         <div className="viewport-overlay-top">
         <div className="viewport-pill">
           <span>View:</span>
@@ -624,11 +624,7 @@ export function Viewport3D() {
         <div className="viewport-pill">
           <span>Mode:</span>
           <strong style={{ color: '#334155', textTransform: 'capitalize' }}>
-            {viewerMode
-              ? 'Read-Only Viewer'
-              : editorMode === 'zone'
-              ? `Zone (${transformMode})`
-              : transformMode}
+            {editorMode === 'zone' ? `Zone (${transformMode})` : transformMode}
           </strong>
         </div>
         {zoneCreationTool !== 'none' && (
@@ -647,15 +643,15 @@ export function Viewport3D() {
           </div>
         )}
       </div>
-      )}
+      ) : null}
 
-      <div className="viewport-overlay-bottom">
-        {inspectedObj
-          ? 'LMB: Orbit • RMB: Pan • Scroll: Zoom • Esc: Exit Model Inspector'
-          : viewerMode
-          ? 'LMB: Orbit / Select • RMB: Pan • Scroll: Zoom • Read-Only 3D Viewer'
-          : 'LMB: Orbit / Select • RMB: Pan / Object Menu • Scroll: Zoom • Shortcuts: W (Move), E (Rotate), R (+90°), Ctrl+Z/Y (Undo/Redo), Del (Delete)'}
-      </div>
+      {(inspectedObj || !viewerMode) && (
+        <div className="viewport-overlay-bottom">
+          {inspectedObj
+            ? 'LMB: Orbit • RMB: Pan • Scroll: Zoom • Esc: Exit Model Inspector'
+            : 'LMB: Orbit / Select • RMB: Pan / Object Menu • Scroll: Zoom • Shortcuts: W (Move), E (Rotate), R (+90°), Ctrl+Z/Y (Undo/Redo), Del (Delete)'}
+        </div>
+      )}
 
       {contextMenu && contextObj && !inspectedObj && (
         <div
