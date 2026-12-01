@@ -20,6 +20,18 @@
 
 ---
 
+## Screenshots
+
+| Perspective 3D View | Top Plan View |
+|---|---|
+| ![Perspective View](docs/images/perspective-view.png) | ![Top Plan View](docs/images/top-view.png) |
+
+| Equipment Library & Properties | Model Inspector (Isolate View) |
+|---|---|
+| ![Equipment Library & Properties](docs/images/library-properties.png) | ![Model Inspector](docs/images/model-inspector.png) |
+
+---
+
 ## Key Features
 
 - **Interactive 3D Room & Cutout Geometry:** Parametric room enclosure (`mm`-based coordinates) with wall cutouts, double doors, windows, and whiteboards.
