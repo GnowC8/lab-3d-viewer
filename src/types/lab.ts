@@ -292,6 +292,7 @@ export interface LabObject {
   doubleDoorCabinetParams?: DoubleDoorCabinetParams;
   groupId?: string | null;
   supportsSurfacePlacement?: boolean;
+  liveActive?: boolean;
   visible: boolean;
   notes: string;
   updatedAt: string;

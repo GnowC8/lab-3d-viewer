@@ -3036,7 +3036,7 @@ export function ParametricObject({
           document.body.style.cursor = 'auto';
         }}
       >
-        <ParametricGeometryBody obj={obj} baseColor={baseColor} liveMode={liveMode} />
+        <ParametricGeometryBody obj={obj} baseColor={baseColor} liveMode={Boolean(obj.liveActive)} />
 
         {/* Selection or Hover Bounding Wireframe */}
         {(selected || hovered) && (

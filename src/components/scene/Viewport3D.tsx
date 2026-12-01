@@ -157,7 +157,7 @@ function ModelInspectorStage({
       <gridHelper args={[gridSize, Math.max(10, gridSize * 5), '#94A3B8', '#CBD5E1']} position={[0, 0.001, 0]} />
 
       {/* Isolated Model centered at (0,0,0) */}
-      <ParametricGeometryBody obj={obj} baseColor={obj.color} liveMode={liveMode} />
+      <ParametricGeometryBody obj={obj} baseColor={obj.color} liveMode={Boolean(obj.liveActive)} />
 
       {/* Bounding Box + W / D / H Dimension Guides */}
       {showBounds && (
@@ -541,16 +541,22 @@ export function Viewport3D() {
             <button
               type="button"
               className="viewport-pill"
-              onClick={() => toggleViewOption('liveMode')}
+              onClick={() =>
+                updateObject(
+                  inspectedObj.id,
+                  { liveActive: !inspectedObj.liveActive },
+                  { pushHistory: false, persist: true }
+                )
+              }
               style={{
                 cursor: 'pointer',
-                borderColor: liveMode ? '#16A34A' : '#CBD5E1',
-                background: liveMode ? '#F0FDF4' : 'rgba(255,255,255,0.92)',
-                color: liveMode ? '#15803D' : '#334155',
+                borderColor: inspectedObj.liveActive ? '#16A34A' : '#CBD5E1',
+                background: inspectedObj.liveActive ? '#F0FDF4' : 'rgba(255,255,255,0.92)',
+                color: inspectedObj.liveActive ? '#15803D' : '#334155',
                 fontWeight: 600,
               }}
             >
-              {liveMode ? '● Live Demo' : '○ Live Demo'}
+              {inspectedObj.liveActive ? '● Live Animation' : '○ Live Animation'}
             </button>
           </div>
 
@@ -697,6 +703,36 @@ export function Viewport3D() {
           >
             🔍 Inspect Model (Isolate View)
           </button>
+
+          {(contextObj.type === 'cnc' ||
+            contextObj.type === 'cnc_laser_enclosure' ||
+            contextObj.type === 'spindle_test_rig' ||
+            contextObj.type === 'tv_stand') && (
+            <button
+              type="button"
+              onClick={() => {
+                updateObject(
+                  contextObj.id,
+                  { liveActive: !contextObj.liveActive },
+                  { pushHistory: false, persist: true }
+                );
+                setContextMenu(null);
+              }}
+              style={{
+                textAlign: 'left',
+                padding: '6px 9px',
+                borderRadius: 5,
+                border: 'none',
+                background: contextObj.liveActive ? '#F0FDF4' : 'transparent',
+                color: contextObj.liveActive ? '#15803D' : '#0F172A',
+                fontWeight: 600,
+                fontSize: 12,
+                cursor: 'pointer',
+              }}
+            >
+              {contextObj.liveActive ? '⏸ Stop Live / Animation' : '▶ Play Live / Animation'}
+            </button>
+          )}
 
           {!viewerMode && (
             <>
