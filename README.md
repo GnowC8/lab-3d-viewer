@@ -1,91 +1,146 @@
-# Lab 3D Layout Planner
+# Lab 3D Viewer (`lab-layout-planner`)
 
-Ứng dụng web local tương tác 3D giúp mô hình hóa, quản lý và quy hoạch không gian phòng lab cơ điện tử theo quy trình tăng dần (incremental modeling).
+**Interactive 3D Laboratory Layout & Equipment Planning**
 
-> **Lưu ý**: Đây là công cụ bố trí không gian kỹ thuật (spatial layout planner), không phải phần mềm CAD chính xác cao. Tất cả đơn vị lưu trữ chuẩn là **milimét (mm)**.
+> An interactive web-based 3D laboratory layout planner supporting parametric equipment, workspace management, animated visualization, and standalone viewer export.
 
-## Công nghệ sử dụng
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6.svg)](tsconfig.json)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB.svg)](package.json)
+[![Three.js](https://img.shields.io/badge/Three.js-0.169-000000.svg)](package.json)
+[![Live Viewer](https://img.shields.io/badge/Demo-GitHub%20Pages-22c55e.svg)](https://gnowc8.github.io/lab-3d-viewer/)
 
-- **Frontend**: React, TypeScript, Vite, Three.js, React Three Fiber, Drei, Zustand, Lucide Icons
-- **Backend / Persistence**: Local Node.js API (Express + Chokidar + Server-Sent Events)
-- **Data**: JSON tách biệt hoàn toàn khỏi source code trong thư mục `data/`
+🇻🇳 [Tiếng Việt (README.vi.md)](README.vi.md)
 
-## Cấu trúc thư mục
+---
+
+## Live Demo
+
+- **Standalone 3D Viewer:** https://gnowc8.github.io/lab-3d-viewer/
+
+---
+
+## Key Features
+
+- **Interactive 3D Room & Cutout Geometry:** Parametric room enclosure (`mm`-based coordinates) with wall cutouts, double doors, windows, and whiteboards.
+- **Parametric Equipment Library:** Drag-and-drop library (`data/object_library.json`) featuring CNC machines (`cnc_micromill_2000`, `cnc_mirac_pc`, CNC Laser), workbenches (`IntegratedDeskBench`, H-frame steel workbench), Vision Bowl Feeder, Double-Door Steel Cabinet, Air Compressors, Electrical Control Cabinet, and Vinawind Standing Fan.
+- **Surface Mounting & Attach/Detach:** Snap equipment onto host workbench surfaces with footprint bounds checking and synchronized move/rotate.
+- **Dimension, Smart Distance & Smart Alignment:** AutoCAD-style linear/aligned/object/wall dimensions, live 4-direction clearance readouts, and object/wall snapping.
+- **Workspace Zones:** Interactive rectangle/polygon zone creation, area/perimeter calculation, and clean/overview/detail visibility modes.
+- **Model Inspector (Isolate View):** Right-click any 3D object to inspect it in isolation with `Iso / Front / Rear / Left / Right / Top` views, W×D×H dimension guides, and Live Animation preview.
+- **Human Module (Rocketbox + Custom Rig):** Skeletal `SkinnedMesh` characters (`business-male-01`, `business-male-02`, and custom 19-bone fallback) with `AnimationMixer` cross-fade (`Idle`, `Walk`, `Talk`, etc.).
+- **Live File Sync & Standalone Export:** Express + Chokidar backend with Server-Sent Events (SSE) for real-time JSON reload, plus single-file offline HTML Viewer export (`npm run build:viewer`).
+
+---
+
+## System Architecture
 
 ```text
-lab-layout-planner/
-├── .agents/rules/          # Antigravity workspace rules
-├── data/                   # Dữ liệu JSON (tách biệt với source code)
-│   ├── room.json
-│   ├── object_library.json
-│   ├── inventory.json
-│   └── layouts/
-│       ├── current_layout.json
-│       └── proposed_layout_01.json
-├── docs/                   # Tài liệu quản lý dự án
-│   ├── requirements.md
-│   ├── architecture.md
-│   ├── data_schema.md
-│   └── change_log.md
-├── server/                 # Local Node.js API & file watcher
-├── src/                    # React + R3F frontend
-├── AGENTS.md               # Quy tắc làm việc cho AI Agent
-└── README.md
+React + R3F + Drei + Zustand (src/)
+        │
+        ├── HTTP + SSE (/api/*) ──▶ Express + Chokidar Server (server/index.ts)
+        │                                  │
+        │                                  ▼
+        │                         JSON Data Store (data/*.json)
+        │
+        └── Standalone Bundle (vite.viewer.config.ts) ──▶ Single-file HTML / GitHub Pages (main)
 ```
 
-## Khởi chạy ứng dụng
+- **Storage Units:** All dimensions and coordinates are stored in **millimeters (`mm`)**, rotations in **degrees (`deg`)**, with origin `(0, 0, 0)` at the rear-left floor corner (`+X` right, `+Y` up, `+Z` forward).
+- **Schema Reference:** See [`docs/data_schema.md`](docs/data_schema.md) and [`docs/architecture.md`](docs/architecture.md).
+
+---
+
+## Technology Stack
+
+- **Frontend:** React 18, TypeScript, Vite 5, Three.js, React Three Fiber, Drei, Zustand, Lucide Icons
+- **Backend / Sync:** Node.js, Express, Chokidar, Server-Sent Events (SSE)
+- **3D Assets:** Parametric Three.js geometries + GLB assets (`Meshopt` + WebP support)
+- **Deployment:** Standalone IIFE bundle exported to `deploy-viewer/` (`main` branch on GitHub Pages)
+
+---
+
+## Repository Structure
+
+```text
+lab-3d-viewer/
+├── .github/
+│   ├── workflows/ci.yml        # TypeScript, data validation, app & viewer builds
+│   ├── ISSUE_TEMPLATE/         # Bug, feature, and 3D model request templates
+│   └── PULL_REQUEST_TEMPLATE.md
+├── .agents/                    # Workspace rules for AI assistants
+├── assets/                     # Internal GLB equipment/furniture & ATTRIBUTIONS.md
+├── public/assets/humans/       # Microsoft Rocketbox GLBs, animations & MIT licenses
+├── data/                       # JSON room, object library, members & layouts
+├── docs/                       # Architecture, schema, audit report & previews
+├── scripts/                    # Validation, GLB generation, rigging & deploy scripts
+├── server/                     # Local Express API + Chokidar SSE watcher
+├── src/                        # React + Three.js application & viewer source
+├── AGENTS.md                   # AI Agent workflow & commit conventions
+├── CHANGELOG.md                # Keep a Changelog release history
+├── CONTRIBUTING.md             # Contribution guidelines
+└── LICENSE                     # MIT License (source code)
+```
+
+---
+
+## Installation & Quick Start
+
+### Prerequisites
+- **Node.js** >= 20
+- **npm** >= 10
+
+### Setup & Run Locally
 
 ```bash
+git clone https://github.com/GnowC8/lab-3d-viewer.git
+cd lab-3d-viewer
 npm install
-npm run build:viewer   # Cần chạy trước ít nhất 1 lần để dùng tính năng Export HTML Viewer
-npm run dev
+npm run build:viewer   # Required once before using Export HTML Viewer
+npm run dev            # Starts API server (127.0.0.1:3001) + Vite (localhost:5173)
 ```
 
-- **Web App (Vite)**: http://localhost:5173
-- **Local Data API**: http://localhost:3001
+### Verification & Deployment Scripts
 
-## Đóng gói & Bàn giao mã nguồn (Designer Mode)
+```bash
+npx tsc --noEmit       # TypeScript type-check
+npm run validate:data  # Validate room, library, members & layout JSONs
+npm run build          # Build full editor application
+npm run build:viewer   # Build standalone read-only viewer bundle
+npm run deploy:pages   # Build viewer & push index.html to GitHub Pages (main branch)
+```
 
-Khi bàn giao toàn bộ dự án để người khác tự cài đặt, chỉnh sửa layout và lưu dữ liệu JSON:
+---
 
-1. **Tệp/thư mục cần giữ khi đóng gói (Git hoặc ZIP)**:
-   - Giữ lại: `src/`, `server/`, `data/`, `assets/`, `docs/`, `scripts/`, `index.html`, `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `vite.viewer.config.ts`.
-   - Không cần gửi kèm (có thể xóa trước khi nén): `node_modules/`, `dist/`, `dist-viewer/`.
-2. **Hướng dẫn người nhận cài đặt & chạy**:
-   - Cài đặt **Node.js (LTS)**.
-   - Mở terminal tại thư mục gốc dự án và chạy:
-     ```bash
-     npm install
-     npm run build:viewer
-     npm run dev
-     ```
-   - Trên Windows PowerShell nếu báo không tìm thấy `node`/`npm`, thêm đường dẫn Node.js trước khi chạy:
-     ```powershell
-     $env:Path = "C:\Program Files\nodejs;" + $env:Path
-     ```
-   - Mở trình duyệt tại `http://localhost:5173`.
+## Development Workflow
 
-## Xuất bản xem 3D độc lập (Standalone HTML Viewer)
+- `source-code` is the default development branch.
+- `main` hosts the compiled standalone `index.html` for GitHub Pages.
+- Create short-lived branches (`feature/*`, `fix/*`, `docs/*`, `refactor/*`) from `source-code` and open Pull Requests using [Conventional Commits](CONTRIBUTING.md#commit-conventions).
 
-- Nhấn **Export HTML** trên thanh công cụ để tạo file `lab_layout_viewer.html` nhúng toàn bộ dữ liệu layout, CSS, IIFE JS và model `.glb`.
-- File này chạy trực tiếp trên Chrome/Edge qua `file://` không cần Internet, Node.js hay backend.
+---
 
-## Tính năng chính (v1.0)
+## Roadmap
 
-- Không gian phòng 3D hình chữ nhật với kích thước chỉnh sửa trực tiếp (mm)
-- Lưới tọa độ (mm/m) và hệ trục XYZ
-- Camera xoay tự do, zoom, pan, chuyển đổi **Perspective View** và **Top View**
-- Chọn, di chuyển (kéo/TransformControls), xoay, thay đổi kích thước vật thể
-- Thêm vật thể từ thư viện tham số, nhân bản, xóa
-- Phân vùng không gian làm việc (Workspace Zones)
-- Object Explorer, Properties Panel, Top Toolbar, Status Bar
-- Lưu / mở lại nhiều layout, Undo / Redo, Import / Export JSON
-- Đồng bộ trực tiếp (Live Update) hai chiều giữa giao diện web và file JSON trên ổ cứng
+- Split monolithic components (`ParametricObject.tsx`, `PropertiesPanel.tsx`, `useLabStore.ts`) into modular files.
+- Add unit tests (Vitest) for `src/utils/geometryMath.ts` and `src/utils/surfacePlacement.ts`.
+- Expand Human Module behavior anchors (interactive seat/desk/CNC targeting) and additional Rocketbox avatars.
+- Add `schemaVersion` migration helpers for backward-compatible layout JSON upgrades.
 
-## Tài liệu tham khảo
+---
 
-- [AGENTS.md](./AGENTS.md)
-- [docs/requirements.md](./docs/requirements.md)
-- [docs/architecture.md](./docs/architecture.md)
-- [docs/data_schema.md](./docs/data_schema.md)
-- [docs/change_log.md](./docs/change_log.md)
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening an Issue or Pull Request.
+
+---
+
+## License
+
+- **Source Code:** Licensed under the [MIT License](LICENSE).
+- **3D Assets & Animations:** Governed by their respective licenses documented in [`assets/ATTRIBUTIONS.md`](assets/ATTRIBUTIONS.md) and [`public/assets/humans/licenses/`](public/assets/humans/licenses/ATTRIBUTION.md).
+
+## Acknowledgments
+
+- [Three.js](https://threejs.org/) & [React Three Fiber](https://docs.pmnd.rs/react-three-fiber/)
+- [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) & [models.codelove.in](https://models.codelove.in/) (MIT License)

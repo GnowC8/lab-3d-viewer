@@ -40,3 +40,20 @@ Khi người dùng cung cấp thông tin hoặc hình ảnh mới về phòng la
 - Dữ liệu nằm hoàn toàn trong thư mục `data/`, tách biệt khỏi mã nguồn `src/`.
 - Tham khảo schema chi tiết tại `docs/data_schema.md` trước khi thêm/sửa dữ liệu JSON.
 - Không hardcode danh sách vật thể thực tế vào trong React components.
+
+## 5. Quy ước Git, Branch và Commit (AI Agents & Contributors)
+
+- **Branch chính**:
+  - `source-code`: nhánh phát triển mặc định (source code, docs, data mẫu).
+  - `main`: nhánh triển khai GitHub Pages (chỉ chứa bản build standalone `index.html`, cập nhật qua `npm run deploy:pages`).
+- **Đặt tên branch**: `feature/<tên>`, `fix/<tên>`, `docs/<tên>`, `refactor/<tên>`, `perf/<tên>`.
+- **Conventional Commits**:
+  - `feat:` tính năng hoặc model 3D mới.
+  - `fix:` sửa lỗi logic, hiển thị hoặc dữ liệu.
+  - `docs:` cập nhật tài liệu, README, changelog.
+  - `refactor:` tái cấu trúc code không đổi hành vi.
+  - `perf:` tối ưu hiệu năng render hoặc dung lượng asset.
+  - `test:` bổ sung kiểm thử hoặc script validate.
+  - `chore:` cập nhật cấu hình, dependencies, dọn dẹp repo.
+  - `ci:` cấu hình GitHub Actions / workflow.
+- **An toàn trước khi push**: luôn chạy `npx tsc --noEmit`, `npm run build`, `npm run build:viewer`, và `npm run validate:data`. Không tự ý commit hoặc push dữ liệu cá nhân/nội bộ chưa ẩn danh.

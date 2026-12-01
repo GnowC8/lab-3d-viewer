@@ -1,0 +1,26 @@
+name: 3D Model / Equipment Request
+description: Request a new parametric equipment or GLB asset
+title: "[Model]: "
+labels: ["3d-model"]
+body:
+  - type: input
+    id: model_name
+    attributes:
+      label: Equipment / Model Name
+      placeholder: e.g., Benchtop Oscilloscope
+    validations:
+      required: true
+  - type: input
+    id: dimensions
+    attributes:
+      label: Dimensions (W x D x H in mm)
+      placeholder: e.g., 350 x 180 x 160 mm
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Visual Details & Source / License (if external)
+      description: Describe key visual features, mounting behavior, or open-source asset URL.
+    validations:
+      required: true
