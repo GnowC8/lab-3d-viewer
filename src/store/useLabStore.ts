@@ -92,6 +92,7 @@ interface LabStoreState {
   showStatusColors: boolean;
   showLabels: boolean;
   showPropertiesPanel: boolean;
+  showSafetyCheck: boolean;
   liveMode: boolean;
   isDraggingTransform: boolean;
 
@@ -163,6 +164,7 @@ interface LabStoreState {
       | 'objectSnapEnabled'
       | 'showDimensions'
       | 'showPropertiesPanel'
+      | 'showSafetyCheck'
       | 'liveMode'
   ) => void;
   setIsDraggingTransform: (dragging: boolean) => void;
@@ -331,6 +333,7 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     showStatusColors: false,
     showLabels: false,
     showPropertiesPanel: false,
+    showSafetyCheck: false,
     liveMode: false,
     isDraggingTransform: false,
 

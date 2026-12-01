@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Edges, Html, Line, OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { type InspectorView, useLabStore } from '../../store/useLabStore';
 import { mToMm, mmToM } from '../../utils/units';
 import { findSupportingTableSurface } from '../../utils/surfacePlacement';
+import { evaluateLayoutSafety } from '../../utils/collisionCheck';
 import {
   computeSmartDistances,
   getObjectObb2D,
@@ -230,6 +231,7 @@ export function Viewport3D() {
   const showZones = useLabStore((s) => s.showZones);
   const showStatusColors = useLabStore((s) => s.showStatusColors);
   const showLabels = useLabStore((s) => s.showLabels);
+  const showSafetyCheck = useLabStore((s) => s.showSafetyCheck);
   const liveMode = useLabStore((s) => s.liveMode);
   const objectSnapEnabled = useLabStore((s) => s.objectSnapEnabled);
   const editorMode = useLabStore((s) => s.editorMode);
@@ -437,6 +439,11 @@ export function Viewport3D() {
     );
   }
 
+  const safetyReport = useMemo(() => {
+    if (!showSafetyCheck || !layout) return null;
+    return evaluateLayoutSafety(layout.objects, { minAisleMm: 600 });
+  }, [showSafetyCheck, layout]);
+
   const inspectedObj = inspectedObjectId
     ? layout.objects.find((o) => o.id === inspectedObjectId) ?? null
     : null;
@@ -640,6 +647,42 @@ export function Viewport3D() {
           <div className="viewport-pill">
             <span>Snap:</span>
             <strong style={{ color: '#16a34a', fontFamily: 'monospace' }}>{snapStepMm} mm</strong>
+          </div>
+        )}
+        {showSafetyCheck && safetyReport && (
+          <div
+            className="viewport-pill"
+            style={{
+              borderColor:
+                safetyReport.overlapIds.size > 0
+                  ? '#DC2626'
+                  : safetyReport.narrowAisleIds.size > 0
+                  ? '#D97706'
+                  : '#16A34A',
+              background:
+                safetyReport.overlapIds.size > 0
+                  ? '#FEF2F2'
+                  : safetyReport.narrowAisleIds.size > 0
+                  ? '#FFFBEB'
+                  : '#F0FDF4',
+            }}
+          >
+            <strong
+              style={{
+                color:
+                  safetyReport.overlapIds.size > 0
+                    ? '#DC2626'
+                    : safetyReport.narrowAisleIds.size > 0
+                    ? '#B45309'
+                    : '#15803D',
+              }}
+            >
+              {safetyReport.issues.length === 0
+                ? '✓ Safety: No collisions / narrow aisles'
+                : `Safety: ${safetyReport.issues.filter((i) => i.kind === 'overlap').length} overlap(s), ${
+                    safetyReport.issues.filter((i) => i.kind === 'narrow_aisle').length
+                  } narrow aisle(s)`}
+            </strong>
           </div>
         )}
       </div>
@@ -979,7 +1022,13 @@ export function Viewport3D() {
 
         <ZoneCreationOverlay />
 
-        {layout.objects.map((obj) => (
+        {layout.objects.map((obj) => {
+          const safetyAlert = safetyReport?.overlapIds.has(obj.id)
+            ? 'overlap'
+            : safetyReport?.narrowAisleIds.has(obj.id)
+            ? 'narrow_aisle'
+            : null;
+          return (
           <ParametricObject
             key={obj.id}
             obj={obj}
@@ -989,6 +1038,7 @@ export function Viewport3D() {
             snapStepMm={snapStepMm}
             showStatusColors={showStatusColors}
             showLabels={showLabels}
+            safetyAlert={safetyAlert}
             onSelect={(id) => {
               if (dimToolActive) {
                 handleDimObjectPick(id);
@@ -1026,7 +1076,8 @@ export function Viewport3D() {
             }}
             onDraggingChange={setIsDraggingTransform}
           />
-        ))}
+          );
+        })}
 
         {(layout.humanInstances ?? []).map((inst) => {
           const member = members.find((m) => m.memberId === inst.memberId) ?? members[0];

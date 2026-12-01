@@ -13,6 +13,7 @@ import {
   RotateCw,
   Ruler,
   Save,
+  ShieldAlert,
   Undo2,
 } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
@@ -31,6 +32,7 @@ export function TopToolbar() {
   const showStatusColors = useLabStore((s) => s.showStatusColors);
   const showLabels = useLabStore((s) => s.showLabels);
   const showPropertiesPanel = useLabStore((s) => s.showPropertiesPanel);
+  const showSafetyCheck = useLabStore((s) => s.showSafetyCheck);
   const smartDistanceEnabled = useLabStore((s) => s.smartDistanceEnabled);
   const smartAlignmentEnabled = useLabStore((s) => s.smartAlignmentEnabled);
   const objectSnapEnabled = useLabStore((s) => s.objectSnapEnabled);
@@ -269,6 +271,15 @@ export function TopToolbar() {
 
           <div style={{ position: 'relative' }}>
             <button
+              className={`tb-btn ${showSafetyCheck ? 'active' : ''}`}
+              title="Collision & Narrow Aisle Check (< 600 mm)"
+              onClick={() => toggleViewOption('showSafetyCheck')}
+            >
+              <ShieldAlert size={14} />
+              <span>Safety</span>
+            </button>
+
+            <button
               className={`tb-btn ${showPropertiesPanel ? 'active' : ''}`}
               title="Toggle Properties Panel"
               onClick={() => toggleViewOption('showPropertiesPanel')}
@@ -311,6 +322,7 @@ export function TopToolbar() {
                   [
                     ['showLabels', 'Labels (Hide/View)', showLabels],
                     ['showPropertiesPanel', 'Properties Panel', showPropertiesPanel],
+                    ['showSafetyCheck', 'Safety & Clearance', showSafetyCheck],
                     ['showZones', 'Workspace Zones', showZones],
                     ['showGrid', 'Floor Grid', showGrid],
                     ['showWalls', 'Room Walls', showWalls],

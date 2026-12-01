@@ -32,6 +32,9 @@ jobs:
       - name: TypeScript typecheck
         run: npx tsc --noEmit
 
+      - name: Run unit tests
+        run: npm test
+
       - name: Validate JSON data files
         run: npm run validate:data
 
