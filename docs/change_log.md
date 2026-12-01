@@ -2,6 +2,12 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.28.0] - 2026-12-01 (Clean Default Viewer UI for GitHub Pages)
+### Changed
+- **Viewer Header (`ViewerApp.tsx`, `deploy_viewer_pages.mjs`, `TopToolbar.tsx`)**: Rút gọn tiêu đề mặc định thành **`Mechatronics Lab`**, ẩn thông tin hậu tố layout, version và ngày export trên thanh trên cùng.
+- **Viewport Overlays (`Viewport3D.tsx`)**: Ở chế độ Read-Only Viewer (`viewerMode`), ẩn dải pill trạng thái góc trên trái (`View / Mode / Snap`) và dòng hướng dẫn góc dưới trái (`LMB: Orbit...`).
+- **Default Labels (`useLabStore.ts`, `deploy_viewer_pages.mjs`, `TopToolbar.tsx`)**: Đặt mặc định **`Labels` tắt (`defaultAnnotationVisibility: false`)** và ẩn trục tọa độ (`showAxes: false`) khi mở đường link Viewer.
+
 ## [1.27.0] - 2026-12-01 (Reusable Object-Oriented Human Module)
 ### Added
 - **Base Human Model (`assets/characters/lab_member_base.glb`)**: tạo bởi `scripts/generate_base_human_glb.mjs` với tỷ lệ tự nhiên (`1700 mm`, ~`70 kg`, tóc đen ngắn, áo trắng, quần đen, giày đen), bộ xương humanoid 19 bones và `SkinnedMesh`.
