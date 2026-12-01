@@ -57,6 +57,20 @@
       "verificationStatus": "measured",
       "quantity": 1,
       "notes": "1200x800 mm TV screen centered at Y=1650 mm on movable floor stand, placed in front of WB01 facing +X into the lab."
+    },
+    {
+      "itemId": "AC01",
+      "name": "Máy nén khí (Fini)",
+      "category": "equipment",
+      "templateId": "air_compressor",
+      "dimensionsMm": {
+        "width": 1400,
+        "depth": 500,
+        "height": 900
+      },
+      "verificationStatus": "estimated",
+      "quantity": 1,
+      "notes": "Estimated from photo against 600x600 mm floor tiles. Horizontal belt-driven air compressor."
     }
   ]
 }

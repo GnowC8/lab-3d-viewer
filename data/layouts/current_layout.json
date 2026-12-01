@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-11-26T10:29:23.530Z",
+  "updatedAt": "2026-12-01T01:28:34.665Z",
   "zones": [
     {
       "id": "Z01",
@@ -1984,6 +1984,36 @@
         "y": true,
         "z": false
       }
+    },
+    {
+      "id": "obj-kt3cotfk",
+      "name": "CNC Laser Machine (1750×1400) #1",
+      "type": "cnc_laser_enclosure",
+      "templateId": "cnc_laser_enclosure",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 1750,
+        "depth": 1400,
+        "height": 1300
+      },
+      "positionMm": {
+        "x": 4500,
+        "y": 2600,
+        "z": 7900
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#C8CBC6",
+      "zoneId": null,
+      "locked": false,
+      "groupId": null,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-12-01T01:24:30.055Z"
     }
   ],
   "dimensions": []

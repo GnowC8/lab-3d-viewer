@@ -1596,6 +1596,401 @@ function OpenFrameCncBody({
   );
 }
 
+function AirCompressorBody({
+  w,
+  h,
+  d,
+  tankColor,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  tankColor: string;
+}) {
+  const tankMat = useMemo(
+    () => getCachedDeskMaterial(tankColor || '#C86452', false, 0.42, 0.25),
+    [tankColor]
+  );
+  const darkMetalMat = useMemo(
+    () => getCachedDeskMaterial('#24292E', false, 0.55, 0.45),
+    []
+  );
+  const pumpMat = useMemo(
+    () => getCachedDeskMaterial('#8E969E', false, 0.42, 0.68),
+    []
+  );
+  const motorMat = useMemo(
+    () => getCachedDeskMaterial('#64748B', false, 0.45, 0.55),
+    []
+  );
+  const hoseMat = useMemo(
+    () => getCachedDeskMaterial('#EAB308', false, 0.48, 0.05),
+    []
+  );
+  const redCapMat = useMemo(
+    () => getCachedDeskMaterial('#DC2626', false, 0.4, 0.1),
+    []
+  );
+
+  // Horizontal tank & wheel dimensions scaled within [w, h, d]
+  const wheelR = Math.min(0.085, h * 0.12);
+  const tankR = Math.min(d * 0.38, h * 0.23);
+  const tankLen = Math.max(0.3, w * 0.68);
+  const tankCenterX = w * 0.06;
+  const tankCenterY = wheelR + tankR * 0.92;
+  const tankTopY = tankCenterY + tankR;
+
+  const pumpH = Math.max(0.14, h - tankTopY - 0.04);
+  const plateY = tankTopY + 0.014;
+
+  // Curved rear push-handle on -X side
+  const handleGeo = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(tankCenterX - tankLen * 0.42, tankCenterY + tankR * 0.4, 0),
+      new THREE.Vector3(-w * 0.38, tankCenterY + tankR * 0.85, 0),
+      new THREE.Vector3(-w * 0.46, tankTopY + pumpH * 0.45, 0),
+      new THREE.Vector3(-w * 0.48, tankTopY + pumpH * 0.55, 0),
+    ]);
+    return new THREE.TubeGeometry(curve, 18, 0.014, 10, false);
+  }, [w, tankCenterX, tankLen, tankCenterY, tankR, tankTopY, pumpH]);
+
+  return (
+    <group>
+      {/* Two Rear Rubber Wheels (-X side, resting at Y = 0) */}
+      {[-d * 0.36, d * 0.36].map((wz, idx) => (
+        <group key={`wheel-${idx}`} position={[tankCenterX - tankLen * 0.34, wheelR, wz]}>
+          <mesh material={darkMetalMat} rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[wheelR, wheelR, 0.036, 18]} />
+          </mesh>
+          <mesh material={tankMat} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[wheelR * 0.45, wheelR * 0.45, 0.04, 12]} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Front Support Foot (+X side, resting at Y = 0) */}
+      <mesh
+        material={darkMetalMat}
+        position={[tankCenterX + tankLen * 0.34, wheelR * 0.65, 0]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[0.06, wheelR * 1.3, d * 0.42]} />
+      </mesh>
+
+      {/* Horizontal Cylindrical Air Tank (#C86452) with Domed End Caps */}
+      <mesh
+        material={tankMat}
+        position={[tankCenterX, tankCenterY, 0]}
+        rotation={[0, 0, Math.PI / 2]}
+        castShadow
+        receiveShadow
+      >
+        <cylinderGeometry args={[tankR, tankR, tankLen, 24]} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh
+          key={`cap-${side}`}
+          material={tankMat}
+          position={[tankCenterX + side * (tankLen / 2), tankCenterY, 0]}
+          scale={[0.55, 1, 1]}
+          castShadow
+        >
+          <sphereGeometry args={[tankR, 20, 14]} />
+        </mesh>
+      ))}
+
+      {/* Curved Push-Handle & Black Grip (-X) */}
+      <mesh geometry={handleGeo} material={tankMat} castShadow />
+      <mesh
+        material={darkMetalMat}
+        position={[-w * 0.48, tankTopY + pumpH * 0.55, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+      >
+        <cylinderGeometry args={[0.02, 0.02, d * 0.45, 12]} />
+      </mesh>
+
+      {/* Coiled Yellow Air Hose hanging on -X side */}
+      {[-0.025, 0, 0.025].map((off, idx) => (
+        <mesh
+          key={`hose-${idx}`}
+          material={hoseMat}
+          position={[tankCenterX - tankLen * 0.44 + off * 0.7, tankCenterY + 0.05, -d * 0.24]}
+          rotation={[0, Math.PI / 6, 0]}
+          castShadow
+        >
+          <torusGeometry args={[0.13, 0.011, 8, 22]} />
+        </mesh>
+      ))}
+
+      {/* Top Mounting Plate */}
+      <mesh material={darkMetalMat} position={[tankCenterX - tankLen * 0.08, plateY, 0]} castShadow>
+        <boxGeometry args={[tankLen * 0.62, 0.022, tankR * 1.4]} />
+      </mesh>
+
+      {/* Ribbed Grey Compressor Pump Head (left on mounting plate) */}
+      <group position={[tankCenterX - tankLen * 0.22, plateY + pumpH * 0.45, 0]}>
+        <mesh material={pumpMat} castShadow receiveShadow>
+          <boxGeometry args={[tankLen * 0.22, pumpH * 0.78, tankR * 1.05]} />
+          <Edges color="#475569" threshold={15} />
+        </mesh>
+        {/* Cooling fins / cylinder head cap */}
+        <mesh material={pumpMat} position={[0, pumpH * 0.44, 0]} castShadow>
+          <boxGeometry args={[tankLen * 0.24, pumpH * 0.18, tankR * 1.12]} />
+          <Edges color="#475569" threshold={15} />
+        </mesh>
+        {/* Air intake filter */}
+        <mesh material={darkMetalMat} position={[-tankLen * 0.05, pumpH * 0.52, -tankR * 0.62]}>
+          <cylinderGeometry args={[0.042, 0.042, 0.07, 14]} />
+        </mesh>
+      </group>
+
+      {/* Electric Drive Motor (right on mounting plate) */}
+      <mesh
+        material={motorMat}
+        position={[tankCenterX + tankLen * 0.08, plateY + pumpH * 0.36, 0]}
+        rotation={[0, 0, Math.PI / 2]}
+        castShadow
+        receiveShadow
+      >
+        <cylinderGeometry args={[pumpH * 0.28, pumpH * 0.28, tankLen * 0.28, 18]} />
+      </mesh>
+
+      {/* Dark Belt-Guard Cage on Front Side (+Z) */}
+      <mesh
+        material={darkMetalMat}
+        position={[tankCenterX - tankLen * 0.08, plateY + pumpH * 0.4, tankR * 0.85]}
+        castShadow
+      >
+        <boxGeometry args={[tankLen * 0.56, pumpH * 0.78, 0.055]} />
+        <Edges color="#111315" threshold={15} />
+      </mesh>
+
+      {/* Pressure Regulator & Red Cap (+X end of tank) */}
+      <group position={[tankCenterX + tankLen * 0.34, tankTopY, 0]}>
+        <mesh material={motorMat} position={[0, 0.065, 0]} castShadow>
+          <cylinderGeometry args={[0.022, 0.022, 0.13, 12]} />
+        </mesh>
+        <mesh material={redCapMat} position={[0, 0.135, 0]}>
+          <cylinderGeometry args={[0.026, 0.026, 0.025, 12]} />
+        </mesh>
+        {/* Pressure Gauge */}
+        <mesh
+          material={pumpMat}
+          position={[0.038, 0.095, 0.02]}
+          rotation={[Math.PI / 2, 0, 0]}
+        >
+          <cylinderGeometry args={[0.024, 0.024, 0.018, 14]} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+function CncLaserEnclosureBody({
+  w,
+  h,
+  d,
+  shellColor,
+  liveMode = false,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  shellColor: string;
+  liveMode?: boolean;
+}) {
+  const gantryRef = useRef<THREE.Group>(null);
+  const headRef = useRef<THREE.Group>(null);
+
+  const bodyMat = useMemo(
+    () => getCachedDeskMaterial(shellColor || '#C8CBC6', false, 0.52, 0.22),
+    [shellColor]
+  );
+  const innerMat = useMemo(
+    () => getCachedDeskMaterial('#9CA3AF', false, 0.58, 0.25),
+    []
+  );
+  const aluMat = useMemo(
+    () => getCachedDeskMaterial('#CBD5E1', false, 0.3, 0.8),
+    []
+  );
+  const darkMat = useMemo(
+    () => getCachedDeskMaterial('#1E293B', false, 0.5, 0.4),
+    []
+  );
+
+  const wallT = Math.min(0.14, w * 0.09);
+  const backT = 0.04;
+  const frontTopZ = -d * 0.05; // top roof extends to just past center, then slopes down to +d/2
+  const frontSlopeBottomY = h * 0.26;
+  const frontSlopeTopY = h;
+
+  // Side wall trapezoid in (Z, Y) extruded along X
+  const sideWallGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    // Shape X -> -Z, Shape Y -> Y after rotateY(-PI/2)
+    shape.moveTo(-d / 2, 0);
+    shape.lineTo(d / 2, 0);
+    shape.lineTo(d / 2, frontSlopeBottomY);
+    shape.lineTo(frontTopZ, h);
+    shape.lineTo(-d / 2, h);
+    shape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: wallT,
+      bevelEnabled: false,
+    });
+    geo.rotateY(Math.PI / 2);
+    // Center X at 0
+    geo.translate(-wallT / 2, 0, 0);
+    geo.computeVertexNormals();
+    return geo;
+  }, [d, h, wallT, frontTopZ, frontSlopeBottomY]);
+
+  // Slanted front pillar cheeks (left/right of opening)
+  const slopeDx = d / 2 - frontTopZ;
+  const slopeDy = frontSlopeTopY - frontSlopeBottomY;
+  const slopeLen = Math.hypot(slopeDx, slopeDy);
+  const slopeAngle = Math.atan2(slopeDy, slopeDx);
+
+  const innerW = Math.max(0.2, w - wallT * 2);
+  const bedY = h * 0.22;
+  const bedD = d * 0.72;
+  const bedZ = -d * 0.06;
+
+  useFrame((state) => {
+    if (!liveMode) return;
+    const t = state.clock.elapsedTime;
+    if (gantryRef.current) {
+      gantryRef.current.position.z = bedZ + Math.sin(t * 0.9) * (bedD * 0.26);
+    }
+    if (headRef.current) {
+      headRef.current.position.x = Math.cos(t * 1.5) * (innerW * 0.28);
+    }
+  });
+
+  const sideX = w / 2 - wallT / 2;
+
+  return (
+    <group>
+      {/* Left & Right Slanted Side Enclosures */}
+      {[-sideX, sideX].map((sx, idx) => (
+        <mesh
+          key={`side-wall-${idx}`}
+          geometry={sideWallGeo}
+          material={bodyMat}
+          position={[sx, 0, 0]}
+          castShadow
+          receiveShadow
+        >
+          <Edges color="#64748B" threshold={18} />
+        </mesh>
+      ))}
+
+      {/* Back Enclosure Wall */}
+      <mesh
+        material={bodyMat}
+        position={[0, h / 2, -d / 2 + backT / 2]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[innerW, h, backT]} />
+        <Edges color="#64748B" threshold={18} />
+      </mesh>
+
+      {/* Top Roof Panel */}
+      <mesh
+        material={bodyMat}
+        position={[0, h - backT / 2, (-d / 2 + frontTopZ) / 2]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[w, backT, frontTopZ - -d / 2]} />
+        <Edges color="#64748B" threshold={18} />
+      </mesh>
+
+      {/* Slanted Top Fascia Header */}
+      <mesh
+        material={bodyMat}
+        position={[0, h - slopeDy * 0.14, frontTopZ + slopeDx * 0.14]}
+        rotation={[slopeAngle - Math.PI / 2, 0, 0]}
+        castShadow
+      >
+        <boxGeometry args={[innerW, slopeLen * 0.28, 0.035]} />
+        <Edges color="#64748B" threshold={18} />
+      </mesh>
+
+      {/* Lower Front Apron */}
+      <mesh
+        material={bodyMat}
+        position={[0, frontSlopeBottomY * 0.42, d / 2 - 0.025]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[innerW, frontSlopeBottomY * 0.84, 0.05]} />
+        <Edges color="#64748B" threshold={18} />
+      </mesh>
+
+      {/* Inner Floor Plate */}
+      <mesh material={innerMat} position={[0, 0.03, 0]} receiveShadow>
+        <boxGeometry args={[innerW, 0.06, d * 0.92]} />
+      </mesh>
+
+      {/* Internal Aluminum Bed & Linear Rails */}
+      <group position={[0, bedY, bedZ]}>
+        {/* Outer bed frame */}
+        <mesh material={aluMat} position={[0, 0, 0]} castShadow receiveShadow>
+          <boxGeometry args={[innerW * 0.86, 0.04, bedD]} />
+          <Edges color="#64748B" threshold={15} />
+        </mesh>
+        {/* Dark cutting / work bed inset */}
+        <mesh material={darkMat} position={[0, 0.022, 0]}>
+          <boxGeometry args={[innerW * 0.78, 0.008, bedD * 0.88]} />
+        </mesh>
+        {/* Two Y-axis linear rails */}
+        {[-innerW * 0.36, innerW * 0.36].map((rx, idx) => (
+          <mesh key={`y-rail-${idx}`} material={aluMat} position={[rx, 0.045, 0]} castShadow>
+            <boxGeometry args={[0.045, 0.045, bedD * 0.94]} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Moving X-Gantry & Z-Axis Head */}
+      <group ref={gantryRef} position={[0, bedY + 0.14, bedZ]}>
+        {/* Gantry cross-beam */}
+        <mesh material={aluMat} position={[0, 0, 0]} castShadow>
+          <boxGeometry args={[innerW * 0.84, 0.16, 0.045]} />
+          <Edges color="#64748B" threshold={15} />
+        </mesh>
+        {/* Z-Axis Laser/Spindle Head + Stepper Motor */}
+        <group ref={headRef} position={[0, 0.02, 0.06]}>
+          <mesh material={aluMat} position={[0, 0.02, 0]} castShadow>
+            <boxGeometry args={[0.11, 0.22, 0.08]} />
+            <Edges color="#64748B" threshold={15} />
+          </mesh>
+          <mesh material={darkMat} position={[0, 0.16, 0]} castShadow>
+            <boxGeometry args={[0.06, 0.07, 0.06]} />
+          </mesh>
+          <mesh material={darkMat} position={[0, -0.11, 0.02]}>
+            <cylinderGeometry args={[0.018, 0.01, 0.07, 12]} />
+          </mesh>
+          {liveMode && (
+            <mesh position={[0, -0.155, 0.02]}>
+              <sphereGeometry args={[0.012, 10, 10]} />
+              <meshStandardMaterial
+                color="#ef4444"
+                emissive="#ef4444"
+                emissiveIntensity={1.2}
+              />
+            </mesh>
+          )}
+        </group>
+      </group>
+    </group>
+  );
+}
+
 function ParametricGeometryBody({
   obj,
   baseColor,
@@ -1629,6 +2024,10 @@ function ParametricGeometryBody({
         />
       </Suspense>
     );
+  }
+
+  if (obj.type === 'air_compressor') {
+    return <AirCompressorBody w={w} h={h} d={d} tankColor={baseColor} />;
   }
 
   if (obj.type === 'integrated_desk_bench') {
@@ -1740,6 +2139,18 @@ function ParametricGeometryBody({
 
   if (obj.type === 'cnc_mirac_pc') {
     return <DenfordMiracPcBody w={w} h={h} d={d} shellColor={baseColor} />;
+  }
+
+  if (obj.type === 'cnc_laser_enclosure') {
+    return (
+      <CncLaserEnclosureBody
+        w={w}
+        h={h}
+        d={d}
+        shellColor={baseColor}
+        liveMode={liveMode}
+      />
+    );
   }
 
   if (obj.type === 'cnc') {

@@ -2,6 +2,22 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.22.1] - 2026-12-01 (Air Compressor Dimensions Update)
+### Changed
+- Cập nhật kích thước bao của `air_compressor` (`AC01` — Máy nén khí) thành `1400 × 500 × 900 mm` (`140 × 50 × 90 cm`, `estimated`) trong `data/object_library.json` và `data/inventory.json`.
+
+## [1.22.0] - 2026-12-01 (Air Compressor — Máy nén khí)
+### Added
+- Dựng mẫu tham số **`air_compressor`** (**Máy nén khí (Air Compressor)**, kích thước ước lượng từ ảnh theo gạch nền `600 mm`: `1150 × 460 × 850 mm`, `verificationStatus: "estimated"`):
+  - Bình khí ngang màu cam đất (`#C86452`) có nắp chỏm cầu, 2 bánh xe sau + chân đỡ trước, tay đẩy uốn cong có bọc cao su đen.
+  - Đầu nén tản nhiệt (`#8E969E`), động cơ kéo (`#64748B`), lồng bảo vệ dây đai (`#24292E`), cụm chỉnh áp + đồng hồ áp suất và cuộn dây hơi màu vàng (`#EAB308`).
+- Đăng ký vào `data/object_library.json` (`air_compressor`) và `data/inventory.json` (`AC01`, `estimated`).
+
+## [1.21.0] - 2026-12-01 (CNC Laser Machine — Enclosed Slanted Housing)
+### Added
+- Bổ sung mẫu **`cnc_laser_enclosure`** (**CNC Laser Machine (1750×1400)**, danh mục `equipment`, kích thước đo thực tế `1750 × 1400 × 1300 mm`, màu vỏ `#C8CBC6`) vào `data/object_library.json` và `src/types/lab.ts`.
+- Bổ sung bộ renderer tham số `CncLaserEnclosureBody` trong `src/components/scene/ParametricObject.tsx`: vỏ buồng thép vát chéo mặt trước, khoang thao tác mở, bàn nhôm định hình + ray trượt tuyến tính bên trong, cụm trục X/Z gắn đầu cắt và chuyển động chạy laser khi bật chế độ **Live**.
+
 ## [1.20.0] - 2026-11-30 (Interactive Doors, Live CNC/TV/Laptops, Lab People & Hover Highlight)
 ### Added
 - **Cửa ra vào tương tác (`D01`, `D02`)** ([RoomEnclosure.tsx](file:///d:/lab-layout-planner/src/components/scene/RoomEnclosure.tsx)): click vào cửa để đóng/mở xoay bản lề mượt mà (~83° vào trong phòng), hỗ trợ hover highlight và tooltip.
