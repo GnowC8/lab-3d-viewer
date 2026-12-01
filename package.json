@@ -1,7 +1,8 @@
 {
   "name": "lab-layout-planner",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.31.1",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "concurrently -n api,web -c cyan,green \"tsx server/index.ts\" \"vite\"",
@@ -9,6 +10,7 @@
     "dev:web": "vite",
     "build": "tsc --noEmit && vite build",
     "build:viewer": "vite build --config vite.viewer.config.ts",
+    "validate:data": "node scripts/validate_data.mjs",
     "deploy:pages": "npm run build:viewer && node scripts/deploy_viewer_pages.mjs",
     "preview": "vite preview"
   },
