@@ -21,6 +21,7 @@ export type GeometryType =
   | 'double_door_steel_cabinet'
   | 'electrical_control_cabinet'
   | 'air_compressor'
+  | 'oil_free_air_compressor'
   | 'vinawind_standing_fan'
   | 'tv_stand'
   | 'chair'

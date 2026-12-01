@@ -12,6 +12,7 @@ export function App() {
   const setSyncStatus = useLabStore((s) => s.setSyncStatus);
   const loading = useLabStore((s) => s.loading);
   const error = useLabStore((s) => s.error);
+  const showPropertiesPanel = useLabStore((s) => s.showPropertiesPanel);
 
   // Initial load
   useEffect(() => {
@@ -106,6 +107,67 @@ export function App() {
       else if (key === 'e') state.setTransformMode('rotate');
       else if (key === 'r' && state.selection?.kind === 'object') {
         state.rotateObjectBy(state.selection.id, 90);
+      } else if (
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !state.inspectedObjectId &&
+        state.layout &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+      ) {
+        const step = e.shiftKey ? 10 : state.snapEnabled ? state.snapStepMm : 50;
+        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+        const dz = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+
+        const sel = state.selection;
+        if (sel?.kind === 'object') {
+          const obj = state.layout.objects.find((o) => o.id === sel.id);
+          if (obj) {
+            e.preventDefault();
+            state.updateObject(
+              obj.id,
+              {
+                positionMm: {
+                  x: obj.positionMm.x + dx,
+                  y: obj.positionMm.y,
+                  z: obj.positionMm.z + dz,
+                },
+              },
+              { pushHistory: !e.repeat }
+            );
+          }
+        } else if (sel?.kind === 'zone') {
+          const zone = state.layout.zones.find((z) => z.id === sel.id);
+          if (zone) {
+            e.preventDefault();
+            state.updateZone(
+              zone.id,
+              {
+                positionMm: {
+                  x: zone.positionMm.x + dx,
+                  z: zone.positionMm.z + dz,
+                },
+              },
+              !e.repeat
+            );
+          }
+        } else if (sel?.kind === 'human') {
+          const human = (state.layout.humanInstances ?? []).find((h) => h.instanceId === sel.id);
+          if (human && !human.positionLocked) {
+            e.preventDefault();
+            state.updateHumanInstance(
+              human.instanceId,
+              {
+                position: {
+                  x: human.position.x + dx,
+                  y: human.position.y,
+                  z: human.position.z + dz,
+                },
+              },
+              !e.repeat
+            );
+          }
+        }
       }
     };
 
@@ -140,7 +202,14 @@ export function App() {
   return (
     <div className="app-shell">
       <TopToolbar />
-      <main className="workspace-grid">
+      <main
+        className="workspace-grid"
+        style={{
+          gridTemplateColumns: showPropertiesPanel
+            ? '248px minmax(0, 1fr) 280px'
+            : '248px minmax(0, 1fr)',
+        }}
+      >
         <ObjectExplorer />
         {loading ? (
           <div className="viewport-container" style={{ display: 'grid', placeItems: 'center', color: '#94a3b8' }}>
@@ -149,7 +218,7 @@ export function App() {
         ) : (
           <Viewport3D />
         )}
-        <PropertiesPanel />
+        {showPropertiesPanel && <PropertiesPanel />}
       </main>
       <StatusBar />
     </div>

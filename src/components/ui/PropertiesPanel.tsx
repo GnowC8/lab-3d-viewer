@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Copy, Lock, RotateCcw, RotateCw, Trash2, Unlock } from 'lucide-react';
+import { Copy, Lock, RotateCcw, RotateCw, Trash2, Unlock, X } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
 import { HumanPropertiesSection } from './HumanPropertiesSection';
 import {
@@ -190,6 +190,7 @@ export function PropertiesPanel() {
   const duplicateZone = useLabStore((s) => s.duplicateZone);
   const deleteZone = useLabStore((s) => s.deleteZone);
   const focusCameraOnZone = useLabStore((s) => s.focusCameraOnZone);
+  const toggleViewOption = useLabStore((s) => s.toggleViewOption);
 
   const selectedObject =
     selection?.kind === 'object' ? layout?.objects.find((o) => o.id === selection.id) ?? null : null;
@@ -217,7 +218,17 @@ export function PropertiesPanel() {
             ? 'Human Properties'
             : 'Room Properties'}
         </span>
-        <span style={{ fontFamily: 'monospace', fontSize: 10, color: '#64748b' }}>Unit: mm</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ fontFamily: 'monospace', fontSize: 10, color: '#64748b' }}>Unit: mm</span>
+          <button
+            type="button"
+            className="icon-btn"
+            title="Close Properties Panel"
+            onClick={() => toggleViewOption('showPropertiesPanel')}
+          >
+            <X size={13} />
+          </button>
+        </div>
       </div>
 
       <div className="panel-scroll">

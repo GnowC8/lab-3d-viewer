@@ -59,14 +59,23 @@ async function main() {
 
   for (const mp of assetPaths) {
     const rel = mp.replace(/^\/assets\//, '');
-    const abs = path.resolve(ASSETS_DIR, rel);
-    if (abs.startsWith(ASSETS_DIR)) {
+    const candidates = [
+      path.resolve(ASSETS_DIR, rel),
+      path.resolve(ROOT_DIR, 'public', 'assets', rel),
+    ];
+    let loaded = false;
+    for (const abs of candidates) {
       try {
         const buf = await fs.readFile(abs);
         embeddedAssets[mp] = `data:model/gltf-binary;base64,${buf.toString('base64')}`;
+        loaded = true;
+        break;
       } catch {
-        console.warn(`  Warning: Missing optional asset ${mp}`);
+        // Try next candidate
       }
+    }
+    if (!loaded) {
+      console.warn(`  Warning: Missing optional asset ${mp}`);
     }
   }
 

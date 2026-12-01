@@ -333,13 +333,17 @@ app.post('/api/export-viewer', async (req, res) => {
     for (const mp of assetPaths) {
       if (!embeddedAssets[mp]) {
         const rel = mp.replace(/^\/assets\//, '');
-        const abs = path.resolve(assetsRoot, rel);
-        if (abs.startsWith(assetsRoot)) {
+        const absPrimary = path.resolve(assetsRoot, rel);
+        const absPublic = path.resolve(ROOT_DIR, 'public', 'assets', rel);
+        const candidate = absPrimary.startsWith(assetsRoot) ? absPrimary : null;
+        for (const abs of [candidate, absPublic]) {
+          if (!abs) continue;
           try {
             const buf = await fs.readFile(abs);
             embeddedAssets[mp] = `data:model/gltf-binary;base64,${buf.toString('base64')}`;
+            break;
           } catch {
-            // Skip missing optional asset
+            // Try next location
           }
         }
       }

@@ -2,16 +2,13 @@ import { useState } from 'react';
 import {
   Box,
   Compass,
-  Layers,
   Maximize2,
   Minimize2,
   RotateCcw,
-  Ruler,
   X,
 } from 'lucide-react';
 import { useLabStore } from '../store/useLabStore';
 import { Viewport3D } from '../components/scene/Viewport3D';
-import type { DimensionMode } from '../types/lab';
 import { computeZoneAreaM2, computeZonePerimeterM, getZoneTypeLabel } from '../utils/zoneGeometry';
 
 export function ViewerApp() {
@@ -25,21 +22,6 @@ export function ViewerApp() {
   const setCameraMode = useLabStore((s) => s.setCameraMode);
   const triggerCameraReset = useLabStore((s) => s.triggerCameraReset);
 
-  const showLabels = useLabStore((s) => s.showLabels);
-  const showZones = useLabStore((s) => s.showZones);
-  const toggleViewOption = useLabStore((s) => s.toggleViewOption);
-
-  const dimToolActive = useLabStore((s) => s.dimToolActive);
-  const dimToolMode = useLabStore((s) => s.dimToolMode);
-  const setDimToolActive = useLabStore((s) => s.setDimToolActive);
-  const setDimToolMode = useLabStore((s) => s.setDimToolMode);
-  const clearDimensions = useLabStore((s) => s.clearDimensions);
-
-  const zoneVisibility = useLabStore((s) => s.zoneVisibility);
-  const setZoneViewMode = useLabStore((s) => s.setZoneViewMode);
-  const toggleZoneVisibilityFlag = useLabStore((s) => s.toggleZoneVisibilityFlag);
-
-  const [showZoneMenu, setShowZoneMenu] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const selectedObject =
@@ -47,7 +29,6 @@ export function ViewerApp() {
   const selectedZone =
     selection?.kind === 'zone' ? layout?.zones.find((z) => z.id === selection.id) ?? null : null;
 
-  const enableMeasurement = viewerConfig?.enableMeasurement !== false;
   const includeObjectInfo = viewerConfig?.includeObjectInfo !== false;
   const includeZoneDescription = viewerConfig?.includeZoneDescription !== false;
 
@@ -112,127 +93,7 @@ export function ViewerApp() {
             <span>Reset View</span>
           </button>
 
-          {enableMeasurement && (
-            <>
-              <div className="toolbar-divider" />
-              <button
-                className={`tb-btn ${dimToolActive ? 'active' : ''}`}
-                title="Measure Distance (DIM)"
-                onClick={() => setDimToolActive(!dimToolActive)}
-              >
-                <Ruler size={14} />
-                <span>DIM</span>
-              </button>
-              {dimToolActive && (
-                <>
-                  <select
-                    className="tb-select"
-                    aria-label="Measurement mode"
-                    value={dimToolMode}
-                    onChange={(e) => setDimToolMode(e.target.value as DimensionMode)}
-                  >
-                    <option value="linear">Linear</option>
-                    <option value="aligned">Aligned</option>
-                    <option value="object">Object</option>
-                    <option value="wall">Wall</option>
-                  </select>
-                  <button
-                    className="tb-btn"
-                    title="Clear Measurements"
-                    onClick={() => clearDimensions(false)}
-                  >
-                    Clear
-                  </button>
-                </>
-              )}
-            </>
-          )}
-
           <div className="toolbar-divider" />
-
-          <div style={{ position: 'relative' }}>
-            <button
-              className={`tb-btn ${showZones && zoneVisibility.viewMode !== 'clean' ? 'active' : ''}`}
-              title="Zone Visibility & Legend"
-              onClick={() => setShowZoneMenu((v) => !v)}
-            >
-              <Layers size={14} />
-              <span>Zones</span>
-            </button>
-
-            {showZoneMenu && (
-              <div
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: 'calc(100% + 6px)',
-                  zIndex: 100,
-                  background: '#ffffff',
-                  border: '1px solid #cbd5e1',
-                  borderRadius: 8,
-                  padding: 10,
-                  width: 210,
-                  boxShadow: '0 8px 24px rgba(15, 23, 42, 0.16)',
-                  color: '#0f172a',
-                  fontSize: 11.5,
-                }}
-              >
-                <div style={{ fontWeight: 700, fontSize: 10.5, color: '#64748b', marginBottom: 6 }}>
-                  ZONE VIEW MODE
-                </div>
-                <div className="prop-grid-2" style={{ marginBottom: 8 }}>
-                  {(
-                    [
-                      ['clean', 'Clean View'],
-                      ['overview', 'Zone Overview'],
-                      ['detail', 'Zone Detail'],
-                      ['selected', 'Selected Zone'],
-                    ] as const
-                  ).map(([mode, label]) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      className={`axis-quick-btn ${zoneVisibility.viewMode === mode ? 'preset-active' : ''}`}
-                      onClick={() => setZoneViewMode(mode)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div style={{ fontWeight: 700, fontSize: 10.5, color: '#64748b', marginBottom: 4 }}>
-                  OVERLAYS
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {(
-                    [
-                      ['showFill', 'Zone Fill'],
-                      ['showBoundary', 'Zone Boundary'],
-                      ['showName', 'Zone Name'],
-                      ['showDescription', 'Zone Description'],
-                      ['showLegend', 'Zone Legend'],
-                    ] as const
-                  ).map(([flag, label]) => (
-                    <label key={flag} style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-                      <input
-                        type="checkbox"
-                        checked={zoneVisibility[flag]}
-                        onChange={() => toggleZoneVisibilityFlag(flag)}
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <button
-            className={`tb-btn ${showLabels ? 'active' : ''}`}
-            title="Show/Hide Object Names & Dimensions"
-            onClick={() => toggleViewOption('showLabels')}
-          >
-            <span>Labels</span>
-          </button>
 
           <button className="tb-btn" title="Fullscreen" onClick={toggleFullscreen}>
             {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}

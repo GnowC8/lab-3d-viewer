@@ -91,6 +91,7 @@ interface LabStoreState {
   showZones: boolean;
   showStatusColors: boolean;
   showLabels: boolean;
+  showPropertiesPanel: boolean;
   liveMode: boolean;
   isDraggingTransform: boolean;
 
@@ -161,6 +162,7 @@ interface LabStoreState {
       | 'smartAlignmentEnabled'
       | 'objectSnapEnabled'
       | 'showDimensions'
+      | 'showPropertiesPanel'
       | 'liveMode'
   ) => void;
   setIsDraggingTransform: (dragging: boolean) => void;
@@ -327,7 +329,8 @@ export const useLabStore = create<LabStoreState>((set, get) => {
     showWalls: true,
     showZones: true,
     showStatusColors: false,
-    showLabels: true,
+    showLabels: false,
+    showPropertiesPanel: false,
     liveMode: false,
     isDraggingTransform: false,
 
@@ -563,7 +566,12 @@ export const useLabStore = create<LabStoreState>((set, get) => {
       }
     },
 
-    setSelection: (selection) => set({ selection }),
+    setSelection: (selection) =>
+      set((state) => ({
+        selection,
+        showPropertiesPanel:
+          selection && selection.kind !== 'room' ? true : state.showPropertiesPanel,
+      })),
     setCameraMode: (cameraMode) => set({ cameraMode }),
     triggerCameraReset: () => set((s) => ({ cameraResetTick: s.cameraResetTick + 1 })),
     setTransformMode: (transformMode) => set({ transformMode }),

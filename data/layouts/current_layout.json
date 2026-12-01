@@ -2,11 +2,11 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-12-01T03:05:17.977Z",
+  "updatedAt": "2026-12-01T07:59:30.322Z",
   "zones": [
     {
       "id": "Z01",
-      "name": "Thầy's Workspace",
+      "name": "Teacher's Workspace",
       "type": "work",
       "description": "",
       "shapeType": "rectangle",
@@ -140,6 +140,123 @@
       "dimensionsMm": {
         "width": 1200,
         "depth": 1800
+      },
+      "visible": true,
+      "locked": false,
+      "showFill": true,
+      "showBoundary": true,
+      "showLabel": true,
+      "showDescription": false,
+      "annotationStyle": "floating",
+      "annotationPositionMm": {
+        "x": 0,
+        "z": 0
+      },
+      "annotationHeightMm": 1200,
+      "calloutAnchorMm": {
+        "x": 0,
+        "z": 0
+      },
+      "pinAnnotation": false,
+      "notes": ""
+    },
+    {
+      "id": "Z05",
+      "name": "HVCH",
+      "type": "work",
+      "description": "",
+      "shapeType": "rectangle",
+      "color": "#ec4899",
+      "opacity": 0.2,
+      "boundaryColor": "#ec4899",
+      "boundaryWidth": 2,
+      "boundaryStyle": "dashed",
+      "positionMm": {
+        "x": 1400,
+        "z": 2100
+      },
+      "rotationDeg": 0,
+      "dimensionsMm": {
+        "width": 1380,
+        "depth": 1609
+      },
+      "visible": true,
+      "locked": false,
+      "showFill": true,
+      "showBoundary": true,
+      "showLabel": true,
+      "showDescription": false,
+      "annotationStyle": "floating",
+      "annotationPositionMm": {
+        "x": 0,
+        "z": 0
+      },
+      "annotationHeightMm": 1200,
+      "calloutAnchorMm": {
+        "x": 0,
+        "z": 0
+      },
+      "pinAnnotation": false,
+      "notes": ""
+    },
+    {
+      "id": "Z06",
+      "name": "NCS",
+      "type": "work",
+      "description": "",
+      "shapeType": "rectangle",
+      "color": "#14b8a6",
+      "opacity": 0.2,
+      "boundaryColor": "#14b8a6",
+      "boundaryWidth": 2,
+      "boundaryStyle": "dashed",
+      "positionMm": {
+        "x": 1340,
+        "z": 3850
+      },
+      "rotationDeg": 0,
+      "dimensionsMm": {
+        "width": 1280,
+        "depth": 1500
+      },
+      "visible": true,
+      "locked": false,
+      "showFill": true,
+      "showBoundary": true,
+      "showLabel": true,
+      "showDescription": false,
+      "annotationStyle": "floating",
+      "annotationPositionMm": {
+        "x": 0,
+        "z": 0
+      },
+      "annotationHeightMm": 1200,
+      "calloutAnchorMm": {
+        "x": 0,
+        "z": 0
+      },
+      "pinAnnotation": false,
+      "notes": ""
+    },
+    {
+      "id": "Z07",
+      "name": "Thảo luận chung ",
+      "type": "work",
+      "description": "",
+      "shapeType": "rectangle",
+      "color": "#65e70d",
+      "opacity": 0.2,
+      "boundaryColor": "#0de711",
+      "boundaryWidth": 2,
+      "boundaryStyle": "dashed",
+      "positionMm": {
+        "x": 4100,
+        "z": 6300
+      },
+      "rotationDeg": 0,
+      "dimensionsMm": {
+        "width": 3400,
+        "depth": 4600
       },
       "visible": true,
       "locked": false,
@@ -471,7 +588,7 @@
       "locked": false,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T07:59:04.735Z",
+      "updatedAt": "2026-12-01T06:56:42.843Z",
       "axisLock": {
         "x": false,
         "y": true,
@@ -846,12 +963,13 @@
       "bodyColor": "#1E2226",
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-11-26T09:20:32.008Z",
+      "updatedAt": "2026-12-01T06:36:42.317Z",
       "axisLock": {
         "x": false,
         "y": true,
         "z": false
-      }
+      },
+      "liveActive": true
     },
     {
       "id": "obj-9t2fiik7",
@@ -2117,6 +2235,66 @@
       "visible": true,
       "notes": "",
       "updatedAt": "2026-12-01T02:53:46.469Z"
+    },
+    {
+      "id": "obj-0ekop5z7",
+      "name": "Máy nén khí không dầu (60×30×60 cm) #1",
+      "type": "oil_free_air_compressor",
+      "templateId": "oil_free_air_compressor",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 300,
+        "height": 600
+      },
+      "positionMm": {
+        "x": 5625,
+        "y": 0,
+        "z": 9125
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9342A",
+      "zoneId": null,
+      "locked": false,
+      "groupId": null,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-12-01T07:13:33.341Z"
+    },
+    {
+      "id": "obj-1dm3lfe0",
+      "name": "Máy nén khí không dầu (60×30×60 cm) #1 (Copy)",
+      "type": "oil_free_air_compressor",
+      "templateId": "oil_free_air_compressor",
+      "category": "equipment",
+      "dimensionsMm": {
+        "width": 600,
+        "depth": 300,
+        "height": 600
+      },
+      "positionMm": {
+        "x": 4975,
+        "y": 0,
+        "z": 9125
+      },
+      "rotationDeg": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "verificationStatus": "estimated",
+      "color": "#D9342A",
+      "zoneId": null,
+      "locked": false,
+      "groupId": null,
+      "visible": true,
+      "notes": "",
+      "updatedAt": "2026-12-01T07:13:25.831Z"
     }
   ],
   "dimensions": [],

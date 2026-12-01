@@ -55,6 +55,19 @@
       "description": "Horizontal belt-driven air compressor (Fini style, 1400×500×900 mm / 140×50×90 cm): terracotta tank (#C86452), rear wheels, curved handle, pump/motor with belt guard, pressure regulator, and coiled yellow hose."
     },
     {
+      "templateId": "oil_free_air_compressor",
+      "name": "Máy nén khí không dầu (60×30×60 cm)",
+      "category": "equipment",
+      "geometryType": "oil_free_air_compressor",
+      "defaultDimensionsMm": {
+        "width": 600,
+        "depth": 300,
+        "height": 600
+      },
+      "defaultColor": "#D9342A",
+      "description": "Compact twin-cylinder oil-free air compressor (600×300×600 mm / 60×30×60 cm): horizontal red tank (#D9342A), U-shaped pull handle, rear wheels, central aluminum motor, twin black finned cylinder heads, air intake filter, braided stainless hose, and pressure switch with gauge."
+    },
+    {
       "templateId": "IntegratedDeskBench",
       "name": "IntegratedDeskBench",
       "category": "furniture",
@@ -130,7 +143,7 @@
           "depth": 850
         }
       },
-      "description": "T02 — Bàn thí nghiệm khung thép hộp chữ nhật xanh (#0869C8), mặt bàn kim loại xám (#B8BDC0), 1 tầng chứa dụng cụ phía dưới, 4 bánh xe (#45494C), mounting surface tại độ cao 870 mm."
+      "description": "T02 — Bàn thí nghiệm khung thép hộp chữ nhật xanh (#0869C8), mặt bàn kim loại xám (#B8BDC0), không có ngăn dưới, tầng dưới gồm khung giằng chữ H (2 thanh ngang 2 bên + 1 thanh thép dọc ở giữa), 4 bánh xe (#45494C), mounting surface tại độ cao 870 mm."
     },
     {
       "templateId": "tpl-square-workbench",

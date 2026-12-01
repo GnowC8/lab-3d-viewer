@@ -2,6 +2,38 @@
 
 Mọi thay đổi về kiến trúc, dữ liệu phòng lab, thư viện vật thể và layout đều được ghi nhận tại đây.
 
+## [1.31.1] - 2026-12-01 (Custom UV Face Texture Support for Rocketbox Humans)
+### Added
+- **Custom UV Face Texture (`HumanInstanceMesh.tsx`, `public/assets/humans/avatars/member_face_01.jpg`, `data/members.json`)**:
+  - Hỗ trợ gán `member.faceTexture` (ảnh UV PNG/JPG hoặc Data URL) lên material `*_head` (ví dụ `m008_head`) của model Rocketbox với `flipY = false`, `SRGBColorSpace`.
+  - Tạo bản texture UV `member_face_01.jpg` từ ảnh chân dung thành viên theo đúng bố cục UV của `m008_head` (giữ nguyên tóc, tai, cổ và hốc mắt 3D) và gán mẫu cho thành viên `M_02` (`P01`).
+
+## [1.31.0] - 2026-12-01 (Microsoft Rocketbox / CodeLove Human Asset Integration)
+### Added
+- **Human Assets (`public/assets/humans/`)**:
+  - Tải trực tiếp `business-male-02.glb` (756 KB, 7,448 tris, 80 joints `Bip01`), `business-male-01.glb` (792 KB, 7,435 tris) kèm `preview.webp`, `metadata.json` và 7 file animation Rocketbox (`m_idle_neutral_01.glb`, `m_idle_look_around_01.glb`, `m_walk_neutral_01.glb`, `m_gestic_talk_neutral_01.glb`, `m_gestic_thoughtful_01.glb`, `m_wave_01.glb`, `m_run_neutral_01.glb`) từ CodeLove (`models.codelove.in`).
+  - Lưu trữ `MICROSOFT_ROCKETBOX_MIT_LICENSE.txt` và `ATTRIBUTION.md` trong `public/assets/humans/licenses/`.
+- **Human Asset Library & Animation Retargeting (`src/modules/human/human.registry.ts`)**:
+  - Xây dựng `HUMAN_ASSET_LIBRARY`, `ROCKETBOX_ANIMATION_URLS`, `loadRocketboxClip()` (với `MeshoptDecoder`) và `bindClipToSkeleton()` tự động chuẩn hóa tên bone `Bip01_*` -> `Bip01 *` và tách chuyển động gốc X/Z.
+### Changed
+- **`HumanInstanceMesh.tsx`, `HumanPropertiesSection.tsx`, `members.json`**: Tự động nhận diện skeleton `Bip01`, chuẩn hóa chân chạm sàn (`Y = 0`) theo `Box3` thực tế, scale đồng đều theo chiều cao, tích hợp Live Mode + cross-fade mượt (`Idle`, `Walk`, `Talk`), và bổ sung dropdown chọn **3D Model Asset (Human Library)** trong Properties Panel.
+
+## [1.30.0] - 2026-12-01 (Auto-Rigged Office Human Model Integration)
+### Changed
+- **`scripts/rig_office_human_glb.mjs` & `assets/characters/lab_member_base.glb`**: Tự động gắn bộ xương 19 bones chuẩn (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `Left/RightShoulder`, `UpperArm`, `Forearm`, `Hand`, `Thigh`, `Shin`, `Foot`) và smooth skin weights tại các khớp vai, khuỷu tay, hông, đầu gối, cổ chân cho toàn bộ 77 mesh chi tiết từ `human_office_male_v01.glb`, đồng thời map material `HumanShirt`, `HumanTrousers`, `HumanShoes` để giữ khả năng đổi màu trang phục theo từng thành viên và chạy đầy đủ animation đứng/ngồi/đi/vận hành máy.
+
+## [1.29.1] - 2026-12-01 (Steel Workbench Lower H-Frame Update)
+### Changed
+- **`steel_workbench` (`Bàn thí nghiệm khung thép xanh`)**:
+  - Cập nhật `SteelWorkbenchBody` trong `src/components/scene/ParametricObject.tsx`: bỏ tấm ngăn chứa dụng cụ phía dưới, thay khung giằng dưới thành dạng chữ H gồm 2 thanh ngang ở 2 bên hông và 1 thanh thép dọc theo bàn ở chính giữa (`z = 0`).
+  - Cập nhật mô tả tương ứng trong `data/object_library.json`.
+
+## [1.29.0] - 2026-12-01 (Oil-Free Air Compressor Parametric Component)
+### Added
+- **`oil_free_air_compressor` (`Máy nén khí không dầu (60×30×60 cm)`)**:
+  - Thêm `OilFreeAirCompressorBody` trong `src/components/scene/ParametricObject.tsx` và `GeometryType` trong `src/types/lab.ts` (`600 × 300 × 600 mm`, pivot đáy) gồm bình khí nén đỏ nằm ngang, tay kéo chữ U, 2 bánh xe sau, 2 chân đế cao su trước, cụm motor nhôm + 2 đầu xi-lanh tản nhiệt đen + 2 thanh nối inox + lọc gió đỉnh + ống dây bện inox + hộp rơ-le áp suất kèm đồng hồ & khớp nối nhanh.
+  - Thêm mẫu `oil_free_air_compressor` vào `data/object_library.json` để kéo thả vào layout.
+
 ## [1.28.0] - 2026-12-01 (Clean Default Viewer UI for GitHub Pages)
 ### Changed
 - **Viewer Header (`ViewerApp.tsx`, `deploy_viewer_pages.mjs`, `TopToolbar.tsx`)**: Rút gọn tiêu đề mặc định thành **`Mechatronics Lab`**, ẩn thông tin hậu tố layout, version và ngày export trên thanh trên cùng.

@@ -703,7 +703,9 @@ export function Viewport3D() {
           {(contextObj.type === 'cnc' ||
             contextObj.type === 'cnc_laser_enclosure' ||
             contextObj.type === 'spindle_test_rig' ||
-            contextObj.type === 'tv_stand') && (
+            contextObj.type === 'tv_stand' ||
+            contextObj.type === 'vinawind_standing_fan' ||
+            contextObj.templateId === 'fan_standing') && (
             <button
               type="button"
               onClick={() => {

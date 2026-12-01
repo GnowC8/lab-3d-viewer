@@ -62,19 +62,6 @@ export function WorkspaceZoneMesh({
   const [draggingVertexIdx, setDraggingVertexIdx] = useState<number | null>(null);
   const [vertexError, setVertexError] = useState<string | null>(null);
 
-  // Visibility resolution: viewMode + global toggles + per-zone toggles
-  if (!zone.visible) return null;
-  if (zoneVisibility.viewMode === 'clean') return null;
-  if (zoneVisibility.viewMode === 'selected' && !selected) return null;
-
-  const showFill = zoneVisibility.showFill && (zone.showFill ?? true);
-  const showBoundary = zoneVisibility.showBoundary && (zone.showBoundary ?? true);
-  const showLabel = zoneVisibility.showName && (zone.showLabel ?? true);
-  const showDesc =
-    (zoneVisibility.viewMode === 'detail' || zoneVisibility.showDescription) &&
-    (zone.showDescription ?? true) &&
-    Boolean(zone.description?.trim());
-
   const localPts = useMemo(() => getZoneLocalPolygonMm(zone), [zone]);
   const shapeGeo = useMemo(() => {
     const shape = new THREE.Shape();
@@ -95,6 +82,19 @@ export function WorkspaceZoneMesh({
     pts.push([mmToM(localPts[0].x), 0.008, mmToM(localPts[0].z)]);
     return pts;
   }, [localPts]);
+
+  // Visibility resolution (must stay AFTER all hooks to obey React Rules of Hooks)
+  if (!zone.visible) return null;
+  if (zoneVisibility.viewMode === 'clean') return null;
+  if (zoneVisibility.viewMode === 'selected' && !selected) return null;
+
+  const showFill = zoneVisibility.showFill && (zone.showFill ?? true);
+  const showBoundary = zoneVisibility.showBoundary && (zone.showBoundary ?? true);
+  const showLabel = zoneVisibility.showName && (zone.showLabel ?? true);
+  const showDesc =
+    (zoneVisibility.viewMode === 'detail' || zoneVisibility.showDescription) &&
+    (zone.showDescription ?? true) &&
+    Boolean(zone.description?.trim());
 
   const x = mmToM(zone.positionMm.x);
   const z = mmToM(zone.positionMm.z);
