@@ -2,6 +2,7 @@ import { Copy, Plus, Trash2, Unlink } from 'lucide-react';
 import { useLabStore } from '../../store/useLabStore';
 import { BEHAVIOR_LIST } from '../../human/behaviorRegistry';
 import { getObjectInteractionAnchors } from '../../human/interactionAnchors';
+import { HUMAN_ASSET_LIBRARY } from '../../modules/human/human.registry';
 import type { HumanBehaviorId, HumanInstance, MemberProfile } from '../../types/lab';
 
 export function HumanPropertiesSection({
@@ -100,6 +101,27 @@ export function HumanPropertiesSection({
               </button>
             )}
           </div>
+        </div>
+
+        <div className="prop-row">
+          <label className="prop-label">3D Model Asset (Human Library)</label>
+          <select
+            className="prop-select"
+            value={selectedMember.characterAsset}
+            onChange={(e) => {
+              const chosen = HUMAN_ASSET_LIBRARY.find((a) => a.modelPath === e.target.value);
+              updateMember(selectedMember.memberId, {
+                characterAsset: e.target.value,
+                ...(chosen ? { height: chosen.defaultHeightMm } : {}),
+              });
+            }}
+          >
+            {HUMAN_ASSET_LIBRARY.map((asset) => (
+              <option key={asset.assetId} value={asset.modelPath}>
+                {asset.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="prop-row">

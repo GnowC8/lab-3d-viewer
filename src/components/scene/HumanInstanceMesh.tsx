@@ -16,6 +16,12 @@ import {
   getSharedHumanAnimationClips,
   resolveBehaviorForTarget,
 } from '../../human/behaviorRegistry';
+import {
+  bindClipToSkeleton,
+  isRocketboxModel,
+  loadRocketboxClip,
+  ROCKETBOX_ANIMATION_URLS,
+} from '../../modules/human/human.registry';
 
 const cachedClothingMaterials = new Map<string, THREE.MeshStandardMaterial>();
 
@@ -49,15 +55,16 @@ function SkinnedHumanBody({
   liveMode: boolean;
 }) {
   const embeddedAssets = useLabStore((s) => s.embeddedAssets);
-  const assetPath = member.characterAsset || '/assets/characters/lab_member_base.glb';
+  const assetPath =
+    member.characterAsset || '/assets/humans/models/business-male-02/business-male-02.glb';
   const resolvedPath = embeddedAssets[assetPath] || assetPath;
-  const gltf = useGLTF(resolvedPath);
+  const gltf = useGLTF(resolvedPath, false, true);
 
   const actorRootRef = useRef<THREE.Group>(null);
   const activeActionRef = useRef<THREE.AnimationAction | null>(null);
   const walkProgressRef = useRef(0);
 
-  const clonedScene = useMemo(() => {
+  const { clonedScene, rocketbox, rawHeightM, minYM } = useMemo(() => {
     const clone = cloneSkeleton(gltf.scene) as THREE.Group;
     clone.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
@@ -65,11 +72,68 @@ function SkinnedHumanBody({
         child.receiveShadow = true;
       }
     });
-    return clone;
+    clone.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const isRb = isRocketboxModel(clone);
+    return {
+      clonedScene: clone,
+      rocketbox: isRb,
+      rawHeightM: size.y > 0.2 ? size.y : 1.75,
+      minYM: Number.isFinite(box.min.y) ? box.min.y : 0,
+    };
   }, [gltf.scene]);
 
-  // Apply per-member clothing materials without mutating shared base materials
+  // Apply per-member custom face texture on Rocketbox *_head material (and clothing colors on 19-bone)
   useEffect(() => {
+    if (rocketbox) {
+      const faceUrl = member.faceTexture ?? '';
+      const isCustomFace =
+        faceUrl.startsWith('data:image/') ||
+        faceUrl.startsWith('/') ||
+        faceUrl.startsWith('http');
+
+      if (!isCustomFace) return;
+
+      let disposed = false;
+      const texLoader = new THREE.TextureLoader();
+      texLoader.load(faceUrl, (tex) => {
+        if (disposed) {
+          tex.dispose();
+          return;
+        }
+        tex.flipY = false;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+
+        clonedScene.traverse((child) => {
+          if (!(child as THREE.Mesh).isMesh) return;
+          const mesh = child as THREE.Mesh;
+          if (Array.isArray(mesh.material)) {
+            mesh.material = mesh.material.map((m) => {
+              if (m.name && m.name.endsWith('_head')) {
+                const clonedMat = m.clone() as THREE.MeshStandardMaterial;
+                clonedMat.map = tex;
+                clonedMat.needsUpdate = true;
+                return clonedMat;
+              }
+              return m;
+            });
+          } else if (mesh.material && mesh.material.name?.endsWith('_head')) {
+            const clonedMat = mesh.material.clone() as THREE.MeshStandardMaterial;
+            clonedMat.map = tex;
+            clonedMat.needsUpdate = true;
+            mesh.material = clonedMat;
+          }
+        });
+      });
+
+      return () => {
+        disposed = true;
+      };
+    }
+
     const shirtMat = getCachedClothingMaterial('shirt', member.shirtColor);
     const trousersMat = getCachedClothingMaterial('trousers', member.trousersColor);
     const shoeMat = getCachedClothingMaterial('shoes', member.shoeColor);
@@ -83,11 +147,11 @@ function SkinnedHumanBody({
         else if (origName === 'HumanShoes') mesh.material = shoeMat;
       }
     });
-  }, [clonedScene, member.shirtColor, member.trousersColor, member.shoeColor]);
+  }, [clonedScene, rocketbox, member.faceTexture, member.shirtColor, member.trousersColor, member.shoeColor]);
 
   // AnimationMixer & Clips
   const mixer = useMemo(() => new THREE.AnimationMixer(clonedScene), [clonedScene]);
-  const clips = useMemo(() => getSharedHumanAnimationClips(), []);
+  const legacyClips = useMemo(() => getSharedHumanAnimationClips(), []);
 
   const behaviorDef = useMemo(
     () => resolveBehaviorForTarget(instance.behaviorId, targetObj),
@@ -96,26 +160,45 @@ function SkinnedHumanBody({
 
   // Cross-fade when behavior changes
   useEffect(() => {
-    const clip = clips[behaviorDef.behaviorId] || clips.standing;
-    const nextAction = mixer.clipAction(clip);
-    const prevAction = activeActionRef.current;
+    let cancelled = false;
 
-    if (prevAction && prevAction !== nextAction) {
-      nextAction.reset();
-      nextAction.setLoop(behaviorDef.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
-      nextAction.play();
-      nextAction.crossFadeFrom(prevAction, behaviorDef.transitionDuration, true);
+    const playClip = (clip: THREE.AnimationClip) => {
+      if (cancelled) return;
+      const nextAction = mixer.clipAction(clip);
+      const prevAction = activeActionRef.current;
+
+      if (prevAction && prevAction !== nextAction) {
+        nextAction.reset();
+        nextAction.setLoop(behaviorDef.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+        nextAction.play();
+        nextAction.crossFadeFrom(prevAction, behaviorDef.transitionDuration, true);
+      } else {
+        nextAction.reset();
+        nextAction.setLoop(behaviorDef.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+        nextAction.play();
+      }
+      activeActionRef.current = nextAction;
+      mixer.setTime(0.25);
+      mixer.update(0);
+    };
+
+    if (rocketbox) {
+      const animUrl =
+        ROCKETBOX_ANIMATION_URLS[behaviorDef.behaviorId] || ROCKETBOX_ANIMATION_URLS.standing;
+      loadRocketboxClip(animUrl).then((rawClip) => {
+        if (!rawClip || cancelled) return;
+        const boundClip = bindClipToSkeleton(rawClip, clonedScene);
+        playClip(boundClip);
+      });
     } else {
-      nextAction.reset();
-      nextAction.setLoop(behaviorDef.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
-      nextAction.play();
+      const clip = legacyClips[behaviorDef.behaviorId] || legacyClips.standing;
+      playClip(clip);
     }
-    activeActionRef.current = nextAction;
 
-    // Immediately evaluate pose so static mode (Live Demo OFF) shows correct posture
-    mixer.setTime(0.25);
-    mixer.update(0);
-  }, [mixer, clips, behaviorDef]);
+    return () => {
+      cancelled = true;
+    };
+  }, [mixer, clonedScene, rocketbox, legacyClips, behaviorDef]);
 
   useEffect(() => {
     return () => {
@@ -123,8 +206,9 @@ function SkinnedHumanBody({
     };
   }, [mixer]);
 
+  const shouldAnimate = liveMode && instance.animationEnabled;
+
   useFrame((_, delta) => {
-    const shouldAnimate = instance.animationEnabled;
     if (shouldAnimate) {
       const speed = (instance.animationSpeed || 1) * (behaviorDef.playbackSpeed || 1);
       mixer.update(delta * speed);
@@ -167,14 +251,16 @@ function SkinnedHumanBody({
     }
   });
 
-  // Base GLB height is ~1.7178 m, width ~0.509 m, depth ~0.35 m
-  const scaleY = mmToM(member.height || 1700) / 1.7178;
-  const scaleX = mmToM(member.bodyWidth || 460) / 0.46;
-  const scaleZ = mmToM(member.bodyDepth || 280) / 0.28;
+  const targetHeightM = mmToM(member.height || (rocketbox ? 1820 : 1700));
+  const uniformScale = targetHeightM / rawHeightM;
+  const scaleX = rocketbox ? uniformScale : mmToM(member.bodyWidth || 460) / 0.46;
+  const scaleY = rocketbox ? uniformScale : targetHeightM / 1.7178;
+  const scaleZ = rocketbox ? uniformScale : mmToM(member.bodyDepth || 280) / 0.28;
+  const groundOffsetY = rocketbox ? -minYM * scaleY : 0;
 
   return (
     <group ref={actorRootRef}>
-      <primitive object={clonedScene} scale={[scaleX, scaleY, scaleZ]} />
+      <primitive object={clonedScene} position={[0, groundOffsetY, 0]} scale={[scaleX, scaleY, scaleZ]} />
     </group>
   );
 }

@@ -59,7 +59,7 @@ function buildBaseHuman() {
   const root = new THREE.Group();
   root.name = 'LabMemberBaseRoot';
 
-  // 19-bone humanoid skeleton (total height = 1.700 m, ground pivot at Y = 0)
+  // 19-bone humanoid skeleton (total height ~1.71 m, ground pivot at Y = 0)
   const bones = [];
   const makeBone = (name, parent, x, y, z) => {
     const b = new THREE.Bone();
@@ -99,23 +99,41 @@ function buildBaseHuman() {
   root.updateMatrixWorld(true);
   const skeleton = new THREE.Skeleton(bones);
 
-  // Materials (named cleanly so instance customization can clone only shirt/trousers/shoes)
+  // Materials (named cleanly so instance customization can swap shirt/trousers/shoes)
   const skinMat = new THREE.MeshStandardMaterial({
     name: 'HumanSkin',
-    color: new THREE.Color('#E8BEA0'),
-    roughness: 0.62,
+    color: new THREE.Color('#EAC2A6'),
+    roughness: 0.58,
+    metalness: 0.02,
+  });
+  const lipMat = new THREE.MeshStandardMaterial({
+    name: 'HumanLips',
+    color: new THREE.Color('#C98878'),
+    roughness: 0.55,
     metalness: 0.02,
   });
   const hairMat = new THREE.MeshStandardMaterial({
     name: 'HumanHair',
-    color: new THREE.Color('#1B1D21'),
-    roughness: 0.82,
-    metalness: 0.04,
+    color: new THREE.Color('#1B1D24'),
+    roughness: 0.78,
+    metalness: 0.05,
+  });
+  const eyeWhiteMat = new THREE.MeshStandardMaterial({
+    name: 'HumanEyeWhite',
+    color: new THREE.Color('#F8FAFC'),
+    roughness: 0.25,
+    metalness: 0.0,
+  });
+  const eyeIrisMat = new THREE.MeshStandardMaterial({
+    name: 'HumanEyeIris',
+    color: new THREE.Color('#14171F'),
+    roughness: 0.18,
+    metalness: 0.05,
   });
   const shirtMat = new THREE.MeshStandardMaterial({
     name: 'HumanShirt',
     color: new THREE.Color('#FFFFFF'),
-    roughness: 0.72,
+    roughness: 0.70,
     metalness: 0.02,
   });
   const trousersMat = new THREE.MeshStandardMaterial({
@@ -124,11 +142,29 @@ function buildBaseHuman() {
     roughness: 0.76,
     metalness: 0.04,
   });
+  const beltMat = new THREE.MeshStandardMaterial({
+    name: 'HumanBelt',
+    color: new THREE.Color('#17171B'),
+    roughness: 0.45,
+    metalness: 0.15,
+  });
+  const buckleMat = new THREE.MeshStandardMaterial({
+    name: 'HumanBuckle',
+    color: new THREE.Color('#CBD5E1'),
+    roughness: 0.28,
+    metalness: 0.85,
+  });
   const shoeMat = new THREE.MeshStandardMaterial({
     name: 'HumanShoes',
     color: new THREE.Color('#18181B'),
-    roughness: 0.52,
+    roughness: 0.48,
     metalness: 0.12,
+  });
+  const soleMat = new THREE.MeshStandardMaterial({
+    name: 'HumanShoeSole',
+    color: new THREE.Color('#0F172A'),
+    roughness: 0.85,
+    metalness: 0.04,
   });
 
   const addSkinnedPart = (name, geo, mat, boneIdx, pos = [0, 0, 0], rot = [0, 0, 0]) => {
@@ -144,147 +180,178 @@ function buildBaseHuman() {
     root.add(mesh);
   };
 
-  // --- Torso (Shirt: White) ---
-  // Waist / Hips shirt hem
-  addSkinnedPart(
-    'ShirtWaist',
-    new THREE.CylinderGeometry(0.145, 0.15, 0.18, 18),
-    shirtMat,
-    spine.idx,
-    [0, 1.0, 0]
-  );
-  // Chest / Shoulders (tapered natural torso)
-  addSkinnedPart(
-    'ShirtChest',
-    new THREE.CylinderGeometry(0.175, 0.148, 0.28, 20),
-    shirtMat,
-    chest.idx,
-    [0, 1.24, 0]
-  );
-  // Collar
-  addSkinnedPart(
-    'ShirtCollar',
-    new THREE.CylinderGeometry(0.068, 0.078, 0.045, 16),
-    shirtMat,
-    chest.idx,
-    [0, 1.40, 0]
-  );
+  // --- Torso (natural oval cross-section, broad chest, tapered waist) ---
+  const waistGeo = new THREE.CylinderGeometry(0.145, 0.152, 0.19, 22);
+  waistGeo.scale(1.0, 1.0, 0.68);
+  addSkinnedPart('ShirtWaist', waistGeo, shirtMat, spine.idx, [0, 1.01, 0]);
 
-  // --- Neck & Head (Semi-realistic natural proportions) ---
-  addSkinnedPart(
-    'NeckMesh',
-    new THREE.CylinderGeometry(0.052, 0.058, 0.11, 16),
-    skinMat,
-    neck.idx,
-    [0, 1.47, 0]
-  );
-  // Cranium + Jaw (slightly elongated ellipsoid)
-  const headGeo = new THREE.SphereGeometry(0.105, 22, 18);
-  headGeo.scale(0.92, 1.15, 1.0);
-  addSkinnedPart('HeadMesh', headGeo, skinMat, head.idx, [0, 1.585, 0.008]);
+  const chestGeo = new THREE.CylinderGeometry(0.182, 0.145, 0.28, 24);
+  chestGeo.scale(1.0, 1.0, 0.66);
+  addSkinnedPart('ShirtChest', chestGeo, shirtMat, chest.idx, [0, 1.24, 0]);
 
-  // Subtle Nose bridge
-  addSkinnedPart(
-    'NoseMesh',
-    new THREE.ConeGeometry(0.015, 0.042, 8),
-    skinMat,
-    head.idx,
-    [0, 1.575, 0.105],
-    [Math.PI / 2.2, 0, 0]
-  );
-  // Ears
-  addSkinnedPart('EarLeft', new THREE.SphereGeometry(0.018, 8, 8), skinMat, head.idx, [0.095, 1.585, 0]);
-  addSkinnedPart('EarRight', new THREE.SphereGeometry(0.018, 8, 8), skinMat, head.idx, [-0.095, 1.585, 0]);
+  // Rounded upper shoulder yoke so shoulder-to-chest transition is smooth
+  const yokeGeo = new THREE.SphereGeometry(0.182, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  yokeGeo.scale(1.04, 0.42, 0.65);
+  addSkinnedPart('ShirtYoke', yokeGeo, shirtMat, chest.idx, [0, 1.375, 0]);
 
-  // Short Black Hair
-  const hairCapGeo = new THREE.SphereGeometry(0.11, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56);
-  hairCapGeo.scale(0.94, 1.12, 1.03);
-  addSkinnedPart('HairCap', hairCapGeo, hairMat, head.idx, [0, 1.595, -0.005], [-0.18, 0, 0]);
-  // Back hair taper
-  addSkinnedPart(
-    'HairBack',
-    new THREE.CylinderGeometry(0.095, 0.072, 0.08, 14),
-    hairMat,
-    head.idx,
-    [0, 1.56, -0.045]
-  );
+  // Polo / Shirt collar + front placket
+  const collarGeo = new THREE.TorusGeometry(0.066, 0.015, 10, 20);
+  collarGeo.rotateX(Math.PI / 2);
+  collarGeo.scale(1.0, 1.0, 0.92);
+  addSkinnedPart('ShirtCollar', collarGeo, shirtMat, chest.idx, [0, 1.425, 0.004]);
 
-  // --- Arms (Short-sleeve shirt + skin forearm + hands) ---
-  for (const [side, uIdx, fIdx, hIdx, sx] of [
-    ['Left', lUpperArm.idx, lForearm.idx, lHand.idx, 0.20],
-    ['Right', rUpperArm.idx, rForearm.idx, rHand.idx, -0.20],
-  ]) {
-    // Sleeve cap
+  const placketGeo = new THREE.BoxGeometry(0.028, 0.12, 0.012);
+  addSkinnedPart('ShirtPlacket', placketGeo, shirtMat, chest.idx, [0, 1.34, 0.114], [-0.08, 0, 0]);
+
+  // Belt & metallic buckle at waist
+  const beltGeo = new THREE.CylinderGeometry(0.154, 0.154, 0.032, 22);
+  beltGeo.scale(1.0, 1.0, 0.70);
+  addSkinnedPart('WaistBelt', beltGeo, beltMat, hips.idx, [0, 0.925, 0]);
+  addSkinnedPart('BeltBuckle', new THREE.BoxGeometry(0.042, 0.028, 0.012), buckleMat, hips.idx, [0, 0.925, 0.108]);
+
+  // --- Neck & Expressive Head ---
+  addSkinnedPart('NeckMesh', new THREE.CylinderGeometry(0.048, 0.056, 0.105, 18), skinMat, neck.idx, [0, 1.47, 0]);
+
+  // Cranium + tapered jaw
+  const headGeo = new THREE.SphereGeometry(0.102, 26, 22);
+  headGeo.scale(0.88, 1.12, 0.96);
+  addSkinnedPart('HeadMesh', headGeo, skinMat, head.idx, [0, 1.59, 0.008]);
+
+  const jawGeo = new THREE.SphereGeometry(0.072, 18, 14);
+  jawGeo.scale(0.86, 0.92, 0.88);
+  addSkinnedPart('JawMesh', jawGeo, skinMat, head.idx, [0, 1.545, 0.016]);
+
+  // Eyes (sclera + dark iris) & Eyebrows
+  for (const ex of [0.033, -0.033]) {
+    const scleraGeo = new THREE.SphereGeometry(0.012, 12, 10);
+    scleraGeo.scale(1.1, 0.82, 0.65);
+    addSkinnedPart(ex > 0 ? 'EyeWhiteL' : 'EyeWhiteR', scleraGeo, eyeWhiteMat, head.idx, [ex, 1.598, 0.092]);
+
+    const irisGeo = new THREE.SphereGeometry(0.0075, 12, 10);
+    irisGeo.scale(1.0, 1.0, 0.65);
+    addSkinnedPart(ex > 0 ? 'EyeIrisL' : 'EyeIrisR', irisGeo, eyeIrisMat, head.idx, [ex, 1.598, 0.0975]);
+
+    const browGeo = new THREE.BoxGeometry(0.027, 0.0055, 0.008);
     addSkinnedPart(
-      `${side}Sleeve`,
-      new THREE.CylinderGeometry(0.056, 0.05, 0.16, 14),
-      shirtMat,
-      uIdx,
-      [sx, 1.33, 0]
+      ex > 0 ? 'EyebrowL' : 'EyebrowR',
+      browGeo,
+      hairMat,
+      head.idx,
+      [ex, 1.618, 0.094],
+      [0, 0, ex > 0 ? -0.08 : 0.08]
     );
-    // Lower upper-arm (skin)
-    addSkinnedPart(
-      `${side}UpperArmSkin`,
-      new THREE.CylinderGeometry(0.044, 0.04, 0.14, 14),
-      skinMat,
-      uIdx,
-      [sx, 1.20, 0]
-    );
-    // Forearm
-    addSkinnedPart(
-      `${side}Forearm`,
-      new THREE.CylinderGeometry(0.039, 0.032, 0.24, 14),
-      skinMat,
-      fIdx,
-      [sx, 1.02, 0]
-    );
-    // Hand (palm + fingers block)
-    const handGeo = new THREE.BoxGeometry(0.032, 0.10, 0.068);
-    addSkinnedPart(`${side}Hand`, handGeo, skinMat, hIdx, [sx, 0.85, 0.01]);
   }
 
-  // --- Pelvis & Legs (Trousers: Black) ---
-  addSkinnedPart(
-    'PelvisMesh',
-    new THREE.CylinderGeometry(0.148, 0.142, 0.16, 18),
-    trousersMat,
-    hips.idx,
-    [0, 0.88, 0]
-  );
+  // Nose & subtle mouth
+  const noseGeo = new THREE.ConeGeometry(0.012, 0.032, 10);
+  addSkinnedPart('NoseMesh', noseGeo, skinMat, head.idx, [0, 1.576, 0.103], [Math.PI / 2.25, 0, 0]);
+
+  const mouthGeo = new THREE.TorusGeometry(0.015, 0.0032, 8, 14, Math.PI * 0.75);
+  addSkinnedPart('MouthMesh', mouthGeo, lipMat, head.idx, [0, 1.548, 0.092], [Math.PI * 0.9, 0, -Math.PI * 0.12]);
+
+  // Ears
+  for (const ex of [0.088, -0.088]) {
+    const earGeo = new THREE.SphereGeometry(0.017, 10, 10);
+    earGeo.scale(0.5, 1.15, 0.75);
+    addSkinnedPart(ex > 0 ? 'EarLeft' : 'EarRight', earGeo, skinMat, head.idx, [ex, 1.585, -0.004]);
+  }
+
+  // Layered Hair (crown + back taper + sideburns + swept front fringe)
+  const hairCapGeo = new THREE.SphereGeometry(0.107, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  hairCapGeo.scale(0.91, 1.10, 1.01);
+  addSkinnedPart('HairCap', hairCapGeo, hairMat, head.idx, [0, 1.598, -0.003], [-0.18, 0, 0]);
+
+  const hairBackGeo = new THREE.CylinderGeometry(0.09, 0.068, 0.085, 16);
+  hairBackGeo.scale(0.92, 1.0, 0.75);
+  addSkinnedPart('HairBack', hairBackGeo, hairMat, head.idx, [0, 1.555, -0.044]);
+
+  // Front fringe tufts
+  for (const [fx, fy, fz, rx, rz, sx] of [
+    [-0.032, 1.662, 0.066, 0.25, 0.28, 0.042],
+    [0.015, 1.668, 0.072, 0.22, -0.18, 0.046],
+    [0.056, 1.652, 0.054, 0.20, -0.45, 0.034],
+  ]) {
+    const tuftGeo = new THREE.SphereGeometry(sx, 12, 10);
+    tuftGeo.scale(1.15, 0.52, 0.85);
+    addSkinnedPart('HairFringe', tuftGeo, hairMat, head.idx, [fx, fy, fz], [rx, 0, rz]);
+  }
+
+  // Sideburns
+  for (const sx of [0.082, -0.082]) {
+    const sbGeo = new THREE.BoxGeometry(0.014, 0.042, 0.022);
+    addSkinnedPart(sx > 0 ? 'SideburnL' : 'SideburnR', sbGeo, hairMat, head.idx, [sx, 1.60, 0.015]);
+  }
+
+  // --- Arms (Shoulder deltoid cap + sleeve + elbow joint + forearm + sculpted hand) ---
+  for (const [side, uIdx, fIdx, hIdx, sx, sign] of [
+    ['Left', lUpperArm.idx, lForearm.idx, lHand.idx, 0.205, 1],
+    ['Right', rUpperArm.idx, rForearm.idx, rHand.idx, -0.205, -1],
+  ]) {
+    // Rounded shoulder cap
+    const shoulderCap = new THREE.SphereGeometry(0.057, 16, 12);
+    shoulderCap.scale(0.95, 1.05, 0.9);
+    addSkinnedPart(`${side}ShoulderCap`, shoulderCap, shirtMat, uIdx, [sx * 0.94, 1.385, 0]);
+
+    // Short sleeve
+    addSkinnedPart(`${side}Sleeve`, new THREE.CylinderGeometry(0.054, 0.048, 0.145, 16), shirtMat, uIdx, [sx, 1.32, 0]);
+
+    // Upper arm skin + elbow joint sphere
+    addSkinnedPart(`${side}UpperArmSkin`, new THREE.CylinderGeometry(0.042, 0.038, 0.15, 14), skinMat, uIdx, [sx, 1.19, 0]);
+    addSkinnedPart(`${side}ElbowJoint`, new THREE.SphereGeometry(0.038, 12, 10), skinMat, fIdx, [sx, 1.115, 0]);
+
+    // Forearm + wrist
+    addSkinnedPart(`${side}Forearm`, new THREE.CylinderGeometry(0.038, 0.029, 0.24, 16), skinMat, fIdx, [sx, 1.00, 0]);
+
+    // Sculpted Hand (palm + fingers + thumb)
+    const palmGeo = new THREE.SphereGeometry(0.032, 12, 10);
+    palmGeo.scale(0.48, 1.15, 0.85);
+    addSkinnedPart(`${side}Palm`, palmGeo, skinMat, hIdx, [sx, 0.865, 0.005]);
+
+    const fingersGeo = new THREE.CapsuleGeometry(0.015, 0.046, 6, 10);
+    fingersGeo.scale(0.65, 1.0, 1.35);
+    addSkinnedPart(`${side}Fingers`, fingersGeo, skinMat, hIdx, [sx, 0.818, 0.01], [0.1, 0, 0]);
+
+    const thumbGeo = new THREE.CapsuleGeometry(0.0085, 0.024, 4, 8);
+    addSkinnedPart(`${side}Thumb`, thumbGeo, skinMat, hIdx, [sx - sign * 0.01, 0.855, 0.032], [0.45, 0, -sign * 0.25]);
+  }
+
+  // --- Pelvis & Legs (Trousers + Knee joints + Tapered cuffs) ---
+  const pelvisGeo = new THREE.CylinderGeometry(0.15, 0.148, 0.16, 22);
+  pelvisGeo.scale(1.0, 1.0, 0.70);
+  addSkinnedPart('PelvisMesh', pelvisGeo, trousersMat, hips.idx, [0, 0.85, 0]);
 
   for (const [side, tIdx, sIdx, fIdx, lx] of [
     ['Left', lThigh.idx, lShin.idx, lFoot.idx, 0.095],
     ['Right', rThigh.idx, rShin.idx, rFoot.idx, -0.095],
   ]) {
+    // Hip joint cap
+    addSkinnedPart(`${side}HipJoint`, new THREE.SphereGeometry(0.078, 14, 12), trousersMat, tIdx, [lx, 0.82, 0]);
     // Thigh
-    addSkinnedPart(
-      `${side}Thigh`,
-      new THREE.CylinderGeometry(0.078, 0.062, 0.40, 16),
-      trousersMat,
-      tIdx,
-      [lx, 0.66, 0]
-    );
+    addSkinnedPart(`${side}Thigh`, new THREE.CylinderGeometry(0.078, 0.060, 0.39, 18), trousersMat, tIdx, [lx, 0.64, 0]);
+    // Knee joint cap
+    addSkinnedPart(`${side}KneeJoint`, new THREE.SphereGeometry(0.059, 14, 12), trousersMat, sIdx, [lx, 0.45, 0]);
     // Shin
-    addSkinnedPart(
-      `${side}Shin`,
-      new THREE.CylinderGeometry(0.06, 0.048, 0.40, 16),
-      trousersMat,
-      sIdx,
-      [lx, 0.27, 0]
-    );
-    // Shoe (resting at Y = 0.000)
-    const shoeGeo = new THREE.BoxGeometry(0.092, 0.068, 0.22);
-    addSkinnedPart(`${side}Shoe`, shoeGeo, shoeMat, fIdx, [lx, 0.034, 0.045]);
+    addSkinnedPart(`${side}Shin`, new THREE.CylinderGeometry(0.059, 0.046, 0.39, 18), trousersMat, sIdx, [lx, 0.26, 0]);
+
+    // Sculpted Shoe (dark sole resting at Y = 0.000 + rounded shoe upper)
+    const soleGeo = new THREE.BoxGeometry(0.094, 0.018, 0.22);
+    addSkinnedPart(`${side}ShoeSole`, soleGeo, soleMat, fIdx, [lx, 0.009, 0.042]);
+
+    const shoeHeelGeo = new THREE.CylinderGeometry(0.044, 0.046, 0.058, 14);
+    addSkinnedPart(`${side}ShoeHeel`, shoeHeelGeo, shoeMat, fIdx, [lx, 0.044, -0.022]);
+
+    const shoeUpperGeo = new THREE.BoxGeometry(0.088, 0.046, 0.14);
+    addSkinnedPart(`${side}ShoeUpper`, shoeUpperGeo, shoeMat, fIdx, [lx, 0.039, 0.035]);
+
+    const toeCapGeo = new THREE.SphereGeometry(0.044, 14, 12);
+    toeCapGeo.scale(1.0, 0.56, 1.35);
+    addSkinnedPart(`${side}ShoeToe`, toeCapGeo, shoeMat, fIdx, [lx, 0.032, 0.098]);
   }
 
-  // Fix: only keep one bone hierarchy in root (already added hips.bone)
-  // Verify bounds
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
   const size = new THREE.Vector3();
-  const center = new THREE.Vector3();
   box.getSize(size);
-  box.getCenter(center);
   console.log(
     `Base Human BBox (m): W=${size.x.toFixed(4)}, H=${size.y.toFixed(4)}, D=${size.z.toFixed(4)}, minY=${box.min.y.toFixed(4)}`
   );

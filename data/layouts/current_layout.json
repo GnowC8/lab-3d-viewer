@@ -2,7 +2,7 @@
   "layoutId": "current_layout",
   "name": "Current Layout",
   "description": "Update 03: Confirmed object positions for T01, C01, and M01 (converted from top-left footprint coordinates to center positionMm).",
-  "updatedAt": "2026-12-01T07:59:30.322Z",
+  "updatedAt": "2026-12-01T14:24:16.672Z",
   "zones": [
     {
       "id": "Z01",
@@ -2268,7 +2268,7 @@
     },
     {
       "id": "obj-1dm3lfe0",
-      "name": "Máy nén khí không dầu (60×30×60 cm) #1 (Copy)",
+      "name": "Máy nén khí không dầu (60×30×60 cm) #2",
       "type": "oil_free_air_compressor",
       "templateId": "oil_free_air_compressor",
       "category": "equipment",
@@ -2294,7 +2294,7 @@
       "groupId": null,
       "visible": true,
       "notes": "",
-      "updatedAt": "2026-12-01T07:13:25.831Z"
+      "updatedAt": "2026-12-01T14:24:16.339Z"
     }
   ],
   "dimensions": [],

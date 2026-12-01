@@ -1,0 +1,15 @@
+{
+  "assetId": "rocketbox_business_male_02",
+  "name": "Businessman 02 (Rocketbox)",
+  "source": "CodeLove / Microsoft Rocketbox",
+  "sourceUrl": "https://models.codelove.in/models/business-male-02/",
+  "upstreamUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "license": "MIT",
+  "format": "glb",
+  "triangles": 7448,
+  "defaultHeightMm": 1820,
+  "skeletonType": "rocketbox_bip01",
+  "joints": 80,
+  "file": "business-male-02.glb",
+  "preview": "preview.webp"
+}
